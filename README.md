@@ -11,6 +11,14 @@ ovečkou a kuřátkem. Ovládání dotykem, minimum textu, české hlasové poky
 
 Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLAUDE.md)
 
+## Co umí verze 0.12
+
+- **iPad**: otáčení a přiblížení jsou vlevo dole, vpravo zůstaly jen režimy – nic se nepřekrývá s klíči a vlajkami.
+- **Puzzle princezny má 3 úrovně**: 6, 9 a 12 dílků, každá s vlastním obrázkem (od rodičů). Na šířku je
+  šuplík s dílky vedle obrázku.
+- Terč na ostrově je otočený k lukostřelci, ten stojí před ním a míří.
+- Lodní bitva: po potopení lodi pirát Fousek srozumitelně poděkuje (nikomu se nic nestalo, koupe se v kruhu).
+
 ## Co umí verze 0.11
 
 - **Puzzle princezny** má nový obrázek (Ondra, Laura a Frený v Ledovém království – dodal rodič).

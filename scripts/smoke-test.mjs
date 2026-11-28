@@ -673,6 +673,14 @@ async function iceFlow() {
   await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'puzzle', null, { timeout: 120000 }).catch(() => {});
   ok((await snap(page)).overlay?.kind === 'puzzle', 'Ondra došel k princezně a otevřelo se puzzle');
   await sleep(400);
+  ok((await page.locator('.sling-level').count()) === 3, 'puzzle: na výběr jsou 3 obrázky (6, 9 a 12 dílků)');
+  await page.screenshot({ path: `${OUT}/47-puzzle-levels.png` });
+  await page.locator('[data-level="3"]').click();
+  ok((await page.locator('.puzzle-piece').count()) === 12, 'puzzle: nejtěžší obrázek má 12 dílků');
+  await page.screenshot({ path: `${OUT}/47-puzzle-12.png` });
+  await page.getByRole('button', { name: 'Jiný obrázek' }).click();
+  await page.locator('[data-level="1"]').click();
+  await sleep(300);
   await page.screenshot({ path: `${OUT}/47-puzzle.png` });
   for (let i = 0; i < 6; i++) {
     const piece = await page.locator(`[data-piece="${i}"]`).boundingBox();

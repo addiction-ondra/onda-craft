@@ -342,6 +342,7 @@ export const EN: Strings = {
       hello: "Ahoy, shipmates! I'm Captain Whiskers. My ship has white sails, and that's boring! Shall we paint them with colourful balloons?",
       shoot: 'Pull the slingshot and send a colourful balloon to the sail!',
       done: 'Wow! My ship is as colourful as a rainbow! Thank you, shipmates!',
+      doneSunk: 'Hooray, great shooting! The ship is under water and I am swimming in my rubber ring. The water is warm – and nobody got hurt! Thank you, shipmates!',
       ship: "That's Captain Whiskers' pirate ship! It has white sails. Captain Whiskers is standing by the lagoon.",
     },
     skeleton: {
@@ -410,7 +411,7 @@ export const EN: Strings = {
     other: 'Another game',
     barrel: 'The barrel is colourful!',
     splash: ['Splash!', 'The ship is filling with water!', 'Splosh!', 'A little bit more!'],
-    sunk: 'Glug, glug, glug! The ship slowly went under and Captain Whiskers is swimming in his rubber ring. Hooray, swimming time!',
+    sunk: 'Glug, glug, glug! The ship is full of water and it is sinking. Captain Whiskers grabbed his rubber ring and jumped into the water.',
     colors: ['Red!', 'Yellow!', 'Blue!', 'Green!', 'Pink!', 'Orange!'],
     miss: ['Almost!', 'A little bit more!', 'Try again!'],
   },
@@ -420,6 +421,9 @@ export const EN: Strings = {
     hint: 'Take a piece with your finger and move it to the right place.',
     good: ['It fits!', 'Well done!', 'Yes!'],
     again: 'Not here. Try another place.',
+    pick: 'Pick a picture! A few pieces, more pieces, or lots of pieces?',
+    levels: ['Six pieces', 'Nine pieces', 'Twelve pieces'],
+    other: 'Another picture',
   },
 
   sling: {

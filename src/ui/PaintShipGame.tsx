@@ -229,7 +229,7 @@ export function PaintShipGame({ game }: { game: GameController }) {
         if (s.sink >= 1 && !s.won) {
           s.won = true;
           setWon(true);
-          game.npcGameDone('pirate');
+          game.npcGameDone('pirate', CS.npcs.pirate.doneSunk);
         }
       }
       const sh = s.shot;

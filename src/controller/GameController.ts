@@ -1395,9 +1395,11 @@ export class GameController {
   }
 
   /** Minihra dohraná (puzzle složené / hrad zbouraný). */
-  npcGameDone(kind: GameNpc): void {
+  npcGameDone(kind: GameNpc, line?: string): void {
     this.sfx.play('success');
-    this.say(CS.npcs[kind].done);
+    // vlastní závěrečná věta hry (např. potopená loď) – počká, až doběhne předchozí hláška
+    if (line) this.speech.say(line, { interrupt: false });
+    else this.say(CS.npcs[kind].done);
     const npc = this.npcs.get(kind);
     npc?.setBubble('heart', 6);
     npc?.poke();

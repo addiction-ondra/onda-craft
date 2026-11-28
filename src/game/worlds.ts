@@ -242,9 +242,11 @@ export const WORLDS: Record<WorldId, WorldDef> = {
       { kind: 'sheep', pos: { x: 2, y: 1, z: 6 } },
       { kind: 'chick', pos: { x: 7, y: 1, z: 4 } },
     ],
-    // lukostřelec Tomík stojí před terčem za řekou (míří na západ) – dojde se k němu po mostě
-    npcs: [{ kind: 'archer', pos: { x: 5, y: 1, z: 4 } }],
-    props: [{ kind: 'target', pos: { x: 1, y: 1, z: 4 } }],
+    // terč za řekou čelem k dětem (k jihu); lukostřelec Tomík stojí před ním a míří na sever.
+    // Dojde se k nim po mostě.
+    npcs: [{ kind: 'archer', pos: { x: 1, y: 1, z: 6 }, face: [0, -1] }],
+    // (model terče má čelo k +x, proto „face“ [-1, 0] = terč otočený k jihu, k lukostřelci)
+    props: [{ kind: 'target', pos: { x: 1, y: 1, z: 3 }, face: [-1, 0] }],
     boat: { water: { x: 1, y: 1, z: 8 }, stand: { x: 1, y: 1, z: 9 } },
     castle: CASTLE,
     theme: 'summer',

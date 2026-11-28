@@ -2821,3 +2821,41 @@ h3 {
     transform: translateX(8px);
   }
 }
+
+/* puzzle princezny: 3 úrovně, na šířku deska + šuplík vedle sebe */
+.puzzle-card.wide {
+  width: min(1000px, 100%);
+  max-width: min(1000px, 100%);
+}
+.puzzle-level-pic {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7);
+}
+
+/* tablet a telefon na šířku: otáčení a přiblížení vlevo dole (vpravo zůstanou jen režimy),
+   aby se pravý sloupec nepotkal s klíči, rodiči a vlajkami */
+@media (min-width: 481px) {
+  .cam-cluster {
+    position: fixed;
+    left: calc(var(--sal) + var(--gap));
+    bottom: calc(var(--sab) + var(--gap));
+    z-index: 2;
+  }
+}
+
+/* telefon na šířku: menší tlačítka kamery vlevo dole (vejdou se pod tlačítka stavění) */
+@media (max-height: 480px) and (min-width: 481px) {
+  .cam-cluster .big-btn.cam {
+    width: 46px;
+    height: 46px;
+    padding: 8px;
+  }
+  .cam-cluster,
+  .cam-cluster .cam-row {
+    gap: 6px;
+  }
+}

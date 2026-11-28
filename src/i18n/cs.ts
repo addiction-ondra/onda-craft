@@ -347,6 +347,7 @@ const cs = {
       hello: 'Ahoj, plavčíci! Já jsem pirát Fousek. Moje loď má bílé plachty a to je nuda! Obarvíme je barevnými balónky?',
       shoot: 'Zatáhni za prak a pošli barevný balónek na plachtu!',
       done: 'Jů! Moje loď je barevná jako duha! Děkuju, plavčíci!',
+      doneSunk: 'Hurá, to byla trefa! Loď je pod vodou a já se koupu v kruhu. Voda je teplá – a nic se nestalo! Děkuju, plavčíci!',
       ship: 'To je pirátská loď piráta Fouska! Má bílé plachty. Pirát Fousek stojí u laguny.',
     },
     skeleton: {
@@ -420,7 +421,7 @@ const cs = {
     other: 'Jiná hra',
     barrel: 'Sud je barevný!',
     splash: ['Šplouch!', 'Loď nabírá vodu!', 'Žbluňk!', 'Ještě kousek!'],
-    sunk: 'Bul, bul, bul! Loď se pomalu ponořila a pirát Fousek se koupe v kruhu. Hurá, koupačka!',
+    sunk: 'Bul, bul, bul! Loď je plná vody a potápí se. Pirát Fousek si vzal nafukovací kruh a skočil do vody.',
     colors: ['Červená!', 'Žlutá!', 'Modrá!', 'Zelená!', 'Růžová!', 'Oranžová!'],
     miss: ['Skoro!', 'Ještě kousek!', 'Zkus to znovu!'],
   },
@@ -430,6 +431,9 @@ const cs = {
     hint: 'Vezmi dílek prstem a posuň ho na správné místo.',
     good: ['Sedí!', 'Výborně!', 'Ano!'],
     again: 'Tady ne. Zkus jiné místo.',
+    pick: 'Vyber si obrázek! Málo dílků, víc dílků, nebo hodně dílků?',
+    levels: ['Šest dílků', 'Devět dílků', 'Dvanáct dílků'],
+    other: 'Jiný obrázek',
   },
 
   sling: {

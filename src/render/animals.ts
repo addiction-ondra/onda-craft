@@ -6,7 +6,7 @@ import type { BlockType } from '../game/blocks';
 import { blockCanvases } from './textures';
 
 /** Bublina nad zvířátkem: obrázek jídla, které chce, nebo srdíčko po nakrmení. */
-export type Bubble = { food: BlockType } | 'heart' | 'talk' | 'dog' | 'alert' | 'map' | null;
+export type Bubble = { food: BlockType } | 'heart' | 'talk' | 'dog' | 'alert' | 'map' | 'target' | null;
 
 const bubbleCache = new Map<string, THREE.SpriteMaterial>();
 function bubbleMaterial(b: Exclude<Bubble, null>): THREE.SpriteMaterial {
@@ -70,6 +70,24 @@ function bubbleMaterial(b: Exclude<Bubble, null>): THREE.SpriteMaterial {
       g.arc(x, 70, 6, 0, Math.PI * 2);
       g.fill();
     }
+  } else if (b === 'target') {
+    // terč: barevné kruhy (lukostřelba)
+    for (const [r, c] of [
+      [34, '#e03131'],
+      [26, '#ffffff'],
+      [18, '#1c7ed6'],
+      [10, '#fcc419'],
+    ] as Array<[number, string]>) {
+      g.fillStyle = c;
+      g.beginPath();
+      g.arc(64, 56, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.strokeStyle = '#495057';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(64, 56, 34, 0, Math.PI * 2);
+    g.stroke();
   } else if (b === 'map') {
     // malá mapa s tečkovanou cestou
     g.fillStyle = '#fff3bf';
@@ -132,10 +150,19 @@ function bubbleMaterial(b: Exclude<Bubble, null>): THREE.SpriteMaterial {
 }
 
 export type AnimalKind = 'dog' | 'sheep' | 'chick';
-export type NpcKind = 'princess' | 'snowman' | 'boat' | 'pirate' | 'skeleton' | 'ship' | 'penguin' | 'xmasTree';
+export type NpcKind = 'princess' | 'snowman' | 'boat' | 'pirate' | 'skeleton' | 'ship' | 'penguin' | 'xmasTree' | 'archer' | 'target';
 export type CreatureKind = AnimalKind | CharacterId | NpcKind;
 export const isNpcKind = (k: CreatureKind): k is NpcKind =>
-  k === 'princess' || k === 'snowman' || k === 'boat' || k === 'pirate' || k === 'skeleton' || k === 'ship' || k === 'penguin' || k === 'xmasTree';
+  k === 'princess' ||
+  k === 'snowman' ||
+  k === 'boat' ||
+  k === 'pirate' ||
+  k === 'skeleton' ||
+  k === 'ship' ||
+  k === 'penguin' ||
+  k === 'xmasTree' ||
+  k === 'archer' ||
+  k === 'target';
 
 export const isCharacterKind = (k: CreatureKind): k is CharacterId => k === 'ondra' || k === 'lauriska';
 
@@ -576,6 +603,83 @@ function buildXmasTree(): Model {
   return { root: g, legs: [], arms: [], height: 2.0, star };
 }
 
+/** Lukostřelec Tomík – zelená tunika, klobouček s pírkem, luk v ruce (vlastní postava). */
+function buildArcher(): Model {
+  const g = new THREE.Group();
+  const legs = [limb(0.14, 0.42, 0.15, '#5c3d1e', -0.09, 0.46, 0, '#3b2414'), limb(0.14, 0.42, 0.15, '#5c3d1e', 0.09, 0.46, 0, '#3b2414')];
+  legs.forEach((l) => g.add(l));
+  g.add(box(0.42, 0.46, 0.24, '#2f9e44', 0, 0.68, 0)); // tunika
+  g.add(box(0.43, 0.06, 0.25, '#8d5524', 0, 0.5, 0)); // opasek
+  g.add(box(0.12, 0.34, 0.1, '#8d5524', -0.12, 0.75, -0.15)); // toulec na zádech
+  for (const x of [-0.15, -0.1]) g.add(box(0.04, 0.06, 0.04, '#e03131', x, 0.95, -0.15)); // přísavky šípů
+  // levá ruka natažená dopředu drží luk
+  const armL = limb(0.11, 0.38, 0.12, '#2f9e44', -0.26, 0.88, 0);
+  armL.rotation.x = -1.35;
+  armL.add(box(0.1, 0.1, 0.11, SKIN, 0, -0.34, 0));
+  const bow = new THREE.Group();
+  bow.position.set(0, -0.36, 0.04);
+  for (let i = -3; i <= 3; i++) {
+    const seg = box(0.05, 0.1, 0.05, '#8b4513', 0, i * 0.09, -Math.abs(i) * Math.abs(i) * 0.012);
+    bow.add(seg);
+  }
+  bow.add(box(0.01, 0.62, 0.01, '#f8f9fa', 0, 0, 0.1)); // tětiva
+  bow.rotation.x = 1.35;
+  armL.add(bow);
+  g.add(armL);
+  const armR = limb(0.11, 0.38, 0.12, '#2f9e44', 0.26, 0.88, 0);
+  armR.rotation.x = -0.9;
+  armR.add(box(0.1, 0.1, 0.11, SKIN, 0, -0.34, 0));
+  g.add(armR);
+  // hlava s kloboučkem a pírkem
+  g.add(box(0.38, 0.36, 0.34, SKIN, 0, 1.06, 0));
+  g.add(box(0.06, 0.07, 0.02, EYE, -0.08, 1.09, 0.17));
+  g.add(box(0.06, 0.07, 0.02, EYE, 0.08, 1.09, 0.17));
+  g.add(box(0.12, 0.03, 0.02, '#c92a2a', 0, 0.98, 0.17));
+  g.add(box(0.4, 0.08, 0.38, '#6b3f1d', 0, 1.22, 0)); // vlasy
+  g.add(box(0.46, 0.05, 0.44, '#2b8a3e', 0, 1.29, 0)); // krempa
+  g.add(box(0.3, 0.14, 0.3, '#2b8a3e', 0, 1.38, -0.02)); // klobouček
+  const feather = box(0.03, 0.26, 0.06, '#e03131', 0.14, 1.46, -0.08);
+  feather.rotation.z = -0.5;
+  g.add(feather);
+  return { root: g, legs: [], arms: [], height: 1.5 };
+}
+
+/** Terč na stojanu (barevné kruhy) – míří se na něj při lukostřelbě. */
+function buildTarget(): Model {
+  const root = new THREE.Group();
+  const g = new THREE.Group();
+  root.add(g);
+  // stojan
+  for (const z of [-0.3, 0.3]) {
+    const leg = box(0.08, 1.3, 0.08, '#8b5a2b', -0.12, 0.62, z);
+    leg.rotation.z = -0.15;
+    g.add(leg);
+  }
+  g.add(box(0.08, 0.08, 0.7, '#8b5a2b', -0.05, 0.35, 0));
+  // terč: soustředné kruhy otočené k lukostřelci (+x)
+  const rings: Array<[number, string]> = [
+    [0.55, '#e03131'],
+    [0.43, '#f8f9fa'],
+    [0.31, '#1c7ed6'],
+    [0.19, '#fcc419'],
+  ];
+  rings.forEach(([r, c], i) => {
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.08, 28), mat(c));
+    disc.rotation.z = Math.PI / 2;
+    disc.position.set(0.02 + i * 0.012, 1.05, 0);
+    g.add(disc);
+  });
+  // dva šípy s přísavkou už drží na terči
+  for (const [y, z] of [
+    [1.15, 0.12],
+    [0.92, -0.18],
+  ]) {
+    g.add(box(0.05, 0.08, 0.08, '#e03131', 0.1, y, z)); // přísavka
+    g.add(box(0.42, 0.025, 0.025, '#fcc419', 0.33, y, z)); // šíp
+  }
+  return { root, legs: [], arms: [], height: 1.65 };
+}
+
 function buildModel(kind: CreatureKind): Model {
   switch (kind) {
     case 'dog':
@@ -604,6 +708,10 @@ function buildModel(kind: CreatureKind): Model {
       return buildPenguin();
     case 'xmasTree':
       return buildXmasTree();
+    case 'archer':
+      return buildArcher();
+    case 'target':
+      return buildTarget();
   }
 }
 

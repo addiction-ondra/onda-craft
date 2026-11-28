@@ -4,9 +4,12 @@ import { CS } from '../i18n/cs';
 import { IconClose, IconStar } from './Icons';
 
 /**
- * Barevná lodní bitva piráta Fouska: prakem posíláš barevné balónky na bílé plachty
- * pirátské lodi. Každý zásah plachtu obarví (hlas řekne barvu). Nic se neničí,
- * žádná prohra, žádná časomíra. Hotovo, když jsou všechny plachty barevné.
+ * Barevná lodní bitva piráta Fouska – tři úrovně na výběr:
+ *  1) obarvi tři bílé plachty (loď se jen pomalu houpe),
+ *  2) akčnější: loď rychle pluje sem a tam, obarvi plachty i dva sudy na palubě,
+ *  3) vodní balónky: každý zásah naplní loď vodou, po pěti se loď pomalu potopí
+ *     a pirát Fousek se vesele koupe v nafukovacím kruhu (nikomu se nic nestane).
+ * Žádná prohra, žádná časomíra.
  */
 const W = 900;
 const H = 500;
@@ -19,6 +22,8 @@ const R = 16;
 const COLORS = ['#e03131', '#fcc419', '#1c7ed6', '#37b24d', '#f06595', '#fd7e14'];
 
 interface Sail {
+  /** plachta, nebo sud na palubě (úroveň 2) */
+  kind: 'sail' | 'barrel';
   dx: number;
   top: number;
   w: number;
@@ -46,18 +51,68 @@ interface Drop {
 }
 
 // velké plachty – trefit se musí zvládnout i malé dítě
-const newSails = (): Sail[] => [
-  { dx: -110, top: 150, w: 96, h: 110, color: null, wobble: 0 },
-  { dx: 0, top: 110, w: 104, h: 130, color: null, wobble: 0 },
-  { dx: 110, top: 150, w: 96, h: 110, color: null, wobble: 0 },
-];
+const newSails = (level: number): Sail[] => {
+  const sails: Sail[] = [
+    { kind: 'sail', dx: -110, top: 150, w: 96, h: 110, color: null, wobble: 0 },
+    { kind: 'sail', dx: 0, top: 110, w: 104, h: 130, color: null, wobble: 0 },
+    { kind: 'sail', dx: 110, top: 150, w: 96, h: 110, color: null, wobble: 0 },
+  ];
+  if (level === 1)
+    sails.push(
+      { kind: 'barrel', dx: -165, top: SEA - 128, w: 46, h: 52, color: null, wobble: 0 },
+      { kind: 'barrel', dx: 165, top: SEA - 128, w: 46, h: 52, color: null, wobble: 0 },
+    );
+  return sails;
+};
+
+/** Kolik vodních balónků potopí loď (úroveň 3). */
+const SINK_HITS = 5;
+/** Barva vodního balónku. */
+const WATER = 2;
+
+/** Malý obrázek úrovně na tlačítku výběru. */
+function LevelPic({ level }: { level: number }) {
+  const sail = level === 2 ? '#fff' : ['#e03131', '#fcc419', '#1c7ed6'];
+  return (
+    <svg viewBox="0 0 120 90" className="paint-level-pic" aria-hidden>
+      <rect width="120" height="90" rx="12" fill="#d0ebff" />
+      <rect y="62" width="120" height="28" fill="#4dabf7" />
+      <g transform={level === 2 ? 'translate(0 12) rotate(-8 60 60)' : undefined}>
+        <path d="M22 50 H100 L90 66 H32 Z" fill="#8b4513" />
+        {[40, 60, 80].map((x, i) => (
+          <rect key={x} x={x - 8} y={i === 1 ? 14 : 22} width="16" height={i === 1 ? 30 : 22} fill={Array.isArray(sail) ? sail[i] : sail} stroke="#adb5bd" />
+        ))}
+        {level === 1 && (
+          <>
+            <rect x="26" y="40" width="9" height="10" fill="#f06595" />
+            <rect x="88" y="40" width="9" height="10" fill="#37b24d" />
+          </>
+        )}
+      </g>
+      {level === 1 && <path d="M8 30 q8 -10 16 0 M96 22 q8 -10 16 0" stroke="#495057" strokeWidth="2" fill="none" />}
+      {level === 2 && (
+        <>
+          <circle cx="60" cy="66" r="9" fill="#fff" stroke="#e03131" strokeWidth="5" />
+          <circle cx="40" cy="58" r="3" fill="#fff" />
+          <circle cx="78" cy="54" r="4" fill="#fff" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 export function PaintShipGame({ game }: { game: GameController }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [won, setWon] = useState(false);
   const [round, setRound] = useState(0);
+  const [level, setLevel] = useState<number | null>(null);
   const state = useRef({
-    sails: newSails(),
+    level: 0,
+    sails: newSails(0),
+    /** úroveň 3: kolik balónků vody je v lodi, a jak moc je potopená (0–1) */
+    water: 0,
+    sink: 0,
+    sinking: false,
     shot: { x: SLING.x, y: SLING.y, vx: 0, vy: 0, flying: false, color: 0 } as Shot,
     drag: false,
     won: false,
@@ -68,20 +123,33 @@ export function PaintShipGame({ game }: { game: GameController }) {
   });
 
   useEffect(() => {
-    game.sayLine(CS.npcs.pirate.shoot);
+    game.sayLine(CS.paint.pick);
     if (new URLSearchParams(location.search).has('test')) (window as unknown as Record<string, unknown>).__paint = state.current;
   }, [game]);
 
   useEffect(() => {
+    if (level === null) return;
     const s = state.current;
-    s.sails = newSails();
-    s.shot = { x: SLING.x, y: SLING.y, vx: 0, vy: 0, flying: false, color: 0 };
+    s.level = level;
+    s.sails = newSails(level);
+    s.water = 0;
+    s.sink = 0;
+    s.sinking = false;
+    s.shot = { x: SLING.x, y: SLING.y, vx: 0, vy: 0, flying: false, color: level === 2 ? WATER : 0 };
     s.won = false;
     s.flag = 0;
     setWon(false);
-  }, [round]);
+  }, [round, level]);
+
+  const pick = (l: number) => {
+    game.playSfx('click');
+    game.sayLine(CS.paint.intro[l]);
+    setLevel(l);
+    setRound((r) => r + 1);
+  };
 
   useEffect(() => {
+    if (level === null) return;
     const cv = canvas.current!;
     const g = cv.getContext('2d')!;
     let raf = 0;
@@ -142,20 +210,50 @@ export function PaintShipGame({ game }: { game: GameController }) {
     };
     const reload = () => {
       const s = state.current;
-      s.shot = { x: SLING.x, y: SLING.y, vx: 0, vy: 0, flying: false, color: (s.shot.color + 1) % COLORS.length };
+      // úroveň 3: pořád vodní (modré) balónky
+      const color = s.level === 2 ? WATER : (s.shot.color + 1) % COLORS.length;
+      s.shot = { x: SLING.x, y: SLING.y, vx: 0, vy: 0, flying: false, color };
     };
 
     const step = (dt: number) => {
       const s = state.current;
       time += dt;
-      // loď se pomalu houpe sem a tam
-      s.shipX = 650 + Math.sin(time * 0.3) * 40;
+      // loď: 1) pomalu se houpe, 2) rychle pluje sem a tam, 3) středně – a s vodou zpomaluje
+      if (s.level === 0) s.shipX = 650 + Math.sin(time * 0.3) * 40;
+      else if (s.level === 1) s.shipX = 640 + Math.sin(time * 0.85) * 170;
+      else s.shipX = 640 + Math.sin(time * 0.55) * 120 * (1 - s.water / (SINK_HITS + 1));
+      if (s.sinking) {
+        s.sink = Math.min(1, s.sink + dt * 0.45);
+        if (s.sink < 1 && Math.random() < 0.5)
+          s.drops.push({ x: s.shipX + (Math.random() - 0.5) * 300, y: SEA + 10, vx: 0, vy: -60 - Math.random() * 80, life: 0.8, color: '#e7f5ff' });
+        if (s.sink >= 1 && !s.won) {
+          s.won = true;
+          setWon(true);
+          game.npcGameDone('pirate');
+        }
+      }
       const sh = s.shot;
       if (sh.flying) {
         sh.vy += GRAV * dt;
         sh.x += sh.vx * dt;
         sh.y += sh.vy * dt;
-        for (const sail of s.sails) {
+        // úroveň 3: vodní balónek do trupu lodi
+        if (s.level === 2 && !s.sinking) {
+          const hullTop = SEA - 82 + s.water * 6;
+          if (sh.x > s.shipX - 200 && sh.x < s.shipX + 205 && sh.y > hullTop - R && sh.y < SEA + 10) {
+            s.water++;
+            splash(sh.x, sh.y, '#74c0fc', 18);
+            game.playSfx('place');
+            if (s.water >= SINK_HITS) {
+              s.sinking = true;
+              game.playSfx('success');
+              game.sayLine(CS.paint.sunk);
+            } else game.sayLine(CS.paint.splash[(s.water - 1) % CS.paint.splash.length]);
+            reload();
+            return;
+          }
+        }
+        for (const sail of s.level === 2 ? [] : s.sails) {
           // obarvená plachta balónek propustí – trefí se další bílá (jinak by přední plachta zakrývala zadní)
           if (sail.color) continue;
           const sx = s.shipX + sail.dx - sail.w / 2;
@@ -165,7 +263,7 @@ export function PaintShipGame({ game }: { game: GameController }) {
             sail.wobble = 1;
             splash(sh.x, sh.y, color);
             game.playSfx('place');
-            game.sayLine(CS.paint.colors[sh.color]);
+            game.sayLine(sail.kind === 'barrel' ? `${CS.paint.colors[sh.color]} ${CS.paint.barrel}` : CS.paint.colors[sh.color]);
             reload();
             if (!s.won && s.sails.every((q) => q.color)) {
               s.won = true;
@@ -221,22 +319,15 @@ export function PaintShipGame({ game }: { game: GameController }) {
           g.globalAlpha = 1;
         });
       }
-      // moře s vlnkami
-      g.fillStyle = '#3d8fe0';
-      g.fillRect(0, SEA, W, H - SEA);
-      g.strokeStyle = 'rgba(255,255,255,0.6)';
-      g.lineWidth = 3;
-      for (let x = 0; x < W; x += 60) {
-        const y = SEA + 25 + Math.sin(x * 0.05 + time * 2) * 4;
-        g.beginPath();
-        g.arc(x + 30, y, 14, Math.PI * 1.1, Math.PI * 1.9);
-        g.stroke();
-      }
       // pirátská loď
       const bx = s.shipX;
-      const bob = Math.sin(time * 1.6) * 4;
+      const bob = Math.sin(time * (s.level === 1 ? 2.6 : 1.6)) * (s.level === 1 ? 8 : 4);
       g.save();
-      g.translate(0, bob);
+      // úroveň 3: loď s vodou sedí níž a naklání se, při potápění zajede pod hladinu
+      const sinkY = s.water * 7 + s.sink * 340;
+      g.translate(bx, bob + sinkY);
+      g.rotate((s.water * 0.012 + s.sink * 0.12) * (s.level === 2 ? 1 : 0));
+      g.translate(-bx, 0);
       g.fillStyle = '#8b4513';
       g.beginPath();
       g.moveTo(bx - 190, SEA - 70);
@@ -256,6 +347,19 @@ export function PaintShipGame({ game }: { game: GameController }) {
       // stěžně a plachty
       for (const sail of s.sails) {
         const mx = bx + sail.dx;
+        if (sail.kind === 'barrel') {
+          // sud na palubě (úroveň 2) – po zásahu barevný
+          const wob = Math.sin(time * 18) * 3 * sail.wobble;
+          g.fillStyle = sail.color ?? '#c08552';
+          g.strokeStyle = '#5c2b12';
+          g.lineWidth = 3;
+          g.fillRect(mx - sail.w / 2 + wob, sail.top, sail.w, sail.h);
+          g.strokeRect(mx - sail.w / 2 + wob, sail.top, sail.w, sail.h);
+          g.fillStyle = '#495057';
+          g.fillRect(mx - sail.w / 2 + wob, sail.top + 10, sail.w, 5);
+          g.fillRect(mx - sail.w / 2 + wob, sail.top + sail.h - 15, sail.w, 5);
+          continue;
+        }
         g.fillStyle = '#6b3f1d';
         g.fillRect(mx - 4, sail.top - 20, 8, SEA - 70 - (sail.top - 20));
         const wob = Math.sin(time * 18) * 4 * sail.wobble;
@@ -281,7 +385,8 @@ export function PaintShipGame({ game }: { game: GameController }) {
       g.beginPath();
       g.arc(bx + 25, fy + 4, 7, 0, Math.PI * 2);
       g.fill();
-      // pirát Fousek na palubě mává
+      // pirát Fousek na palubě mává (při potápění už je v kruhu ve vodě)
+      if (s.sink < 0.3) {
       g.fillStyle = '#f6c9a3';
       g.fillRect(bx + 140, SEA - 125, 28, 28);
       g.fillStyle = '#212529';
@@ -290,7 +395,54 @@ export function PaintShipGame({ game }: { game: GameController }) {
       g.fillRect(bx + 138, SEA - 132, 32, 10);
       g.fillStyle = '#f8f9fa';
       g.fillRect(bx + 140, SEA - 96, 28, 26);
+      }
       g.restore();
+      // moře s vlnkami
+      g.fillStyle = '#3d8fe0';
+      g.fillRect(0, SEA, W, H - SEA);
+      g.strokeStyle = 'rgba(255,255,255,0.6)';
+      g.lineWidth = 3;
+      for (let x = 0; x < W; x += 60) {
+        const y = SEA + 25 + Math.sin(x * 0.05 + time * 2) * 4;
+        g.beginPath();
+        g.arc(x + 30, y, 14, Math.PI * 1.1, Math.PI * 1.9);
+        g.stroke();
+      }
+      // úroveň 3: pirát Fousek se vesele koupe v nafukovacím kruhu
+      if (s.sink >= 0.3) {
+        const px = bx + 40;
+        const py = SEA - 6 + Math.sin(time * 2.4) * 5;
+        g.save();
+        g.globalAlpha = Math.min(1, (s.sink - 0.3) * 3);
+        g.fillStyle = '#f6c9a3';
+        g.fillRect(px - 15, py - 44, 30, 30);
+        g.fillStyle = '#212529';
+        g.fillRect(px - 17, py - 22, 34, 10); // vousy
+        g.fillStyle = '#fff';
+        g.fillRect(px - 8, py - 21, 16, 3); // smích
+        g.fillStyle = '#e03131';
+        g.fillRect(px - 17, py - 52, 34, 10); // šátek
+        g.fillStyle = '#212529';
+        g.fillRect(px - 8, py - 36, 4, 4);
+        g.fillRect(px + 4, py - 36, 4, 4);
+        // nafukovací kruh (červeno-bílý)
+        for (let i = 0; i < 8; i++) {
+          g.strokeStyle = i % 2 ? '#fff' : '#e03131';
+          g.lineWidth = 12;
+          g.beginPath();
+          g.ellipse(px, py, 38, 13, 0, (i / 8) * Math.PI * 2, ((i + 1) / 8) * Math.PI * 2);
+          g.stroke();
+        }
+        // mávající ruka
+        g.strokeStyle = '#f6c9a3';
+        g.lineWidth = 7;
+        g.beginPath();
+        g.moveTo(px + 20, py - 10);
+        g.lineTo(px + 34, py - 40 + Math.sin(time * 8) * 6);
+        g.stroke();
+        g.restore();
+      }
+
       // naše loďka s prakem
       g.fillStyle = '#a0522d';
       g.beginPath();
@@ -374,7 +526,7 @@ export function PaintShipGame({ game }: { game: GameController }) {
       cv.removeEventListener('pointerup', onUp);
       cv.removeEventListener('pointercancel', onUp);
     };
-  }, [game]);
+  }, [game, level === null]);
 
   return (
     <div className="overlay dim">
@@ -385,11 +537,33 @@ export function PaintShipGame({ game }: { game: GameController }) {
         <div className="puzzle-head" aria-hidden>
           ⛵🎨
         </div>
-        <canvas ref={canvas} width={W} height={H} className="sling-canvas paint-canvas" />
+        {level === null ? (
+          <div className="sling-levels">
+            {[0, 1, 2].map((i) => (
+              <button key={i} className="sling-level" data-level={i + 1} aria-label={CS.paint.levels[i]} onClick={() => pick(i)}>
+                <LevelPic level={i} />
+                <span className="sling-level-stars" aria-hidden>
+                  {Array.from({ length: i + 1 }, (_, k) => (
+                    <IconStar key={k} width="28" height="28" />
+                  ))}
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <canvas ref={canvas} width={W} height={H} className="sling-canvas paint-canvas" data-level={level + 1} />
+        )}
         <div className="success-actions">
-          <button className="go-btn secondary" aria-label={CS.sling.again} onClick={() => setRound((r) => r + 1)}>
-            🔄
-          </button>
+          {level !== null && (
+            <button className="go-btn secondary" aria-label={CS.paint.other} onClick={() => setLevel(null)}>
+              ⛵
+            </button>
+          )}
+          {level !== null && (
+            <button className="go-btn secondary" aria-label={CS.sling.again} onClick={() => setRound((r) => r + 1)}>
+              🔄
+            </button>
+          )}
           {won && (
             <>
               <span className="sling-won" aria-hidden>

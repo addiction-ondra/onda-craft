@@ -18,6 +18,8 @@ describe('světy', () => {
     for (const id of WORLD_IDS) {
       const def = WORLDS[id];
       const w = def.generate();
+      // na ostrově je lukostřelec za řekou – dojde se k němu po mostě (mise „Most přes řeku“)
+      if (id === 'island') for (const z of [7, 8]) w.setRaw({ x: 4, y: 1, z }, 'wood');
       const starts = CHARACTER_IDS.map((c) => def.spawn[c]);
       for (const p of starts) expect(isStandable(w, p), `${id} spawn ${JSON.stringify(p)}`).toBe(true);
       expect(w.get({ ...def.boat.water, y: 0 })).toBe('water');

@@ -57,7 +57,15 @@ export type Mode = 'build' | 'erase';
 export type PlayMode = 'walk' | 'build' | 'architect';
 
 /** Postavy s minihrou a jejich hra (vyskakovací okno). */
-export const NPC_GAME = { princess: 'puzzle', snowman: 'sling', pirate: 'paint', skeleton: 'memory', penguin: 'skate', xmasTree: 'dots' } as const;
+export const NPC_GAME = {
+  princess: 'puzzle',
+  snowman: 'sling',
+  pirate: 'paint',
+  skeleton: 'memory',
+  penguin: 'skate',
+  xmasTree: 'dots',
+  archer: 'archery',
+} as const;
 export type GameNpc = keyof typeof NPC_GAME;
 const GAME_NPCS = Object.keys(NPC_GAME) as GameNpc[];
 export const isGameNpc = (k: string): k is GameNpc => k in NPC_GAME;
@@ -76,6 +84,7 @@ export type Overlay =
   | { kind: 'paint' }
   | { kind: 'memory' }
   | { kind: 'skate' }
+  | { kind: 'archery' }
   | { kind: 'dots' }
   | { kind: 'dig' }
   | { kind: 'templateDone'; template: TemplateId }
@@ -156,6 +165,7 @@ export class GameController {
   private worldStates: Partial<Record<WorldId, WorldState>>;
   private npcs = new Map<NpcKind, Animal>();
   private boat: Animal | null = null;
+  private props: Animal[] = [];
   /** Za kým chodí Frený (naposledy vybrané / poslané dítě). */
   private leader: CharacterId = 'ondra';
   private followTimer: number | undefined;
@@ -265,7 +275,14 @@ export class GameController {
       this.npcs.set(n.kind, npc);
     }
     // postavy s hrou mají nad hlavou „!!“
-    for (const k of GAME_NPCS) if (k !== 'snowman') this.npcs.get(k)?.setBubble('alert');
+    for (const k of GAME_NPCS) if (k !== 'snowman') this.npcs.get(k)?.setBubble(k === 'archer' ? 'target' : 'alert');
+    // ozdoby (terč u lukostřelce)
+    this.props = (def.props ?? []).map((p) => {
+      const a = view.addAnimal(p.kind, p.pos);
+      const [fx, fz] = p.face ?? [1, 0];
+      a.faceTowards({ x: p.pos.x + fx, y: 1, z: p.pos.z + fz });
+      return a;
+    });
     // pirátská loď na moři mimo ostrov (jen ozdoba)
     if (def.ship) view.addAnimal('ship', def.ship).faceTowards({ x: def.ship.x, y: 1, z: def.ship.z + 1 });
     this.characters.clear();
@@ -299,7 +316,7 @@ export class GameController {
       // celý čtverec 3×3 kolem – i šikmo by pejsek z pohledu kamery postavu zakryl
       for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) out.push({ x: p.x + dx, y: p.y, z: p.z + dz });
     };
-    for (const n of this.npcs.values()) around(n.standCell);
+    for (const n of [...this.npcs.values(), ...this.props]) around(n.standCell);
     const x = this.activeX();
     if (x) around(x); // na červené X si Frený nesedne
     if (this.boat) {
@@ -349,6 +366,45 @@ export class GameController {
     this.sfx.play('collect');
     this.set({ overlay: { kind: 'dig' } });
     this.say(CS.dig.start);
+  }
+
+  /**
+   * Konec hry: „Nové dobrodružství“ – všechny světy, úkoly, klíče i poklad se smažou
+   * a děti začnou znovu na ostrově s hradem. Nastavení (jazyk, hlas) zůstává.
+   * Volá se jen po velkém obrázkovém potvrzení ✔/✖ (přání rodiče, viz CLAUDE.md).
+   */
+  restartAdventure(): void {
+    this.endMissionVisuals();
+    this.mission = null;
+    this.worldStates = {};
+    this.worldId = 'island';
+    this.world = WORLDS.island.generate();
+    this.template = null;
+    this.meadow = false;
+    this.savedCharacters = [];
+    this.recentBoxes = [];
+    this.nextBoxAt = null;
+    this.leader = 'ondra';
+    this.view?.setWorld(this.world);
+    this.view?.resetView();
+    this.set({
+      worldId: 'island',
+      completed: [],
+      keys: [],
+      mission: null,
+      template: null,
+      overlay: null,
+      highlightMaterial: null,
+      selectedCharacter: null,
+      playMode: 'walk',
+      mode: 'build',
+      material: WORLDS.island.palette[0],
+    });
+    this.populateWorld();
+    this.saveNow();
+    this.sfx.play('success');
+    this.say(CS.dig.restarted);
+    this.nudgeCharacters();
   }
 
   /** Poklad vykopaný a otevřený – konečná oslava. X zmizí, děti a Frený mají srdíčka. */
@@ -819,12 +875,12 @@ export class GameController {
   }
 
   /** Test: rovnou otevřít minihru / kvíz / plavbu. */
-  testOpen(what: 'puzzle' | 'sling' | 'paint' | 'memory' | 'skate' | 'dots' | 'dig' | 'quiz' | 'travel'): void {
+  testOpen(what: 'puzzle' | 'sling' | 'paint' | 'memory' | 'skate' | 'dots' | 'archery' | 'dig' | 'quiz' | 'travel'): void {
     this.set({ overlay: null });
     if (what === 'dig') {
       this.set({ overlay: { kind: 'dig' } });
       this.say(CS.dig.start);
-    } else if (what === 'puzzle' || what === 'sling' || what === 'paint' || what === 'memory' || what === 'skate' || what === 'dots') {
+    } else if (what === 'puzzle' || what === 'sling' || what === 'paint' || what === 'memory' || what === 'skate' || what === 'dots' || what === 'archery') {
       const npc = (Object.keys(NPC_GAME) as GameNpc[]).find((k) => NPC_GAME[k] === what)!;
       this.set({ overlay: { kind: what } });
       this.say(CS.npcs[npc].hello);
@@ -1029,6 +1085,10 @@ export class GameController {
         this.selectCharacter(this.snapshot.selectedCharacter === id && pm === 'walk' ? null : id);
       } else if (a.kind === 'boat') {
         this.tapBoat();
+      } else if (a.kind === 'target') {
+        a.poke();
+        this.sfx.play('soft');
+        this.say(CS.npcs.archer.target);
       } else if (a.kind === 'ship') {
         a.poke();
         this.sfx.play('soft');
@@ -1338,7 +1398,7 @@ export class GameController {
     npc?.setBubble('heart', 6);
     npc?.poke();
     for (const c of this.characters.values()) if (npc && areNeighbors(c.standCell, npc.standCell)) c.setBubble('heart', 4);
-    if (kind !== 'snowman') window.setTimeout(() => npc?.setBubble('alert'), 60_000);
+    if (kind !== 'snowman') window.setTimeout(() => npc?.setBubble(kind === 'archer' ? 'target' : 'alert'), 60_000);
   }
 
   /** Krátké hlášky z miniher (pochvala po dílku puzzle, „bum“ u praku…). */

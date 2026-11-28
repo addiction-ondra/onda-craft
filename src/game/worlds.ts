@@ -25,7 +25,9 @@ export const WORLD_IDS: WorldId[] = ['island', 'ice', 'pirate'];
 export const isWorldId = (v: unknown): v is WorldId => v === 'island' || v === 'ice' || v === 'pirate';
 
 export type AnimalSpec = { kind: 'dog' | 'sheep' | 'chick'; pos: Vec3 };
-export type NpcKind = 'princess' | 'snowman' | 'pirate' | 'skeleton' | 'penguin' | 'xmasTree';
+export type NpcKind = 'princess' | 'snowman' | 'pirate' | 'skeleton' | 'penguin' | 'xmasTree' | 'archer';
+/** Ozdoby ve světě, na které se dá ťuknout (bez hry): terč u lukostřelce. */
+export type PropSpec = { kind: 'target'; pos: Vec3; face?: [number, number] };
 /** `face` = kam se postava dívá (dx, dz); výchozí na západ (−x). */
 export type NpcSpec = { kind: NpcKind; pos: Vec3; face?: [number, number] };
 
@@ -46,6 +48,8 @@ export interface WorldDef {
   theme: 'summer' | 'winter' | 'tropic';
   /** Ozdoba mimo plochu světa (pirátská loď). */
   ship?: Vec3;
+  /** Ozdoby ve světě (terč). */
+  props?: PropSpec[];
   /** Kde se po všech úkolech a klíčích objeví červené X s pokladem. */
   treasureX?: Vec3;
 }
@@ -238,7 +242,9 @@ export const WORLDS: Record<WorldId, WorldDef> = {
       { kind: 'sheep', pos: { x: 2, y: 1, z: 6 } },
       { kind: 'chick', pos: { x: 7, y: 1, z: 4 } },
     ],
-    npcs: [],
+    // lukostřelec Tomík stojí před terčem za řekou (míří na západ) – dojde se k němu po mostě
+    npcs: [{ kind: 'archer', pos: { x: 5, y: 1, z: 4 } }],
+    props: [{ kind: 'target', pos: { x: 1, y: 1, z: 4 } }],
     boat: { water: { x: 1, y: 1, z: 8 }, stand: { x: 1, y: 1, z: 9 } },
     castle: CASTLE,
     theme: 'summer',

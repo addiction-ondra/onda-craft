@@ -16,6 +16,7 @@ import { PaintShipGame } from './ui/PaintShipGame';
 import { DigGame } from './ui/DigGame';
 import { DotsGame } from './ui/DotsGame';
 import { SkateGame } from './ui/SkateGame';
+import { ArcheryGame } from './ui/ArcheryGame';
 
 export default function App() {
   const [game] = useState(() => new GameController());
@@ -47,6 +48,7 @@ export default function App() {
       {o?.kind === 'dig' && <DigGame game={game} />}
       {o?.kind === 'skate' && <SkateGame game={game} />}
       {o?.kind === 'dots' && <DotsGame game={game} />}
+      {o?.kind === 'archery' && <ArcheryGame game={game} />}
       {o?.kind === 'templateDone' && <TemplateDone game={game} template={o.template} />}
       {o?.kind === 'parents' && <ParentZone game={game} ui={ui} />}
       {o?.kind === 'break' && <BreakOverlay game={game} />}

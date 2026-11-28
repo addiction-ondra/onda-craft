@@ -11,6 +11,19 @@ ovečkou a kuřátkem. Ovládání dotykem, minimum textu, české hlasové poky
 
 Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLAUDE.md)
 
+## Co umí verze 0.10
+
+- **Lukostřelba** na ostrově s hradem: za řekou (dojde se tam po mostě) stojí terč a před ním
+  **lukostřelec Tomík** s bublinou terče. Hra z pohledu střelce: prstem posouvat červený zaměřovač
+  (je kousek nad prstem, ať ho prst nezakrývá), zvednout prst = šíp s **přísavkou** letí rovně
+  a na terči drží. Pět zásahů = hotovo; po třech se terč začne pomalu pohybovat.
+- **Pirátská lodní bitva má 3 hry**: barevné plachty ⭐, rychlá loď (plachty + sudy na palubě) ⭐⭐
+  a vodní balónky ⭐⭐⭐ – loď se naplní vodou, pomalu se potopí a pirát Fousek se vesele koupe v kruhu.
+- Telefon: spojování teček se vejde na displej, vlajky jazyka jsou pod sebou.
+- Hlas: přednostně ženský hlas, o něco vyšší (dětský) tón.
+- **Nové dobrodružství**: po vykopání pokladu tlačítko 🏝️🔁 – po velkém potvrzení ✔/✖ (s hlasem)
+  se smažou všechny světy, úkoly, klíče i poklad a hra začne znovu na ostrově s hradem (jazyk a nastavení zůstanou).
+
 ## Co umí verze 0.9
 
 - **Čeština / angličtina**: pod ikonou pro rodiče jsou dvě kulaté vlajky 🇨🇿 🇬🇧 – dítě si samo vybere

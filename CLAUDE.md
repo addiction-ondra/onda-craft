@@ -48,6 +48,7 @@ Před commitem vždy: `npm run lint && npm test && npm run build`.
 - Destruktivní akce (reset světa) jen v rodičovské zóně a s potvrzením.
   Výjimka (přání rodiče): „Prázdná louka“ je i v menu Stavitele – s velkým obrázkovým
   potvrzením ✔/✖ a hlasem, protože ve výchozím světě není na šablony místo.
+  Druhá výjimka: po vykopání pokladu (konec hry) „Nové dobrodružství“ – také jen s velkým ✔/✖ a hlasem.
 - Režimy vpravo: panáček (chození, výchozí po spuštění), kladivo (stavění z kostek),
   hrad (Stavitel). Mise přepnou na kladivo samy.
 - Respektovat `safe-area-inset-*`, zakázat zoom stránky, long-press menu a výběr textu.

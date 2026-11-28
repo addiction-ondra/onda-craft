@@ -163,17 +163,17 @@ async function ipadFlow() {
   ok((await snap(page)).playMode === 'build' && (await page.getByRole('button', { name: 'kámen', exact: true }).isVisible()), 'kladivo zapne stavění z kostek (paleta)');
   await page.getByRole('button', { name: 'kámen', exact: true }).click();
   ok((await snap(page)).material === 'stone', 'výběr materiálu (kámen)');
-  const g = { x: 5, y: 0, z: 4 };
-  ok((await pickAt(page, await screenOf(page, g)))?.pos?.x === 5, 'raycast trefí správné pole');
+  const g = { x: 6, y: 0, z: 4 };
+  ok((await pickAt(page, await screenOf(page, g)))?.pos?.x === 6, 'raycast trefí správné pole');
   await tapCell(page, g, 'top', true);
-  ok((await blockAt(page, { x: 5, y: 1, z: 4 })) === 'stone', 'ťuknutí položí kostku na trávu');
-  await tapCell(page, { x: 5, y: 1, z: 4 });
-  ok((await blockAt(page, { x: 5, y: 2, z: 4 })) === 'stone', 'kostku lze položit na kostku (stavění do výšky)');
+  ok((await blockAt(page, { x: 6, y: 1, z: 4 })) === 'stone', 'ťuknutí položí kostku na trávu');
+  await tapCell(page, { x: 6, y: 1, z: 4 });
+  ok((await blockAt(page, { x: 6, y: 2, z: 4 })) === 'stone', 'kostku lze položit na kostku (stavění do výšky)');
 
   // --- guma
   await page.getByRole('button', { name: 'Guma' }).click();
-  ok(await tapVisible(page, { x: 5, y: 2, z: 4 }), 'kostka je po otočení vidět');
-  ok((await blockAt(page, { x: 5, y: 2, z: 4 })) === null, 'guma odstraní kostku');
+  ok(await tapVisible(page, { x: 6, y: 2, z: 4 }), 'kostka je po otočení vidět');
+  ok((await blockAt(page, { x: 6, y: 2, z: 4 })) === null, 'guma odstraní kostku');
   await tapCell(page, { x: 3, y: 0, z: 5 });
   ok((await blockAt(page, { x: 3, y: 0, z: 5 })) === 'grass', 'terén gumou odstranit nejde');
   await page.getByRole('button', { name: 'Stavět' }).click();
@@ -1051,6 +1051,10 @@ async function pirateFlow() {
   ok(await tapCreature(page, 'pirate'), 'na piráta Fouska jde ťuknout');
   await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'paint', null, { timeout: 120000 }).catch(() => {});
   ok((await snap(page)).overlay?.kind === 'paint', 'Laura došla k pirátovi a otevřela se barevná lodní bitva');
+  ok((await page.locator('.sling-level').count()) === 3, 'lodní bitva: na výběr jsou 3 hry');
+  await page.screenshot({ path: `${OUT}/66-paint-levels.png` });
+  await page.locator('[data-level="1"]').click();
+  await page.waitForSelector('.paint-canvas');
   const cv = await page.locator('.paint-canvas').boundingBox();
   const at = (x, y) => ({ x: cv.x + (x / 900) * cv.width, y: cv.y + (y / 500) * cv.height });
   // míření na levou, prostřední a pravou plachtu
@@ -1080,6 +1084,27 @@ async function pirateFlow() {
     await sleep(800);
     ok(await page.locator('.sling-done').isVisible(), 'všechny plachty barevné – duha a velké ✔');
     await page.screenshot({ path: `${OUT}/67-paint-done.png` });
+    // 3. hra: vodní balónky – loď se naplní vodou a pomalu potopí, pirát se koupe v kruhu
+    await page.getByRole('button', { name: 'Jiná hra' }).click();
+    await page.locator('[data-level="3"]').click();
+    await page.waitForSelector('.paint-canvas[data-level="3"]');
+    const cv3 = await page.locator('.paint-canvas').boundingBox();
+    const at3 = (x, y) => ({ x: cv3.x + (x / 900) * cv3.width, y: cv3.y + (y / 500) * cv3.height });
+    for (let i = 0; i < 16 && !(await page.evaluate(() => window.__paint.sinking)); i++) {
+      const s0 = at3(150, 320);
+      const s1 = at3(...[[60, 345], [65, 350], [55, 340]][i % 3]);
+      await page.mouse.move(s0.x, s0.y);
+      await page.mouse.down();
+      await page.mouse.move(s1.x, s1.y, { steps: 5 });
+      await page.mouse.up();
+      await page.waitForFunction(() => !window.__paint.shot.flying, null, { timeout: 10000 }).catch(() => {});
+      await sleep(150);
+    }
+    ok(await page.evaluate(() => window.__paint.sinking), `vodní balónky: loď je plná vody (${await page.evaluate(() => window.__paint.water)}×)`);
+    await page.waitForFunction(() => window.__paint.won, null, { timeout: 30000 }).catch(() => {});
+    await sleep(500);
+    await page.screenshot({ path: `${OUT}/67b-ship-sunk.png` });
+    ok(await page.locator('.sling-done').isVisible(), 'loď se potopila, pirát se koupe v kruhu – velké ✔');
     await page.locator('.sling-done').click();
   } else {
     console.log('    (všechny 3 plachty se v testu netrefily – zavírám křížkem)');
@@ -1117,11 +1142,90 @@ async function pirateFlow() {
   await sleep(1200);
   ok((await page.locator('.dig-area').getAttribute('data-stage')) === 'open', 'truhla otevřená třemi klíči – poklad!');
   await page.screenshot({ path: `${OUT}/71-treasure.png` });
+  // nové dobrodružství: ✖ nic nesmaže
+  await page.locator('.dig-restart').click();
+  await page.screenshot({ path: `${OUT}/72-restart-ask.png` });
+  await page.locator('.dig-ask').getByRole('button', { name: 'Ne' }).click();
+  ok((await snap(page)).keys.includes('pirate') && (await page.locator('.dig-ask').count()) === 0, 'nové dobrodružství: ✖ nic nesmaže');
   await page.locator('.sling-done').click();
   const fin = await snap(page);
   ok(!fin.overlay && fin.keys.includes('treasure') && !(await page.evaluate(() => !!window.__onda.controller.activeX())), 'po oslavě X zmizí a poklad je uložený');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ondacraft:save')));
   ok(saved.worlds.pirate?.completed.length === 5 && saved.keys.includes('treasure'), 'Pirátský ostrov i poklad jsou uložené');
+  // konec hry → „Nové dobrodružství“ s potvrzením ✔: všechno od začátku na ostrově s hradem
+  await page.evaluate(() => window.__onda.controller.testOpen('dig'));
+  const sb2 = await page.locator('.dig-sand').boundingBox();
+  for (let r = 0; r < 9 && (await page.locator('.dig-area').getAttribute('data-stage')) === 'dig'; r++) {
+    const y = sb2.y + ((r + 0.5) / 9) * sb2.height;
+    await page.mouse.move(sb2.x + 10, y);
+    await page.mouse.down();
+    await page.mouse.move(sb2.x + sb2.width - 10, y, { steps: 10 });
+    await page.mouse.up();
+  }
+  await page.locator('.dig-chest').click();
+  await page.locator('.dig-restart').click();
+  await page.locator('[data-restart-yes]').click();
+  await sleep(800);
+  const fresh = await snap(page);
+  const saved2 = await page.evaluate(() => JSON.parse(localStorage.getItem('ondacraft:save')));
+  ok(
+    fresh.worldId === 'island' && fresh.keys.length === 0 && fresh.completed.length === 0 && !fresh.overlay && !saved2.worlds.ice && !saved2.worlds.pirate,
+    'nové dobrodružství: zpátky na ostrově, bez klíčů a úkolů, ostatní světy smazané',
+  );
+  await page.screenshot({ path: `${OUT}/73-new-adventure.png` });
+  ok(errors.length === 0, `bez chyb v konzoli${errors.length ? ': ' + errors.join(' | ') : ''}`);
+  await ctx.close();
+}
+
+async function archeryFlow() {
+  console.log('\nLukostřelba (ostrov, iPad):');
+  const ctx = await browser.newContext({ ...devices['iPad (gen 7) landscape'], reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${BASE}/?test`);
+  await page.waitForFunction(() => !!window.__onda);
+  await page.getByRole('button', { name: 'Hrát' }).click();
+  // lukostřelec je za řekou – nejdřív most (jako v úkolu „Most přes řeku“)
+  await page.evaluate(() => {
+    const w = window.__onda.world();
+    for (const z of [7, 8]) w.setRaw({ x: 4, y: 1, z }, 'wood');
+    w.version++;
+  });
+  await sleep(800);
+  const kinds = await page.evaluate(() => window.__onda.view.animals.map((a) => a.kind));
+  ok(kinds.includes('archer') && kinds.includes('target'), 'na ostrově je lukostřelec Tomík a terč');
+  await page.screenshot({ path: `${OUT}/80-archer.png` });
+  await page.getByRole('button', { name: 'Ondra' }).click();
+  ok(await tapCreature(page, 'archer'), 'na lukostřelce jde ťuknout');
+  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'archery', null, { timeout: 120000 }).catch(() => {});
+  ok((await snap(page)).overlay?.kind === 'archery', 'Ondra došel k lukostřelci a otevřela se lukostřelba');
+  const cv = await page.locator('.archery-canvas').boundingBox();
+  const at = (x, y) => ({ x: cv.x + (x / 900) * cv.width, y: cv.y + (y / 560) * cv.height });
+  // jeden výstřel vedle (šíp spadne do trávy, nic se nebere)
+  const shoot = async (tx, ty) => {
+    const a = at(300, 480);
+    const b = at(tx, ty + 85); // zaměřovač je kousek nad prstem
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForFunction(() => !window.__archery.flight, null, { timeout: 5000 }).catch(() => {});
+    await sleep(150);
+  };
+  await shoot(120, 120);
+  ok((await page.evaluate(() => window.__archery.hits)) === 0 && (await page.evaluate(() => window.__archery.fallen.length)) === 1, 'lukostřelba: šíp vedle spadne do trávy, zásahy zůstanou');
+  for (let i = 0; i < 8 && !(await page.evaluate(() => window.__archery.won)); i++) {
+    const t = await page.evaluate(() => [window.__archery.targetX, window.__archery.targetY]);
+    await shoot(t[0], t[1]);
+    if (i === 1) await page.screenshot({ path: `${OUT}/81-archery.png` });
+  }
+  ok((await page.evaluate(() => window.__archery.stuck.length)) >= 5, 'lukostřelba: šípy s přísavkou drží na terči');
+  await sleep(400);
+  ok(await page.locator('.sling-done').isVisible(), 'lukostřelba: pět zásahů – velké ✔');
+  await page.screenshot({ path: `${OUT}/82-archery-done.png` });
+  await page.locator('.sling-done').click();
+  ok(!(await snap(page)).overlay, 'lukostřelba: ✔ vrátí zpět na ostrov');
   ok(errors.length === 0, `bez chyb v konzoli${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await ctx.close();
 }
@@ -1129,6 +1233,8 @@ async function pirateFlow() {
 try {
   if (process.env.ONLY === 'test') {
     await testModeFlow();
+  } else if (process.env.ONLY === 'archery') {
+    await archeryFlow();
   } else if (process.env.ONLY === 'island') {
     await ipadFlow();
   } else if (process.env.ONLY === 'pirate') {
@@ -1142,6 +1248,7 @@ try {
   }
   await iceFlow();
   await pirateFlow();
+  await archeryFlow();
   await testModeFlow();
   }
 } catch (e) {

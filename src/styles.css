@@ -2590,7 +2590,8 @@ h3 {
 }
 
 .dots-panel {
-  height: min(52vh, 430px);
+  /* vejít se na výšku i na šířku (2 panely vedle sebe, poměr 2:3) */
+  height: min(430px, calc(100vh - 250px), calc((100vw - 100px) * 0.75));
   width: auto;
   aspect-ratio: 2 / 3;
   touch-action: none;
@@ -2699,10 +2700,6 @@ h3 {
 
 /* telefon na šířku: pod ikonou není místo (pravý sloupec tlačítek) – vlajky vedle ní */
 @media (max-height: 480px) {
-  .parent-col {
-    flex-direction: row-reverse;
-    align-items: center;
-  }
   .flag-btn {
     width: 40px;
     height: 40px;
@@ -2714,4 +2711,69 @@ h3 {
   .top-right {
     margin-right: calc(var(--btn) + var(--gap));
   }
+}
+
+/* lukostřelba – plátno se vejde na výšku i na šířku */
+.archery-canvas {
+  width: min(100%, calc((100vh - 240px) * 900 / 560));
+  cursor: crosshair;
+}
+
+/* mobil: vlajky pod sebou (pod ikonou pro rodiče) */
+@media (max-width: 600px), (max-height: 480px) {
+  .lang-flags {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+
+/* telefon na šířku: spojování teček – menší hlavička, panely na celou výšku */
+@media (max-height: 480px) {
+  .dots-card,
+  .skate-card {
+    padding-top: 14px;
+    gap: 6px;
+  }
+  .dots-card .puzzle-head,
+  .skate-card .puzzle-head {
+    display: none;
+  }
+  .dots-panel {
+    height: min(430px, calc(100vh - 150px), calc((100vw - 100px) * 0.75));
+  }
+  .skate-rink {
+    width: min(100%, calc(100vh - 150px));
+  }
+}
+
+@media (max-width: 600px), (max-height: 480px) {
+  .top-right {
+    align-items: flex-start;
+  }
+}
+
+.paint-level-pic {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+/* konec hry: nové dobrodružství */
+.dig-restart {
+  font-size: clamp(26px, 5vmin, 38px);
+}
+.dig-ask {
+  z-index: 60;
+}
+.dig-ask-pic {
+  font-size: clamp(40px, 9vmin, 72px);
+  text-align: center;
+  padding: 10px 0 18px;
+}
+.dig-ask .go-btn {
+  min-width: clamp(110px, 20vmin, 160px);
+  font-size: clamp(34px, 7vmin, 52px);
+}
+.dig-ask .go-btn.secondary {
+  color: #e03131;
 }

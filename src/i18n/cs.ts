@@ -234,6 +234,9 @@ const cs = {
     chest: 'Truhla! Ťukni na ni a otevřeme ji třemi klíči.',
     open: 'Klíč z ostrova, klíč z Ledového království a klíč z Pirátského ostrova… Cvak! Hurá, poklad! Zlato, drahokamy a koruna! Jste nejlepší piráti na světě!',
     done: 'Hotovo',
+    again: 'Nové dobrodružství – začít od začátku',
+    againAsk: 'Chceš začít celé dobrodružství znovu? Ostrov s hradem, Ledové království i Pirátský ostrov budou zase nové a klíče se schovají. Zelená fajfka – ano. Červený křížek – ne.',
+    restarted: 'Nové dobrodružství začíná! Jsme zpátky na ostrově s hradem. Vyber si Ondru nebo Lauru a jdeme na to!',
   },
 
   /** Když se Ondra a Laura potkají – srdíčka, výskok a krátký rozhovor. */
@@ -331,6 +334,13 @@ const cs = {
       hello: 'Vánoční stromeček má pro tebe hru: spoj tečky podle obrázku!',
       done: 'Hurá! Všechny obrázky jsou hotové. Stromeček se rozsvítil!',
     },
+    archer: {
+      name: 'Lukostřelec Tomík',
+      tapNeedsFriend: 'Lukostřelec Tomík tě učí střílet z luku! Pošli k němu Ondru nebo Lauru.',
+      hello: 'Ahoj! Já jsem Tomík. Zastřílíme si z luku na terč? Moje šípy mají přísavky – plop, a drží!',
+      done: 'Pět zásahů! Jsi skvělý lukostřelec!',
+      target: 'To je terč. Ťukni na lukostřelce Tomíka a pošli k němu Ondru nebo Lauru – zastřílíte si!',
+    },
     pirate: {
       name: 'Pirát Fousek',
       tapNeedsFriend: 'Pirát Fousek tě volá! Pošli k němu Ondru nebo Lauru.',
@@ -375,8 +385,28 @@ const cs = {
     next: 'Další obrázek',
   },
 
+  /** Lukostřelba z pohledu lukostřelce (šípy s přísavkami). */
+  archery: {
+    aim: 'Polož prst na obrazovku a posuň červený kroužek na terč. Pak prst zvedni a šíp vyletí!',
+    hit: ['Plop! Trefa!', 'Přísavka drží!', 'Paráda!', 'Výborně!'],
+    bull: 'Přímo do středu! Bravo!',
+    miss: ['Skoro! Zkus to znovu.', 'Kousek vedle. Zamiř na terč.'],
+    moving: 'Teď se terč pohybuje! Zamiř dobře.',
+  },
+
   /** Barevná lodní bitva piráta Fouska. */
   paint: {
+    pick: 'Vyber si hru! Barevné plachty, rychlá loď, nebo vodní balónky?',
+    levels: ['Barevné plachty', 'Rychlá loď', 'Vodní balónky'],
+    intro: [
+      'Obarvi všechny tři bílé plachty! Zatáhni za prak a pusť.',
+      'Loď pluje rychle sem a tam! Obarvi plachty i dva sudy na palubě.',
+      'Vodní balónky! Trefuj loď. Až v ní bude dost vody, pirát Fousek si půjde zaplavat!',
+    ],
+    other: 'Jiná hra',
+    barrel: 'Sud je barevný!',
+    splash: ['Šplouch!', 'Loď nabírá vodu!', 'Žbluňk!', 'Ještě kousek!'],
+    sunk: 'Bul, bul, bul! Loď se pomalu ponořila a pirát Fousek se koupe v kruhu. Hurá, koupačka!',
     colors: ['Červená!', 'Žlutá!', 'Modrá!', 'Zelená!', 'Růžová!', 'Oranžová!'],
     miss: ['Skoro!', 'Ještě kousek!', 'Zkus to znovu!'],
   },
@@ -525,6 +555,7 @@ const cs = {
       dig: '⛏️ Kopání pokladu',
       skate: '⛸️ Krasobruslení (tučňák)',
       dots: '🎄 Spoj tečky (stromeček)',
+      archery: '🏹 Lukostřelba (ostrov)',
       travel: '⛵ Plavba lodičkou',
     },
   },

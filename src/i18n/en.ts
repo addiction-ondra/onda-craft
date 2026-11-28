@@ -232,6 +232,9 @@ export const EN: Strings = {
     chest: "A chest! Tap it and we'll open it with the three keys.",
     open: 'The key from the island, the key from the Ice Kingdom and the key from Pirate Island… Click! Hooray, treasure! Gold, jewels and a crown! You are the best pirates in the world!',
     done: 'Done',
+    again: 'New adventure – start from the beginning',
+    againAsk: 'Do you want to start the whole adventure again? Castle Island, the Ice Kingdom and Pirate Island will be new again and the keys will hide. Green tick – yes. Red cross – no.',
+    restarted: "A new adventure begins! We're back on Castle Island. Pick Ondra or Laura and let's go!",
   },
 
   meet: [
@@ -326,6 +329,13 @@ export const EN: Strings = {
       hello: 'The Christmas tree has a game for you: join the dots like in the picture!',
       done: 'Hooray! All the pictures are done. The Christmas tree lights up!',
     },
+    archer: {
+      name: 'Tommy the archer',
+      tapNeedsFriend: 'Tommy the archer will teach you to shoot a bow! Send Ondra or Laura to him.',
+      hello: "Hi! I'm Tommy. Shall we shoot arrows at the target? My arrows have suction cups – pop, and they stick!",
+      done: 'Five hits! You are a great archer!',
+      target: "That's a target. Tap Tommy the archer and send Ondra or Laura to him – you can shoot together!",
+    },
     pirate: {
       name: 'Captain Whiskers',
       tapNeedsFriend: 'Captain Whiskers is calling you! Send Ondra or Laura to him.',
@@ -367,7 +377,26 @@ export const EN: Strings = {
     next: 'Next picture',
   },
 
+  archery: {
+    aim: 'Put your finger on the screen and move the red ring onto the target. Then lift your finger and the arrow flies!',
+    hit: ['Pop! A hit!', 'The suction cup sticks!', 'Great!', 'Well done!'],
+    bull: 'Right in the middle! Bravo!',
+    miss: ['Almost! Try again.', 'Just next to it. Aim at the target.'],
+    moving: 'Now the target is moving! Aim carefully.',
+  },
+
   paint: {
+    pick: 'Pick a game! Colourful sails, a fast ship, or water balloons?',
+    levels: ['Colourful sails', 'Fast ship', 'Water balloons'],
+    intro: [
+      'Paint all three white sails! Pull the slingshot and let go.',
+      'The ship is sailing fast! Paint the sails and the two barrels on deck.',
+      'Water balloons! Hit the ship. When it is full of water, Captain Whiskers will go for a swim!',
+    ],
+    other: 'Another game',
+    barrel: 'The barrel is colourful!',
+    splash: ['Splash!', 'The ship is filling with water!', 'Splosh!', 'A little bit more!'],
+    sunk: 'Glug, glug, glug! The ship slowly went under and Captain Whiskers is swimming in his rubber ring. Hooray, swimming time!',
     colors: ['Red!', 'Yellow!', 'Blue!', 'Green!', 'Pink!', 'Orange!'],
     miss: ['Almost!', 'A little bit more!', 'Try again!'],
   },
@@ -505,6 +534,7 @@ export const EN: Strings = {
       dig: '⛏️ Digging for treasure',
       skate: '⛸️ Figure skating (penguin)',
       dots: '🎄 Join the dots (Christmas tree)',
+      archery: '🏹 Archery (island)',
       travel: '⛵ Boat trip',
     },
   },

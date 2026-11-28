@@ -379,7 +379,11 @@ export class SceneView {
     );
     const blockHits = this.raycaster.intersectObjects([...this.meshes.values()], false);
     const blockHit = blockHits.find((h) => h.instanceId !== undefined && h.face);
-    const animalHit = animalHits.find((h) => h.object.userData.animal);
+    // Pejsek chodí za dětmi a občas se připlete před postavu s hrou – postava má přednost.
+    const withAnimal = animalHits.filter((h) => h.object.userData.animal);
+    const firstAnimal = withAnimal[0]?.object.userData.animal as Animal | undefined;
+    const animalHit =
+      firstAnimal?.kind === 'dog' ? (withAnimal.find((h) => (h.object.userData.animal as Animal).isStatic) ?? withAnimal[0]) : withAnimal[0];
 
     // Svítící místo (nápověda) před kostkou i zvířátkem → dítě chce kostku přesně tam.
     // Překrývají-li se svítící místa, vyhraje to, jehož střed je nejblíž místu ťuknutí.

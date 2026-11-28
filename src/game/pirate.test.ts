@@ -142,3 +142,20 @@ describe('jazyk hry (uložení v5)', () => {
     expect(loaded.keys).toEqual(['island']);
   });
 });
+
+describe('lukostřelba na ostrově', () => {
+  it('lukostřelec je za řekou – dojde se k němu po postavení mostu', async () => {
+    const { WORLDS } = await import('./worlds');
+    const { findPath } = await import('./pathfinding');
+    const def = WORLDS.island;
+    const w = def.generate();
+    const archer = def.npcs.find((n) => n.kind === 'archer')!.pos;
+    const side = { x: archer.x + 1, y: 1, z: archer.z };
+    expect(findPath(w, def.spawn.ondra, side).reached).toBe(false);
+    // most přes řeku (mise „Most přes řeku“)
+    for (const z of [7, 8]) w.setRaw({ x: 4, y: 1, z }, 'wood');
+    expect(findPath(w, def.spawn.ondra, side).reached).toBe(true);
+    expect(w.has(archer)).toBe(false);
+    expect(w.has(def.props![0].pos)).toBe(false);
+  });
+});

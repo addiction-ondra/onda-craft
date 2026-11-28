@@ -46,6 +46,8 @@ export function DigGame({ game }: { game: GameController }) {
   const sand = useRef<HTMLCanvasElement>(null);
   const [cleared, setCleared] = useState(0);
   const [stage, setStage] = useState<'dig' | 'chest' | 'open'>('dig');
+  /** Potvrzení „začít celé dobrodružství znovu“ (velké obrázky ✔ / ✖). */
+  const [ask, setAsk] = useState(false);
   const said = useRef(0);
   const last = useRef<{ x: number; y: number } | null>(null);
   const pieces = useMemo(
@@ -125,6 +127,30 @@ export function DigGame({ game }: { game: GameController }) {
           ))}
         </div>
       )}
+      {ask && (
+        <div className="overlay dim dig-ask">
+          <div className="card meadow-card">
+            <div className="dig-ask-pic" aria-hidden>
+              🏰 ❄️ 🏝️ → 🏰
+            </div>
+            <div className="success-actions">
+              <button
+                className="go-btn secondary"
+                aria-label={CS.ui.no}
+                onClick={() => {
+                  game.playSfx('click');
+                  setAsk(false);
+                }}
+              >
+                ✖
+              </button>
+              <button className="go-btn" aria-label={CS.ui.yes} data-restart-yes onClick={() => game.restartAdventure()}>
+                ✔
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="card dig-card">
         {stage !== 'open' && (
           <button className="round-btn ghost close" aria-label={CS.ui.close} onClick={() => game.closeOverlay()}>
@@ -200,6 +226,17 @@ export function DigGame({ game }: { game: GameController }) {
               </span>
               <button className="go-btn sling-done" aria-label={CS.dig.done} onClick={() => game.digDone()}>
                 ✔
+              </button>
+              <button
+                className="go-btn secondary dig-restart"
+                aria-label={CS.dig.again}
+                onClick={() => {
+                  game.playSfx('click');
+                  game.sayLine(CS.dig.againAsk);
+                  setAsk(true);
+                }}
+              >
+                🏝️🔁
               </button>
             </>
           )}

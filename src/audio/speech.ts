@@ -3,6 +3,11 @@
  * iOS: první promluva musí vzniknout z uživatelského gesta – voláme `unlock()`
  * z tlačítka „Hrát“.
  */
+/** Známá jména ženských hlasů (iOS, macOS, Android, Windows, Chrome). */
+const FEMALE =
+  /zuzana|iveta|jana|female|žena|samantha|karen|serena|kate|martha|moira|tessa|fiona|susan|victoria|allison|ava|libby|sonia|hazel|zira|aria|jenny|emma|amy|catherine|stephanie|nicky/i;
+const MALE = /\bmale\b|ondřej|jakub|daniel|arthur|oliver|alex|fred|ryan|george|guy|thomas/i;
+
 export class Speech {
   enabled = true;
   rate = 0.9;
@@ -42,9 +47,12 @@ export class Speech {
     // angličtina: nejraději britská, pak jakákoli
     const pref = this.lang === 'en' ? list.filter((v) => norm(v) === 'en-gb') : list;
     const pool = pref.length ? pref : list;
+    // Ženský hlas (holčička/paní) – podle jména hlasu, gender Web Speech API neuvádí.
+    const female = pool.filter((v) => FEMALE.test(v.name) && !MALE.test(v.name));
+    const pick = female.length ? female : pool;
     // Preferuj kvalitnější (enhanced/premium) hlasy, pokud jsou nainstalované.
     this.voice =
-      pool.find((v) => /premium|enhanced|vylepšen/i.test(v.name)) ?? pool.find((v) => v.localService) ?? pool[0] ?? null;
+      pick.find((v) => /premium|enhanced|vylepšen/i.test(v.name)) ?? pick.find((v) => v.localService) ?? pick[0] ?? null;
   }
 
   /**
@@ -75,7 +83,8 @@ export class Speech {
     u.lang = this.lang === 'en' ? 'en-GB' : 'cs-CZ';
     if (this.voice) u.voice = this.voice;
     u.rate = this.rate;
-    u.pitch = pitch ?? 1.1;
+    // vyšší, dětsky znějící hlas (jako holčička)
+    u.pitch = pitch ?? 1.3;
     u.volume = 1;
     return u;
   }

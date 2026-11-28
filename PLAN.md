@@ -173,5 +173,7 @@ se do `keys` uloží značka `treasure` (formát uložení se nemění, počet k
 - **v0.9** – angličtina (vlajky, `i18n/en.ts`, uložení v5 s `settings.lang`), klíče podle světů,
   v Ledovém království tučňák (krasobruslení – obtahování tvarů, `game/skate.ts`) a vánoční stromeček
   (spoj tečky podle vzoru, 8 úrovní, třístupňová nápověda, `game/dots.ts`). ✅
+- **v0.10** – lukostřelba na ostrově (lukostřelec Tomík + terč za řekou, `ui/ArcheryGame.tsx`), lodní bitva
+  se 3 úrovněmi (poslední: vodní balónky a potopení lodi), mobilní úpravy, ženský hlas. ✅
 - **v0.8** – mise 8 (písmena z kostek, začáteční hlásky), více světů / slotů pro sourozence.
 - Průběžně: přístupnost (větší kontrast), výkon na starších iPadech, nahrané lidské hlasy jako fallback.

@@ -44,15 +44,19 @@ export class Speech {
     const voices = this.synth.getVoices();
     const norm = (v: SpeechSynthesisVoice) => v.lang?.toLowerCase().replace('_', '-') ?? '';
     const list = voices.filter((v) => norm(v).startsWith(this.lang));
-    // angličtina: nejraději britská, pak jakákoli
-    const pref = this.lang === 'en' ? list.filter((v) => norm(v) === 'en-gb') : list;
-    const pool = pref.length ? pref : list;
-    // Ženský hlas (holčička/paní) – podle jména hlasu, gender Web Speech API neuvádí.
-    const female = pool.filter((v) => FEMALE.test(v.name) && !MALE.test(v.name));
-    const pick = female.length ? female : pool;
-    // Preferuj kvalitnější (enhanced/premium) hlasy, pokud jsou nainstalované.
+    const isFemale = (v: SpeechSynthesisVoice) => FEMALE.test(v.name) && !MALE.test(v.name);
+    const better = (vs: SpeechSynthesisVoice[]) =>
+      vs.find((v) => /premium|enhanced|vylepšen/i.test(v.name)) ?? vs.find((v) => v.localService) ?? vs[0];
+    // Pořadí: ženský hlas (nejdřív britský, pak jakýkoli anglický / český), teprve potom ostatní.
+    // Pozor: na iPhonu je z britských hlasů často jen mužský „Daniel“ – proto se ženský hledá ve všech.
+    const gb = (v: SpeechSynthesisVoice) => norm(v) === 'en-gb';
+    const female = list.filter(isFemale);
     this.voice =
-      pick.find((v) => /premium|enhanced|vylepšen/i.test(v.name)) ?? pick.find((v) => v.localService) ?? pick[0] ?? null;
+      (this.lang === 'en' ? better(female.filter(gb)) : undefined) ??
+      better(female) ??
+      (this.lang === 'en' ? better(list.filter(gb)) : undefined) ??
+      better(list) ??
+      null;
   }
 
   /**
@@ -80,7 +84,8 @@ export class Speech {
   private makeUtterance(text: string, pitch?: number): SpeechSynthesisUtterance {
     if (!this.voice) this.pickVoice();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = this.lang === 'en' ? 'en-GB' : 'cs-CZ';
+    // jazyk promluvy podle vybraného hlasu (jinak by iOS mohl hlas přepnout na výchozí)
+    u.lang = this.voice?.lang ?? (this.lang === 'en' ? 'en-GB' : 'cs-CZ');
     if (this.voice) u.voice = this.voice;
     u.rate = this.rate;
     // vyšší, dětsky znějící hlas (jako holčička)

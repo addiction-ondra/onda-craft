@@ -958,6 +958,25 @@ async function testModeFlow() {
   await page.locator('[data-lang=cs]').click();
   await sleep(300);
   ok((await snap(page)).settings.lang === 'cs' && (await page.getByRole('button', { name: 'Mapa světů' }).count()) > 0, 'česká vlajka vrátí češtinu');
+
+  // RODIČE: kompletní restart celé hry (s potvrzením)
+  await page.getByRole('button', { name: 'Pro rodiče' }).click();
+  {
+    const q = await page.locator('.gate h2').textContent();
+    const [a, b] = q.match(/\d+/g).map(Number);
+    for (const d of String(a + b)) await page.locator('.keypad button', { hasText: new RegExp(`^${d}$`) }).click();
+  }
+  await page.locator('[data-restart-all]').click();
+  await page.getByRole('button', { name: 'Ano' }).click();
+  await sleep(600);
+  {
+    const st = await snap(page);
+    const sv = await page.evaluate(() => JSON.parse(localStorage.getItem('ondacraft:save')));
+    ok(
+      st.worldId === 'island' && st.keys.length === 0 && st.completed.length === 0 && !st.overlay && !sv.worlds.ice && sv.settings.lang === 'cs',
+      'rodičovská zóna: kompletní restart celé hry (všechny světy, klíče, úkoly; nastavení zůstane)',
+    );
+  }
   ok(errors.length === 0, `bez chyb v konzoli${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await ctx.close();
 }

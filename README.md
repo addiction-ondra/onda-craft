@@ -23,6 +23,7 @@ Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLA
 - Hlas: přednostně ženský hlas, o něco vyšší (dětský) tón.
 - **Nové dobrodružství**: po vykopání pokladu tlačítko 🏝️🔁 – po velkém potvrzení ✔/✖ (s hlasem)
   se smažou všechny světy, úkoly, klíče i poklad a hra začne znovu na ostrově s hradem (jazyk a nastavení zůstanou).
+  Stejný kompletní restart je i v rodičovské zóně: „Restartovat celou hru (všechny světy)“ – s potvrzením.
 
 ## Co umí verze 0.9
 

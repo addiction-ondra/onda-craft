@@ -516,6 +516,9 @@ const cs = {
     minutes: (n: number) => `${n} min`,
     resetMissions: 'Začít úkoly znovu',
     resetWorld: 'Nový svět',
+    restartAll: 'Restartovat celou hru (všechny světy)',
+    confirmRestartAll:
+      'Opravdu začít celou hru úplně od začátku? Smažou se všechny tři světy, stavby, splněné úkoly, klíče i nalezený poklad. Jazyk a nastavení zůstanou.',
     meadowParent: 'Prázdná louka (jen země)',
     confirmMeadow: 'Opravdu smazat všechno postavené? Zůstane jen tráva, písek a řeka.',
     walk: 'Chození',

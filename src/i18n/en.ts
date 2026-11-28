@@ -495,6 +495,9 @@ export const EN: Strings = {
     minutes: (n: number) => `${n} min`,
     resetMissions: 'Start tasks again',
     resetWorld: 'New world',
+    restartAll: 'Restart the whole game (all worlds)',
+    confirmRestartAll:
+      'Really start the whole game from the very beginning? All three worlds, buildings, finished tasks, keys and the found treasure will be deleted. Language and settings stay.',
     meadowParent: 'Empty meadow (ground only)',
     confirmMeadow: 'Really delete everything built? Only grass, sand and the river will stay.',
     walk: 'Walking',

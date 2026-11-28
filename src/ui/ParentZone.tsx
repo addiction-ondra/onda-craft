@@ -102,7 +102,7 @@ function Choice<T extends string | number>({
 
 function ParentSettings({ game, ui }: Props) {
   const s = ui.settings;
-  const [confirm, setConfirm] = useState<null | 'world' | 'missions' | 'meadow'>(null);
+  const [confirm, setConfirm] = useState<null | 'world' | 'missions' | 'meadow' | 'all'>(null);
   const up = (p: Partial<Settings>) => game.updateSettings(p);
   const version = useMemo(() => __APP_VERSION__, []);
 
@@ -155,11 +155,20 @@ function ParentSettings({ game, ui }: Props) {
       <div className="danger">
         {confirm ? (
           <div className="confirm">
-            <p>{confirm === 'world' ? CS.ui.confirmReset : confirm === 'meadow' ? CS.ui.confirmMeadow : CS.ui.confirmMissions}</p>
+            <p>
+              {confirm === 'world'
+                ? CS.ui.confirmReset
+                : confirm === 'meadow'
+                  ? CS.ui.confirmMeadow
+                  : confirm === 'all'
+                    ? CS.ui.confirmRestartAll
+                    : CS.ui.confirmMissions}
+            </p>
             <button
               className="text-btn danger-btn"
               onClick={() => {
-                if (confirm === 'world') game.resetWorld();
+                if (confirm === 'all') game.restartAdventure();
+                else if (confirm === 'world') game.resetWorld();
                 else if (confirm === 'meadow') game.clearToMeadow();
                 else game.resetMissions();
                 setConfirm(null);
@@ -181,6 +190,9 @@ function ParentSettings({ game, ui }: Props) {
             </button>
             <button className="text-btn danger-btn" onClick={() => setConfirm('world')}>
               {CS.ui.resetWorld}
+            </button>
+            <button className="text-btn danger-btn" data-restart-all onClick={() => setConfirm('all')}>
+              {CS.ui.restartAll}
             </button>
           </>
         )}

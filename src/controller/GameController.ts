@@ -65,6 +65,7 @@ export const NPC_GAME = {
   penguin: 'skate',
   xmasTree: 'dots',
   archer: 'archery',
+  rainbow: 'platform',
 } as const;
 export type GameNpc = keyof typeof NPC_GAME;
 const GAME_NPCS = Object.keys(NPC_GAME) as GameNpc[];
@@ -85,6 +86,7 @@ export type Overlay =
   | { kind: 'memory' }
   | { kind: 'skate' }
   | { kind: 'archery' }
+  | { kind: 'platform' }
   | { kind: 'dots' }
   | { kind: 'dig' }
   | { kind: 'templateDone'; template: TemplateId }
@@ -156,7 +158,7 @@ export class GameController {
   /** Kdy naposledy dítě pohladilo Freného (pro testy). */
   lastPetAt = 0;
   /** Poslední rozhovory Ondry a Laury – aby byl pokaždé jiný. */
-  private recentDialogs: number[] = [];
+  private recentDialogs: string[] = [];
   /** Otisky posledních úkolů z beden – aby se neopakovaly. */
   private recentQuizzes: string[] = [];
   private savedCharacters: CharacterState[];
@@ -878,12 +880,12 @@ export class GameController {
   }
 
   /** Test: rovnou otevřít minihru / kvíz / plavbu. */
-  testOpen(what: 'puzzle' | 'sling' | 'paint' | 'memory' | 'skate' | 'dots' | 'archery' | 'dig' | 'quiz' | 'travel'): void {
+  testOpen(what: 'puzzle' | 'sling' | 'paint' | 'memory' | 'skate' | 'dots' | 'archery' | 'platform' | 'dig' | 'quiz' | 'travel'): void {
     this.set({ overlay: null });
     if (what === 'dig') {
       this.set({ overlay: { kind: 'dig' } });
       this.say(CS.dig.start);
-    } else if (what === 'puzzle' || what === 'sling' || what === 'paint' || what === 'memory' || what === 'skate' || what === 'dots' || what === 'archery') {
+    } else if (what === 'puzzle' || what === 'sling' || what === 'paint' || what === 'memory' || what === 'skate' || what === 'dots' || what === 'archery' || what === 'platform') {
       const npc = (Object.keys(NPC_GAME) as GameNpc[]).find((k) => NPC_GAME[k] === what)!;
       this.set({ overlay: { kind: what } });
       this.say(CS.npcs[npc].hello);
@@ -1329,10 +1331,13 @@ export class GameController {
     }
     window.setTimeout(() => [o, l].forEach((a) => a.poke()), 1600);
     this.sfx.play('collect');
-    const idx = pickDialogIndex(CS.meet.length, this.recentDialogs);
-    this.recentDialogs = [...this.recentDialogs, idx].slice(-4);
+    // rozhovor podle světa, ve kterém děti právě jsou
+    const pool = this.worldId === 'ice' ? CS.meetIce : this.worldId === 'pirate' ? CS.meetPirate : CS.meet;
+    const recent = this.recentDialogs.filter((k) => k.startsWith(this.worldId)).map((k) => Number(k.split(':')[1]));
+    const idx = pickDialogIndex(pool.length, recent, Math.random);
+    this.recentDialogs = [...this.recentDialogs, `${this.worldId}:${idx}`].slice(-6);
     const who = { ondra: o, lauriska: l };
-    const lines = CS.meet[idx].map((line, i) => ({
+    const lines = pool[idx].map((line, i) => ({
       text: line.text,
       // Ondra má hlas o kousek hlubší, Laura vyšší.
       pitch: line.who === 'ondra' ? 1.0 : 1.45,
@@ -1456,11 +1461,13 @@ export class GameController {
         return t.shape(t.shapeNames[q.answer]);
       case 'letter':
         return t.letter(q.answer, t.letterWords[q.answer]);
+      case 'pick':
+        return q.topic === 'sound' ? t.sound(t.sounds[q.answer] ?? '') : t.pickAsk[q.topic ?? 'sea'];
     }
   }
 
   private openQuiz(box: Vec3): void {
-    const quiz = generateFreshQuiz(this.quizCounter++, this.recentQuizzes);
+    const quiz = generateFreshQuiz(this.quizCounter++, this.recentQuizzes, Math.random, this.worldId);
     this.recentQuizzes = [...this.recentQuizzes, quizKey(quiz)].slice(-8);
     this.sfx.play('collect');
     this.set({ overlay: { kind: 'quiz', quiz, box, wrong: [], solved: false, help: false } });

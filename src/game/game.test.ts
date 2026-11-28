@@ -53,7 +53,7 @@ describe('svět', () => {
         else expect(t).not.toBe('water');
       }
     expect(w.count('log')).toBeGreaterThan(0);
-    expect(w.count('wall')).toBeGreaterThan(0);
+    expect(w.count('rainbow')).toBeGreaterThan(0);
     expect(hasBridge(w)).toBe(false);
   });
 

@@ -2859,3 +2859,64 @@ h3 {
     gap: 6px;
   }
 }
+
+.quiz-emoji {
+  font-size: clamp(44px, 10vmin, 72px);
+  line-height: 1;
+}
+
+/* Duhová cesta (skákací hra) */
+.platform-canvas {
+  width: min(100%, calc((100vh - 250px) * 900 / 500));
+}
+.plat-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+}
+.plat-move {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.plat-btn {
+  min-width: clamp(72px, 13vmin, 110px);
+  min-height: clamp(72px, 13vmin, 110px);
+  font-size: clamp(30px, 6vmin, 46px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.plat-jump {
+  min-width: clamp(96px, 17vmin, 140px);
+  background: #ffe066;
+  box-shadow: 0 7px 0 #f08c00;
+}
+.plat-stars {
+  font-size: 30px;
+  font-weight: 900;
+  color: #f08c00;
+  vertical-align: middle;
+}
+.hero-level {
+  width: clamp(150px, 26vw, 230px);
+}
+.hero-pic {
+  width: 100%;
+  height: auto;
+}
+@media (max-height: 480px) {
+  .platform-card {
+    padding-top: 12px;
+    gap: 6px;
+  }
+  .platform-card .puzzle-head {
+    top: 4px;
+    font-size: 26px;
+  }
+  .platform-canvas {
+    width: min(100%, calc((100vh - 130px) * 900 / 500));
+  }
+}

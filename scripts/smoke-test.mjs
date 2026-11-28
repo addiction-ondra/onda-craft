@@ -894,7 +894,7 @@ async function iceFlow() {
   s = await snap(page);
   ok(s.worldId === 'island', 'přes mapu se dá doplout zpátky na ostrov');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ondacraft:save')));
-  ok(saved.version === 5 && saved.worlds.ice?.completed.includes('snowman') && saved.current === 'island', 'oba světy se ukládají zvlášť (sněhulák zůstal v Ledovém království)');
+  ok(saved.version === 6 && saved.worlds.ice?.completed.includes('snowman') && saved.current === 'island', 'oba světy se ukládají zvlášť (sněhulák zůstal v Ledovém království)');
   ok(errors.length === 0, `bez chyb v konzoli${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await ctx.close();
 }
@@ -1260,6 +1260,36 @@ async function archeryFlow() {
   await page.screenshot({ path: `${OUT}/82-archery-done.png` });
   await page.locator('.sling-done').click();
   ok(!(await snap(page)).overlay, 'lukostřelba: ✔ vrátí zpět na ostrov');
+
+  // DUHOVÁ CESTA: duhová brána → výběr hrdiny → cesta k duze
+  await page.getByRole('button', { name: 'Laura' }).click();
+  if ((await snap(page)).selectedCharacter !== 'lauriska') await page.evaluate(() => window.__onda.controller.selectCharacter('lauriska', true));
+  ok(await tapCreature(page, 'rainbow'), 'na duhovou bránu jde ťuknout');
+  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'platform', null, { timeout: 120000 }).catch(() => {});
+  ok((await snap(page)).overlay?.kind === 'platform', 'Laura došla k duhové bráně a otevřela se Duhová cesta');
+  ok((await page.locator('[data-hero]').count()) === 2, 'Duhová cesta: výběr – jednorožec Leontýnka, nebo opičák Max');
+  await page.locator('[data-hero="unicorn"]').click();
+  await page.waitForSelector('.platform-canvas');
+  // tlačítko „doprava“ drží prst, skok se mačká opakovaně
+  const rb = await page.locator('[data-plat="right"]').boundingBox();
+  const jb = await page.locator('[data-plat="jump"]').boundingBox();
+  await page.mouse.move(rb.x + rb.width / 2, rb.y + rb.height / 2);
+  await page.mouse.down();
+  for (let i = 0; i < 160 && !(await page.evaluate(() => window.__platform.state().won)); i++) {
+    await page.evaluate(() => (window.__platform.input.jump = true));
+    await sleep(120);
+    await page.evaluate(() => (window.__platform.input.jump = false));
+    await sleep(120);
+    if (i === 6) await page.screenshot({ path: `${OUT}/83-platform.png` });
+  }
+  await page.mouse.up();
+  ok(jb.width >= 64, 'Duhová cesta: velké tlačítko skoku');
+  const pl = await page.evaluate(() => window.__platform.state());
+  ok(pl.won, `Duhová cesta: hrdina došel k duze (hvězdičky ${pl.stars.filter(Boolean).length}, žbluňk ${pl.splashes}×)`);
+  await sleep(500);
+  ok(await page.locator('.sling-done').isVisible(), 'Duhová cesta: velké ✔');
+  await page.screenshot({ path: `${OUT}/84-platform-done.png` });
+  await page.locator('.sling-done').click();
   ok(errors.length === 0, `bez chyb v konzoli${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await ctx.close();
 }

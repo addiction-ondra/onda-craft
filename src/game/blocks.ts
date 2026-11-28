@@ -21,6 +21,7 @@ export const BLOCK_TYPES = [
   'crystal', // 15 – ledový krystal (mise „Najdi krystaly“)
   'barrel', // 16 – sud (na Pirátském ostrově místo bedny s otazníkem)
   'gold', // 17 – zlatá mince (mise „Najdi zlaté mince“)
+  'rainbow', // 18 – duhová kostka (u duhové brány na ostrově)
 ] as const;
 
 export type BlockType = (typeof BLOCK_TYPES)[number];
@@ -63,6 +64,7 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
   crystal: def('crystal', '#66d9e8', false),
   barrel: def('barrel', '#a0522d', false),
   gold: def('gold', '#fcc419', false),
+  rainbow: def('rainbow', '#9775fa', false),
 };
 
 /** Palety podle světa (Ledové království má led, sníh, kámen a dřevo). */

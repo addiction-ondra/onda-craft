@@ -324,6 +324,19 @@ const goldCoin: Painter = (g, r) => {
   g.fillRect(S - 1, 0, 1, S);
 };
 
+/** Duhová kostka: barevné pruhy. */
+const rainbowBlock: Painter = (g) => {
+  ['#e03131', '#fd7e14', '#fcc419', '#40c057', '#228be6', '#7950f2'].forEach((c, i) => {
+    g.fillStyle = c;
+    g.fillRect(0, Math.round((i * S) / 6), S, Math.ceil(S / 6));
+  });
+  g.fillStyle = 'rgba(255,255,255,0.35)';
+  g.fillRect(2, 2, 3, 1);
+  g.fillStyle = 'rgba(0,0,0,0.25)';
+  g.fillRect(0, S - 1, S, 1);
+  g.fillRect(S - 1, 0, 1, S);
+};
+
 interface FacePainters {
   top: Painter;
   side: Painter;
@@ -350,6 +363,7 @@ const PAINTERS: Record<BlockType, FacePainters> = {
   crystal: { top: crystal, side: crystal, bottom: crystal },
   barrel: { top: barrelTop, side: barrelSide, bottom: barrelTop },
   gold: { top: goldCoin, side: goldCoin, bottom: goldCoin },
+  rainbow: { top: rainbowBlock, side: rainbowBlock, bottom: rainbowBlock },
 };
 
 export interface BlockCanvases {

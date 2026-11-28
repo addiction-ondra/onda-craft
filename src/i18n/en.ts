@@ -28,6 +28,7 @@ export const EN: Strings = {
     crystal: 'crystal',
     barrel: 'barrel',
     gold: 'gold coin',
+    rainbow: 'rainbow block',
   },
 
   blockSpoken: {
@@ -49,6 +50,7 @@ export const EN: Strings = {
     crystal: 'Ice crystal',
     barrel: 'Barrel',
     gold: 'Gold coin',
+    rainbow: 'Rainbow block',
   },
 
   voice: {
@@ -114,7 +116,8 @@ export const EN: Strings = {
     },
     feed: {
       title: 'Feed the animals',
-      intro: 'The animals are hungry! The bubble above each one shows the food it likes. Pick the same block at the bottom and tap the animal.',
+      intro:
+        'The animals are hungry! The bubble above each one shows the food it likes. Pick the same block at the bottom and tap the animal.',
       hint: 'Look in the bubble above the animal. Pick the same block at the bottom and tap the animal.',
       wants: {
         sheep: 'The sheep likes green grass.',
@@ -131,14 +134,16 @@ export const EN: Strings = {
     },
     doghouse: {
       title: 'A house for Freny',
-      intro: 'Freny the dog needs a little house. Put blocks where it shines: three walls and a roof on top. Leave the door open so Freny can get in!',
+      intro:
+        'Freny the dog needs a little house. Put blocks where it shines: three walls and a roof on top. Leave the door open so Freny can get in!',
       hint: 'Put blocks on the shining places. Three walls and a roof.',
       keepFree: 'Leave the door and the inside free for Freny! You can hide that block with the eraser.',
       success: 'Hooray! The house is ready. Freny goes inside. Woof, he says thank you!',
     },
     snowman: {
       title: 'Build a snowman',
-      intro: 'Bobby the snowman wants a friend! Build a snowman out of three snowballs. Pick white snow at the bottom and tap the shining place.',
+      intro:
+        'Bobby the snowman wants a friend! Build a snowman out of three snowballs. Pick white snow at the bottom and tap the shining place.',
       hint: 'Pick white snow and tap the shining place. Three balls on top of each other!',
       count: ['One ball!', 'Two balls!', 'Three balls!'],
       wrong: 'A snowman is made of snow. Pick white snow at the bottom.',
@@ -217,7 +222,8 @@ export const EN: Strings = {
   treasure: {
     fresh: 'Hooray! You finished all the tasks and got a treasure key! The treasure chest has three locks. The key is already in its lock!',
     done: 'You already have the key from this world! Go and discover the next world to get another key.',
-    notDone: (left: string) => `The treasure chest has three locks. You get a key when you finish all the tasks. You still have ${left} left. Tap the flag and let's go!`,
+    notDone: (left: string) =>
+      `The treasure chest has three locks. You get a key when you finish all the tasks. You still have ${left} left. Tap the flag and let's go!`,
     left: ['', 'one task', 'two tasks', 'three tasks', 'four tasks', 'five tasks', 'six tasks'],
     allKeys: 'You have all three keys! On Pirate Island a big red X appeared under the palm tree. The treasure is buried there!',
     found: 'You already dug up the treasure! You are the best pirates in the world!',
@@ -233,7 +239,8 @@ export const EN: Strings = {
     open: 'The key from the island, the key from the Ice Kingdom and the key from Pirate Island… Click! Hooray, treasure! Gold, jewels and a crown! You are the best pirates in the world!',
     done: 'Done',
     again: 'New adventure – start from the beginning',
-    againAsk: 'Do you want to start the whole adventure again? Castle Island, the Ice Kingdom and Pirate Island will be new again and the keys will hide. Green tick – yes. Red cross – no.',
+    againAsk:
+      'Do you want to start the whole adventure again? Castle Island, the Ice Kingdom and Pirate Island will be new again and the keys will hide. Green tick – yes. Red cross – no.',
     restarted: "A new adventure begins! We're back on Castle Island. Pick Ondra or Laura and let's go!",
   },
 
@@ -290,6 +297,95 @@ export const EN: Strings = {
     ],
   ],
 
+  meetIce: [
+    [
+      { who: 'ondra', text: 'Laura, are you cold?' },
+      { who: 'lauriska', text: 'A little! But the snow is beautiful.' },
+      { who: 'ondra', text: 'Shall we build a snowman together?' },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondra, have you seen Princess Snowflake?' },
+      { who: 'ondra', text: 'Yes! She is by the ice castle.' },
+      { who: 'lauriska', text: "Let's go and help her!" },
+    ],
+    [
+      { who: 'ondra', text: 'Laura, look, snowflakes are falling!' },
+      { who: 'lauriska', text: 'I catch them on my tongue! Yum!' },
+      { who: 'ondra', text: "Me too! It's cold!" },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondra, how many balls does a snowman have?' },
+      { who: 'ondra', text: 'One, two, three!' },
+      { who: 'lauriska', text: 'Three balls. Right!' },
+    ],
+    [
+      {
+        who: 'ondra',
+        text: 'Laura, can you hear that? Pip the penguin is skating!',
+      },
+      { who: 'lauriska', text: "Wow, he's spinning round!" },
+      { who: 'ondra', text: "Let's go and look!" },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondra, shall we have a snowball fight?' },
+      { who: 'ondra', text: 'Yes! But gently.' },
+      { who: 'lauriska', text: 'Hehe, I hit your hat!' },
+    ],
+    [
+      { who: 'ondra', text: 'Laura, Freny has snow on his nose!' },
+      { who: 'lauriska', text: 'Freny, you are a snow doggy!' },
+      { who: 'ondra', text: "Woof! He doesn't mind, he's happy." },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondra, where is the present?' },
+      { who: 'ondra', text: "Let's find it together!" },
+      { who: 'lauriska', text: "Let's look under the Christmas tree!" },
+    ],
+  ],
+
+  meetPirate: [
+    [
+      { who: 'ondra', text: "Hi Laura! We're on Pirate Island!" },
+      { who: 'lauriska', text: 'Ahoy, pirate Ondra! Where is the treasure?' },
+      { who: 'ondra', text: "We'll find it together!" },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondra, can you hear the sea? Swoosh, swoosh.' },
+      { who: 'ondra', text: 'I can! And the seagulls too.' },
+      { who: 'lauriska', text: "Let's go to the beach!" },
+    ],
+    [
+      { who: 'ondra', text: 'Laura, have you seen Captain Whiskers?' },
+      { who: 'lauriska', text: 'Yes! He has a big beard and a parrot.' },
+      { who: 'ondra', text: 'The parrot says: Hello!' },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondra, Bony the skeleton is dancing!' },
+      { who: 'ondra', text: 'Shall we dance with him?' },
+      { who: 'lauriska', text: 'Yes! One, two, three, hop!' },
+    ],
+    [
+      { who: 'ondra', text: 'Laura, how many gold coins do we have?' },
+      { who: 'lauriska', text: "Let's count! One, two, three…" },
+      { who: 'ondra', text: 'We are rich pirates!' },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondra, that palm tree is so tall!' },
+      { who: 'ondra', text: 'There are coconuts at the top!' },
+      { who: 'lauriska', text: 'Yum, coconut milk!' },
+    ],
+    [
+      { who: 'ondra', text: 'Laura, where is our boat?' },
+      { who: 'lauriska', text: "It's by the beach. It's waiting for us." },
+      { who: 'ondra', text: "Super! Then we'll sail on." },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondra, Freny is digging in the sand!' },
+      { who: 'ondra', text: "Maybe he's looking for treasure!" },
+      { who: 'lauriska', text: 'Good dog, pirate Freny!' },
+    ],
+  ],
+
   travel: {
     boatReady: "There's a boat on the water! Tap it and we'll sail to the next world.",
     boatTap: "Let's go to the boat!",
@@ -297,7 +393,8 @@ export const EN: Strings = {
     welcome: {
       island: "We're back on the castle island!",
       ice: 'Welcome to the Ice Kingdom! There is snow, ice and an ice castle. Princess Snowflake and Bobby the snowman need help!',
-      pirate: 'Ahoy, pirates! Welcome to Pirate Island. There are palm trees, Captain Whiskers and Bony the skeleton. And somewhere a treasure is buried!',
+      pirate:
+        'Ahoy, pirates! Welcome to Pirate Island. There are palm trees, Captain Whiskers and Bony the skeleton. And somewhere a treasure is buried!',
     },
     noTrip: "The boat is waiting. When you get a key, we'll sail to the next world!",
   },
@@ -320,7 +417,8 @@ export const EN: Strings = {
     penguin: {
       name: 'Pip the penguin',
       tapNeedsFriend: 'Pip the penguin wants to skate! Send Ondra or Laura to him.',
-      hello: "Hello! I'm Pip the penguin and I love figure skating! Draw me a picture on the ice – trace the dots with your finger – and I'll skate it!",
+      hello:
+        "Hello! I'm Pip the penguin and I love figure skating! Draw me a picture on the ice – trace the dots with your finger – and I'll skate it!",
       done: 'Wheee! That was lovely skating! Thank you, friends!',
     },
     xmasTree: {
@@ -336,13 +434,21 @@ export const EN: Strings = {
       done: 'Five hits! You are a great archer!',
       target: "That's a target. Tap Tommy the archer and send Ondra or Laura to him – you can shoot together!",
     },
+    rainbow: {
+      name: 'Rainbow gate',
+      tapNeedsFriend: 'The rainbow gate leads to a jumping game! Send Ondra or Laura to it.',
+      hello: 'The rainbow gate! Behind it is the Rainbow Path. Who will go – Leontynka the unicorn, or Max the monkey?',
+      done: 'Hooray! We made it to the rainbow gate. What a lovely trip!',
+    },
     pirate: {
       name: 'Captain Whiskers',
       tapNeedsFriend: 'Captain Whiskers is calling you! Send Ondra or Laura to him.',
-      hello: "Ahoy, shipmates! I'm Captain Whiskers. My ship has white sails, and that's boring! Shall we paint them with colourful balloons?",
+      hello:
+        "Ahoy, shipmates! I'm Captain Whiskers. My ship has white sails, and that's boring! Shall we paint them with colourful balloons?",
       shoot: 'Pull the slingshot and send a colourful balloon to the sail!',
       done: 'Wow! My ship is as colourful as a rainbow! Thank you, shipmates!',
-      doneSunk: 'Hooray, great shooting! The ship is under water and I am swimming in my rubber ring. The water is warm – and nobody got hurt! Thank you, shipmates!',
+      doneSunk:
+        'Hooray, great shooting! The ship is under water and I am swimming in my rubber ring. The water is warm – and nobody got hurt! Thank you, shipmates!',
       ship: "That's Captain Whiskers' pirate ship! It has white sails. Captain Whiskers is standing by the lagoon.",
     },
     skeleton: {
@@ -387,7 +493,13 @@ export const EN: Strings = {
     start: 'Trace the dots on the ice with your finger. Then Pip will skate the picture!',
     hint1: 'Start at the blinking dot and go round the dots with your finger.',
     hint2: 'Look, this is how Pip will skate. Now you try!',
-    names: { circle: 'A circle!', square: 'A square!', triangle: 'A triangle!', heart: 'A heart!', star: 'A star!' },
+    names: {
+      circle: 'A circle!',
+      square: 'A square!',
+      triangle: 'A triangle!',
+      heart: 'A heart!',
+      star: 'A star!',
+    },
     skating: 'Pip is figure skating!',
     next: 'Next picture',
   },
@@ -398,6 +510,19 @@ export const EN: Strings = {
     bull: 'Right in the middle! Bravo!',
     miss: ['Almost! Try again.', 'Just next to it. Aim at the target.'],
     moving: 'Now the target is moving! Aim carefully.',
+  },
+
+  platform: {
+    pickHero: 'Pick who will go: Leontynka the unicorn, or Max the explorer monkey?',
+    heroes: ['Leontynka the unicorn', 'Max the monkey'],
+    go: "Let's go! The right arrow goes forward. The big button on the right is jump!",
+    star: ['A star!', 'Another star!', 'Great!'],
+    treat: { unicorn: 'Yum, a cupcake!', monkey: 'Yum, a banana!' },
+    splash: 'Splash! Never mind, try to jump over the water.',
+    left: 'Left',
+    right: 'Right',
+    jump: 'Jump',
+    other: 'Another friend',
   },
 
   paint: {
@@ -438,7 +563,7 @@ export const EN: Strings = {
   worlds: {
     title: 'World map',
     names: ['Castle Island', 'Ice Kingdom', 'Pirate Island'],
-    noKey: "This is the world map. You are on Castle Island. When you finish all the tasks here and get a key, the way on will open.",
+    noKey: 'This is the world map. You are on Castle Island. When you finish all the tasks here and get a key, the way on will open.',
     withKey: "This is the world map. Tap an open island and we'll sail there by boat!",
     here: 'You are here now!',
     locked: 'You need a key to get there. First finish all the tasks.',
@@ -479,17 +604,143 @@ export const EN: Strings = {
       fish: 'How many fish are there?',
       flower: 'How many flowers are there?',
       balloon: 'How many balloons are there?',
+      snowflake: 'How many snowflakes are there?',
+      penguin: 'How many penguins are there?',
+      mitten: 'How many mittens are there?',
+      snowman: 'How many snowmen are there?',
+      coin: 'How many gold coins are there?',
+      parrot: 'How many parrots are there?',
+      shell: 'How many shells are there?',
+      crab: 'How many crabs are there?',
     },
-    countEmoji: { apple: '🍎', star: '⭐', fish: '🐟', flower: '🌸', balloon: '🎈' },
+    countEmoji: {
+      apple: '🍎',
+      star: '⭐',
+      fish: '🐟',
+      flower: '🌸',
+      balloon: '🎈',
+      snowflake: '❄️',
+      penguin: '🐧',
+      mitten: '🧤',
+      snowman: '⛄',
+      coin: '🪙',
+      parrot: '🦜',
+      shell: '🐚',
+      crab: '🦀',
+    },
+    sound: (s: string) => `Who says ${s}?`,
+    sounds: {
+      sheep: 'baa',
+      cow: 'moo',
+      dog: 'woof woof',
+      cat: 'meow',
+      duck: 'quack quack',
+      chick: 'cheep cheep',
+    },
+    pickAsk: {
+      winter: 'What do we need in winter? Tap it.',
+      sea: 'Who lives in the sea? Tap it.',
+    },
+    pickEmoji: {
+      sheep: '🐑',
+      cow: '🐄',
+      dog: '🐶',
+      cat: '🐱',
+      duck: '🦆',
+      chick: '🐤',
+      mitten: '🧤',
+      scarf: '🧣',
+      sled: '🛷',
+      snowman: '⛄',
+      skates: '⛸️',
+      sunglasses: '🕶️',
+      swimsuit: '👙',
+      icecream: '🍦',
+      shorts: '🩳',
+      bucket: '🪣',
+      fish: '🐟',
+      octopus: '🐙',
+      crab: '🦀',
+      whale: '🐳',
+      turtle: '🐢',
+      horse: '🐴',
+      pig: '🐷',
+      rabbit: '🐰',
+    },
+    pickNames: {
+      sheep: 'Sheep',
+      cow: 'Cow',
+      dog: 'Dog',
+      cat: 'Cat',
+      duck: 'Duck',
+      chick: 'Chick',
+      mitten: 'Mitten',
+      scarf: 'Scarf',
+      sled: 'Sledge',
+      snowman: 'Snowman',
+      skates: 'Skates',
+      sunglasses: 'Sunglasses',
+      swimsuit: 'Swimsuit',
+      icecream: 'Ice cream',
+      shorts: 'Shorts',
+      bucket: 'Bucket',
+      fish: 'Fish',
+      octopus: 'Octopus',
+      crab: 'Crab',
+      whale: 'Whale',
+      turtle: 'Turtle',
+      horse: 'Horse',
+      pig: 'Pig',
+      rabbit: 'Rabbit',
+    },
     color: (name: string) => `Tap the ${name} block.`,
-    colorNames: { red: 'red', blue: 'blue', sand: 'yellow', grass: 'green', wood: 'brown', stone: 'grey' },
+    colorNames: {
+      red: 'red',
+      blue: 'blue',
+      sand: 'yellow',
+      grass: 'green',
+      wood: 'brown',
+      stone: 'grey',
+      ice: 'icy blue',
+      snow: 'white',
+    },
     shape: (name: string) => `Tap the ${name}.`,
-    shapeNames: { circle: 'circle', square: 'square', triangle: 'triangle', star: 'star', heart: 'heart' },
-    shapeSpoken: { circle: 'Circle', square: 'Square', triangle: 'Triangle', star: 'Star', heart: 'Heart' },
+    shapeNames: {
+      circle: 'circle',
+      square: 'square',
+      triangle: 'triangle',
+      star: 'star',
+      heart: 'heart',
+    },
+    shapeSpoken: {
+      circle: 'Circle',
+      square: 'Square',
+      triangle: 'Triangle',
+      star: 'Star',
+      heart: 'Heart',
+    },
     letter: (l: string, word: string) => `Tap the letter ${l}. ${l} is for ${word}.`,
     // anglická slova začínající stejným písmenem (obrázek odpovídá slovu)
-    letterWords: { O: 'Ondra', L: 'Laura', F: 'Freny', M: 'Mummy', T: 'tiger', A: 'apple', P: 'pig', K: 'kite' },
-    letterPics: { O: '👦', L: '👧', F: '🐶', M: '👩', T: '🐯', A: '🍎', P: '🐷', K: '🪁' },
+    letterWords: {
+      O: 'Ondra',
+      L: 'Laura',
+      F: 'Freny',
+      M: 'Mummy',
+      T: 'tiger',
+      A: 'apple',
+      P: 'pig',
+      K: 'kite',
+    },
+    letterPics: {
+      O: '👦',
+      L: '👧',
+      F: '🐶',
+      M: '👩',
+      T: '🐯',
+      A: '🍎',
+      P: '🐷',
+      K: '🪁',
+    },
   },
 
   ui: {
@@ -542,7 +793,11 @@ export const EN: Strings = {
     breakTitle: 'Break?',
     breakOk: 'OK',
     rotateHint: 'Turn the device',
-    lang: { cs: 'Čeština', en: 'English', hello: "Let's speak English! Hello!" },
+    lang: {
+      cs: 'Čeština',
+      en: 'English',
+      hello: "Let's speak English! Hello!",
+    },
     test: {
       button: '🧪 Test mode',
       hide: '🧪 Hide test mode',
@@ -558,6 +813,7 @@ export const EN: Strings = {
       skate: '⛸️ Figure skating (penguin)',
       dots: '🎄 Join the dots (Christmas tree)',
       archery: '🏹 Archery (island)',
+      platform: '🦄 Rainbow Path (island)',
       travel: '⛵ Boat trip',
     },
   },

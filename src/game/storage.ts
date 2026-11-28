@@ -3,7 +3,7 @@ import { isCharacterId, type CharacterState } from './characters';
 import { TEMPLATE_IDS, type TemplateId } from './templates';
 import { isFeedable, MISSIONS, type MissionId, type MissionState } from './missions';
 import { sanitizeSettings, type Settings } from './settings';
-import { inBounds, parseKey, upgradeWorldToCastle, World, type Vec3 } from './world';
+import { addRainbowBlocks, inBounds, parseKey, removeOldHouse, upgradeWorldToCastle, World, type Vec3 } from './world';
 import { isWorldId, WORLD_IDS, type WorldId } from './worlds';
 
 export const SAVE_KEY = 'ondacraft:save';
@@ -14,8 +14,11 @@ export const SAVE_KEY = 'ondacraft:save';
  * 3 – v0.4 (klíče k pokladu, rozestavěná šablona Stavitele); v2 data jsou kompatibilní
  * 4 – v0.7 (více světů: každý svět má vlastní stavbu, úkoly a postavičky; v1–v3 = ostrov)
  */
-/** v5: nastavení má jazyk hry (`settings.lang`); světy stejně jako ve v4. */
-export const SAVE_VERSION = 5;
+/**
+ * v5: nastavení má jazyk hry (`settings.lang`); světy stejně jako ve v4.
+ * v6: z ostrova zmizel domeček, místo něj duhové kostky u duhové brány (migrace v parseWorld).
+ */
+export const SAVE_VERSION = 6;
 
 type BlockTuple = [number, number, number, number];
 
@@ -143,6 +146,11 @@ function parseWorld(data: Partial<WorldSaveData> & Record<string, unknown>, vers
     }
     // v0.1 → v0.2: do uloženého světa přibude hrad a domeček na severu.
     if (version === 1 && worldId === 'island') upgradeWorldToCastle(world);
+    // ≤ v5 → v6: pryč s domečkem, přidat duhové kostky
+    if (version < 6 && worldId === 'island') {
+      removeOldHouse(world);
+      addRainbowBlocks(world);
+    }
     world.version = 0;
   }
 
@@ -180,7 +188,7 @@ export function deserialize(raw: string | null): LoadedGame {
     return empty;
   }
   const version = data && typeof data === 'object' ? data.version : undefined;
-  if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== SAVE_VERSION) {
+  if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== SAVE_VERSION) {
     // Neznámá verze ⇒ zachováme aspoň nastavení.
     return { ...empty, settings: sanitizeSettings(data?.settings) };
   }
@@ -188,7 +196,7 @@ export function deserialize(raw: string | null): LoadedGame {
   const worlds: Partial<Record<WorldId, WorldState>> = {};
   let current: WorldId = 'island';
   // v4 → v5: stejné světy, jen nastavení dostane jazyk (výchozí čeština – doplní sanitizeSettings)
-  if (version === 4 || version === SAVE_VERSION) {
+  if (version === 4 || version === 5 || version === SAVE_VERSION) {
     const ws = (data.worlds ?? {}) as Record<string, unknown>;
     for (const id of WORLD_IDS) {
       const w = ws[id];

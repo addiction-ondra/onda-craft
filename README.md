@@ -11,6 +11,18 @@ ovečkou a kuřátkem. Ovládání dotykem, minimum textu, české hlasové poky
 
 Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLAUDE.md)
 
+## Co umí verze 0.13
+
+- **Úkoly z beden / dárků / sudů podle světa**: na ostrově se počítají jablíčka a kytičky a ptá se
+  „Kdo dělá bééé?“, v Ledovém království vločky a tučňáci a „Co patří do zimy?“, na Pirátském ostrově
+  mince a papoušci a „Kdo bydlí v moři?“. Barvy podle palety světa.
+- **Rozhovory Ondry a Laury podle světa** (sněhulák a koulovačka v Ledovém království, poklad a palmy u pirátů).
+- Z ostrova s hradem zmizel domeček; na jeho místě (za řekou, na okraji) je **duhová brána** s „!!“
+  a kolem ní **duhové kostky**. Uložená hra se převede sama (uložení v6), dětské stavby zůstanou.
+- **Duhová cesta** – nová skákací hra za duhovou bránou: na začátku si dítě
+  vybere **jednorožce Leontýnku** nebo **opičáka Maxe průzkumníka**, pak jde doprava přes plošinky a vodu,
+  sbírá hvězdičky a dojde k duze. Velká tlačítka ◀ ▶ a skok. Žádní nepřátelé – pád do vody jen „žbluňk“ a zpět na břeh.
+
 ## Co umí verze 0.12
 
 - **iPad**: otáčení a přiblížení jsou vlevo dole, vpravo zůstaly jen režimy – nic se nepřekrývá s klíči a vlajkami.

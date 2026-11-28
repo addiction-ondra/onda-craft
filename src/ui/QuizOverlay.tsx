@@ -38,6 +38,8 @@ function OptionContent({ quiz, option }: { quiz: Quiz; option: string }) {
       return <ShapeIcon shape={option} />;
     case 'letter':
       return <span className="quiz-letter">{option}</span>;
+    case 'pick':
+      return <span className="quiz-emoji">{CS.quiz.pickEmoji[option] ?? '❓'}</span>;
   }
 }
 
@@ -59,6 +61,14 @@ function QuizPicture({ quiz }: { quiz: Quiz }) {
     return (
       <div className="quiz-items single" aria-hidden>
         <span>{CS.quiz.letterPics[quiz.answer]}</span>
+      </div>
+    );
+  }
+  if (quiz.kind === 'pick') {
+    const pic = { sound: '👂', winter: '❄️', sea: '🌊' }[quiz.topic ?? 'sea'];
+    return (
+      <div className="quiz-items single" aria-hidden>
+        <span>{pic}</span>
       </div>
     );
   }
@@ -86,6 +96,8 @@ const optionLabel = (quiz: Quiz, o: string): string => {
       return CS.quiz.shapeSpoken[o] ?? o;
     case 'letter':
       return o;
+    case 'pick':
+      return CS.quiz.pickNames[o] ?? o;
   }
 };
 

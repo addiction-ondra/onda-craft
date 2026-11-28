@@ -42,7 +42,8 @@ describe('Pirátský ostrov', () => {
       for (const s of planSlots(m.id)) expect(w.has(s.pos), `${m.id} ${JSON.stringify(s.pos)} volné`).toBe(false);
     }
     // stožár a čtverec stojí na zemi, kam se dá dojít
-    for (const s of [...mastSlots().slice(0, 1), ...squareSlots()]) expect(reach.has(`${s.pos.x},1,${s.pos.z}`), JSON.stringify(s.pos)).toBe(true);
+    for (const s of [...mastSlots().slice(0, 1), ...squareSlots()])
+      expect(reach.has(`${s.pos.x},1,${s.pos.z}`), JSON.stringify(s.pos)).toBe(true);
     // molo vede od břehu nad vodu
     for (const s of pierSlots()) expect(w.get({ ...s.pos, y: 0 })).toBe('water');
     expect(reach.has(`${pierSlots()[0].pos.x + 1},1,${pierSlots()[0].pos.z}`)).toBe(true);
@@ -132,8 +133,18 @@ describe('jazyk hry (uložení v5)', () => {
   it('uložení v4 se načte, jazyk je čeština; v5 si pamatuje angličtinu', async () => {
     const { deserialize, serialize } = await import('./storage');
     const { DEFAULT_SETTINGS } = await import('./settings');
-    const v5 = JSON.parse(JSON.stringify(serialize({ current: 'island', worlds: {}, settings: { ...DEFAULT_SETTINGS, lang: 'en' }, material: null, keys: ['island'] } as never)));
-    expect(v5.version).toBe(5);
+    const v5 = JSON.parse(
+      JSON.stringify(
+        serialize({
+          current: 'island',
+          worlds: {},
+          settings: { ...DEFAULT_SETTINGS, lang: 'en' },
+          material: null,
+          keys: ['island'],
+        } as never),
+      ),
+    );
+    expect(v5.version).toBe(6);
     expect(deserialize(JSON.stringify(v5)).settings.lang).toBe('en');
     const v4 = { ...v5, version: 4, settings: { ...v5.settings } };
     delete v4.settings.lang;
@@ -157,5 +168,37 @@ describe('lukostřelba na ostrově', () => {
     expect(findPath(w, def.spawn.ondra, side).reached).toBe(true);
     expect(w.has(archer)).toBe(false);
     expect(w.has(def.props![0].pos)).toBe(false);
+  });
+});
+
+describe('uložení v6: domeček pryč, duhové kostky', () => {
+  it('ze starého ostrova zmizí jen domeček, dětská stavba zůstane', async () => {
+    const { deserialize } = await import('./storage');
+    const { generateDefaultWorld, HOUSE } = await import('./world');
+    const w = generateDefaultWorld();
+    // starý ostrov: domeček (zeď + střecha) a dětská kostka hned vedle
+    for (let x = HOUSE.x0; x <= HOUSE.x1; x++) w.setRaw({ x, y: 3, z: HOUSE.z0 }, 'roof');
+    w.setRaw({ x: HOUSE.x0, y: 1, z: HOUSE.z0 }, 'wall');
+    w.setRaw({ x: 8, y: 1, z: 2 }, 'red');
+    w.deleteRaw({ x: 10, y: 1, z: 1 });
+    const blocks = [...w.entries()]
+      .map(([k, t]) => {
+        const [x, y, z] = k.split(',').map(Number);
+        return [x, y, z, ['grass', 'wood', 'stone', 'red', 'sand', 'blue', 'water', 'log', 'leaves', 'wall', 'roof'].indexOf(t)];
+      })
+      .filter((b) => (b[3] as number) >= 0);
+    const raw = JSON.stringify({
+      version: 5,
+      current: 'island',
+      worlds: { island: { blocks, completed: [], characters: [] } },
+      settings: {},
+      keys: [],
+    });
+    const loaded = deserialize(raw);
+    if (!loaded.world) throw new Error('svět se nenačetl');
+    expect(loaded.world!.count('wall')).toBe(0);
+    for (let x = HOUSE.x0; x <= HOUSE.x1; x++) expect(loaded.world!.has({ x, y: 3, z: HOUSE.z0 })).toBe(false);
+    expect(loaded.world!.get({ x: 8, y: 1, z: 2 })).toBe('red');
+    expect(loaded.world!.count('rainbow')).toBeGreaterThan(0);
   });
 });

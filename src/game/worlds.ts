@@ -25,7 +25,7 @@ export const WORLD_IDS: WorldId[] = ['island', 'ice', 'pirate'];
 export const isWorldId = (v: unknown): v is WorldId => v === 'island' || v === 'ice' || v === 'pirate';
 
 export type AnimalSpec = { kind: 'dog' | 'sheep' | 'chick'; pos: Vec3 };
-export type NpcKind = 'princess' | 'snowman' | 'pirate' | 'skeleton' | 'penguin' | 'xmasTree' | 'archer';
+export type NpcKind = 'princess' | 'snowman' | 'pirate' | 'skeleton' | 'penguin' | 'xmasTree' | 'archer' | 'rainbow';
 /** Ozdoby ve světě, na které se dá ťuknout (bez hry): terč u lukostřelce. */
 export type PropSpec = { kind: 'target'; pos: Vec3; face?: [number, number] };
 /** `face` = kam se postava dívá (dx, dz); výchozí na západ (−x). */
@@ -244,7 +244,11 @@ export const WORLDS: Record<WorldId, WorldDef> = {
     ],
     // terč za řekou čelem k dětem (k jihu); lukostřelec Tomík stojí před ním a míří na sever.
     // Dojde se k nim po mostě.
-    npcs: [{ kind: 'archer', pos: { x: 1, y: 1, z: 6 }, face: [0, -1] }],
+    npcs: [
+      { kind: 'archer', pos: { x: 1, y: 1, z: 6 }, face: [0, -1] },
+      // duhová brána do skákací hry „Duhová cesta“ – na okraji za řekou, kde dřív stál domeček
+      { kind: 'rainbow', pos: { x: 12, y: 1, z: 1 }, face: [0, 1] },
+    ],
     // (model terče má čelo k +x, proto „face“ [-1, 0] = terč otočený k jihu, k lukostřelci)
     props: [{ kind: 'target', pos: { x: 1, y: 1, z: 3 }, face: [-1, 0] }],
     boat: { water: { x: 1, y: 1, z: 8 }, stand: { x: 1, y: 1, z: 9 } },

@@ -23,7 +23,8 @@ describe('hrad', () => {
     expect(isInCastle(courtyard)).toBe(true);
     expect(isStandable(w, courtyard)).toBe(true);
     // domeček je teď na severu
-    expect(w.count('wall')).toBeGreaterThan(0);
+    expect(w.count('wall')).toBe(0); // domeček už na ostrově není
+    expect(w.count('rainbow')).toBeGreaterThan(0);
   });
 
   it('postavičky začínají na volném místě před hradem', () => {
@@ -104,7 +105,7 @@ describe('ukládání v0.2', () => {
       serialize({ world: w, activeMission: null, completed: [], settings: DEFAULT_SETTINGS, material: 'wood', characters: [{ id: 'ondra', pos: courtyard }] }),
     );
     const loaded = deserialize(raw);
-    expect(SAVE_VERSION).toBe(5);
+    expect(SAVE_VERSION).toBe(6);
     expect(loaded.characters).toEqual([{ id: 'ondra', pos: courtyard }]);
   });
 
@@ -128,7 +129,8 @@ describe('ukládání v0.2', () => {
     expect(w.get({ x: 3, y: 2, z: 4 })).toBe('red');
     expect(w.get({ x: CASTLE.x0, y: 4, z: CASTLE.z0 })).toBe('stone');
     expect(w.has({ x: 9, y: 3, z: 12 })).toBe(false);
-    expect(w.count('wall')).toBeGreaterThan(0); // nový domeček na severu
+    expect(w.count('wall')).toBe(0); // domeček se ze starého uložení odstraní (v6)
+    expect(w.count('rainbow')).toBeGreaterThan(0);
     expect(loaded.activeMission).toBeNull();
     expect(loaded.completed).toEqual(['wood5']);
     expect(loaded.characters).toEqual([]);

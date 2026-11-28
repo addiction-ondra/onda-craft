@@ -150,7 +150,7 @@ function bubbleMaterial(b: Exclude<Bubble, null>): THREE.SpriteMaterial {
 }
 
 export type AnimalKind = 'dog' | 'sheep' | 'chick';
-export type NpcKind = 'princess' | 'snowman' | 'boat' | 'pirate' | 'skeleton' | 'ship' | 'penguin' | 'xmasTree' | 'archer' | 'target';
+export type NpcKind = 'princess' | 'snowman' | 'boat' | 'pirate' | 'skeleton' | 'ship' | 'penguin' | 'xmasTree' | 'archer' | 'target' | 'rainbow';
 export type CreatureKind = AnimalKind | CharacterId | NpcKind;
 export const isNpcKind = (k: CreatureKind): k is NpcKind =>
   k === 'princess' ||
@@ -162,7 +162,8 @@ export const isNpcKind = (k: CreatureKind): k is NpcKind =>
   k === 'penguin' ||
   k === 'xmasTree' ||
   k === 'archer' ||
-  k === 'target';
+  k === 'target' ||
+  k === 'rainbow';
 
 export const isCharacterKind = (k: CreatureKind): k is CharacterId => k === 'ondra' || k === 'lauriska';
 
@@ -680,6 +681,31 @@ function buildTarget(): Model {
   return { root, legs: [], arms: [], height: 1.65 };
 }
 
+/** Duhová brána – vchod do skákací hry „Duhová cesta“. */
+function buildRainbow(): Model {
+  const g = new THREE.Group();
+  const colors = ['#e03131', '#fd7e14', '#fcc419', '#40c057', '#228be6', '#7950f2'];
+  // oblouk z kostiček: pro každou barvu půlkruh
+  colors.forEach((c, i) => {
+    const r = 1.05 - i * 0.11;
+    for (let k = 0; k <= 10; k++) {
+      const a = (k / 10) * Math.PI;
+      const b = box(0.13, 0.13, 0.2, c, Math.cos(a) * r, 0.1 + Math.sin(a) * r, 0);
+      g.add(b);
+    }
+  });
+  // obláčky u paty duhy
+  for (const x of [-1, 1]) {
+    g.add(box(0.36, 0.2, 0.3, '#f8f9fa', x * 0.95, 0.1, 0));
+    g.add(box(0.22, 0.16, 0.26, '#f8f9fa', x * 0.95 + x * 0.12, 0.26, 0));
+  }
+  g.rotation.y = Math.PI / 2;
+  g.scale.setScalar(1.45); // větší – ať je z dálky vidět
+  const root = new THREE.Group();
+  root.add(g);
+  return { root, legs: [], arms: [], height: 1.75 };
+}
+
 function buildModel(kind: CreatureKind): Model {
   switch (kind) {
     case 'dog':
@@ -712,6 +738,8 @@ function buildModel(kind: CreatureKind): Model {
       return buildArcher();
     case 'target':
       return buildTarget();
+    case 'rainbow':
+      return buildRainbow();
   }
 }
 

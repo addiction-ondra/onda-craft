@@ -26,6 +26,7 @@ const cs = {
     crystal: 'krystal',
     barrel: 'sud',
     gold: 'zlatá mince',
+    rainbow: 'duhová kostka',
   } satisfies Record<BlockType, string>,
 
   /** Hlas při výběru materiálu. */
@@ -48,6 +49,7 @@ const cs = {
     crystal: 'Ledový krystal',
     barrel: 'Sud',
     gold: 'Zlatá mince',
+    rainbow: 'Duhová kostka',
   } satisfies Record<BlockType, string>,
 
   voice: {
@@ -61,7 +63,10 @@ const cs = {
     praise: ['Výborně!', 'Paráda!', 'Skvělá práce!', 'To se ti povedlo!', 'Jsi šikula!'],
     breakTime: 'Stavíš už dlouho. Co si dát pauzu, protáhnout se a napít?',
     characters: {
-      ondra: { name: 'Ondra', hello: 'Ahoj, já jsem Ondra! Ťukni, kam mám jít.' },
+      ondra: {
+        name: 'Ondra',
+        hello: 'Ahoj, já jsem Ondra! Ťukni, kam mám jít.',
+      },
       lauriska: { name: 'Laura', hello: 'Ahoj, já jsem Laura! Kam půjdeme?' },
     },
     walk: ['Jdu tam!', 'Už běžím!', 'Hned tam budu!', 'Jdeme na to!'],
@@ -113,8 +118,7 @@ const cs = {
     },
     feed: {
       title: 'Nakrm zvířátka',
-      intro:
-        'Zvířátka mají hlad! V bublince nad každým je jídlo, které má rádo. Vyber dole stejnou kostku a ťukni na zvířátko.',
+      intro: 'Zvířátka mají hlad! V bublince nad každým je jídlo, které má rádo. Vyber dole stejnou kostku a ťukni na zvířátko.',
       hint: 'Podívej se do bublinky nad zvířátkem. Vyber dole stejnou kostku a ťukni na zvířátko.',
       wants: {
         sheep: 'Ovečka má ráda zelenou trávu.',
@@ -218,7 +222,8 @@ const cs = {
   treasure: {
     fresh: 'Hurá! Splnil jsi všechny úkoly a získal jsi klíč k pokladu! Truhla s pokladem má tři zámky. První klíč už je v zámku!',
     done: 'Klíč z tohoto světa už máš! Jdi objevit další svět a získej další klíč.',
-    notDone: (left: string) => `Truhla s pokladem má tři zámky. Klíč dostaneš, když splníš všechny úkoly. Zbývá ti ještě ${left}. Ťukni na vlajku a pusť se do toho!`,
+    notDone: (left: string) =>
+      `Truhla s pokladem má tři zámky. Klíč dostaneš, když splníš všechny úkoly. Zbývá ti ještě ${left}. Ťukni na vlajku a pusť se do toho!`,
     left: ['', 'jeden úkol', 'dva úkoly', 'tři úkoly', 'čtyři úkoly', 'pět úkolů', 'šest úkolů'],
     allKeys: 'Máš všechny tři klíče! Na Pirátském ostrově se pod palmou objevilo velké červené X. Tam je zakopaný poklad!',
     found: 'Poklad už jste vykopali! Jste ti nejlepší piráti na světě!',
@@ -235,7 +240,8 @@ const cs = {
     open: 'Klíč z ostrova, klíč z Ledového království a klíč z Pirátského ostrova… Cvak! Hurá, poklad! Zlato, drahokamy a koruna! Jste nejlepší piráti na světě!',
     done: 'Hotovo',
     again: 'Nové dobrodružství – začít od začátku',
-    againAsk: 'Chceš začít celé dobrodružství znovu? Ostrov s hradem, Ledové království i Pirátský ostrov budou zase nové a klíče se schovají. Zelená fajfka – ano. Červený křížek – ne.',
+    againAsk:
+      'Chceš začít celé dobrodružství znovu? Ostrov s hradem, Ledové království i Pirátský ostrov budou zase nové a klíče se schovají. Zelená fajfka – ano. Červený křížek – ne.',
     restarted: 'Nové dobrodružství začíná! Jsme zpátky na ostrově s hradem. Vyber si Ondru nebo Lauru a jdeme na to!',
   },
 
@@ -293,6 +299,94 @@ const cs = {
     ],
   ] as Array<Array<{ who: 'ondra' | 'lauriska'; text: string }>>,
 
+  /** Rozhovory v Ledovém království. */
+  meetIce: [
+    [
+      { who: 'ondra', text: 'Lauro, je ti zima?' },
+      { who: 'lauriska', text: 'Trošku! Ale ten sníh je krásný.' },
+      { who: 'ondra', text: 'Postavíme spolu sněhuláka?' },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondro, viděl jsi princeznu Vločku?' },
+      { who: 'ondra', text: 'Viděl! Stojí u ledového hradu.' },
+      { who: 'lauriska', text: 'Pojďme jí pomoct!' },
+    ],
+    [
+      { who: 'ondra', text: 'Lauro, koukej, padají vločky!' },
+      { who: 'lauriska', text: 'Chytám je na jazyk! Mňam!' },
+      { who: 'ondra', text: 'Já taky! Studí to!' },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondro, kolik má sněhulák koulí?' },
+      { who: 'ondra', text: 'Jedna, dvě, tři!' },
+      { who: 'lauriska', text: 'Tři koule. Správně!' },
+    ],
+    [
+      { who: 'ondra', text: 'Lauro, slyšíš to? Tučňák Pepík bruslí!' },
+      { who: 'lauriska', text: 'Jů, on se točí dokola!' },
+      { who: 'ondra', text: 'Pojďme se podívat!' },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondro, dáme koulovačku?' },
+      { who: 'ondra', text: 'Jasně! Ale jen opatrně.' },
+      { who: 'lauriska', text: 'Hihi, trefila jsem tě do čepice!' },
+    ],
+    [
+      { who: 'ondra', text: 'Lauro, Frený má čumák od sněhu!' },
+      { who: 'lauriska', text: 'Frený, ty jsi sněhový pejsek!' },
+      { who: 'ondra', text: 'Haf! Je mu to fuk, má radost.' },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondro, kde je tu dárek?' },
+      { who: 'ondra', text: 'Pojďme ho najít spolu!' },
+      { who: 'lauriska', text: 'Hledáme pod stromečkem!' },
+    ],
+  ] as Array<Array<{ who: 'ondra' | 'lauriska'; text: string }>>,
+
+  /** Rozhovory na Pirátském ostrově. */
+  meetPirate: [
+    [
+      { who: 'ondra', text: 'Ahoj, Lauro! Jsme na pirátském ostrově!' },
+      { who: 'lauriska', text: 'Ahoj, piráte Ondro! Kde je poklad?' },
+      { who: 'ondra', text: 'Najdeme ho spolu!' },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondro, slyšíš moře? Šum, šum.' },
+      { who: 'ondra', text: 'Slyším! A racky taky.' },
+      { who: 'lauriska', text: 'Pojďme na pláž!' },
+    ],
+    [
+      { who: 'ondra', text: 'Lauro, viděla jsi piráta Fouska?' },
+      { who: 'lauriska', text: 'Viděla! Má velké vousy a papouška.' },
+      { who: 'ondra', text: 'Papoušek říká: Ahoj!' },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondro, kostlivec Kostík tancuje!' },
+      { who: 'ondra', text: 'Zatancujeme si s ním?' },
+      { who: 'lauriska', text: 'Jo! Raz, dva, tři, hop!' },
+    ],
+    [
+      { who: 'ondra', text: 'Lauro, kolik máme zlatých mincí?' },
+      { who: 'lauriska', text: 'Spočítáme je! Jedna, dvě, tři…' },
+      { who: 'ondra', text: 'Jsme bohatí piráti!' },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondro, ta palma je hrozně vysoká!' },
+      { who: 'ondra', text: 'Nahoře jsou kokosy!' },
+      { who: 'lauriska', text: 'Mňam, kokosové mléko!' },
+    ],
+    [
+      { who: 'ondra', text: 'Lauro, kde je naše loďka?' },
+      { who: 'lauriska', text: 'Kotví u pláže. Čeká na nás.' },
+      { who: 'ondra', text: 'Super! Pak poplujeme dál.' },
+    ],
+    [
+      { who: 'lauriska', text: 'Ondro, Frený hrabe v písku!' },
+      { who: 'ondra', text: 'Možná hledá poklad!' },
+      { who: 'lauriska', text: 'Hodný pejsek, piráte Frený!' },
+    ],
+  ] as Array<Array<{ who: 'ondra' | 'lauriska'; text: string }>>,
+
   /** Cestování lodičkou mezi světy. */
   travel: {
     boatReady: 'Na vodě je lodička! Ťukni na ni a poplujeme do dalšího světa.',
@@ -340,6 +434,12 @@ const cs = {
       hello: 'Ahoj! Já jsem Tomík. Zastřílíme si z luku na terč? Moje šípy mají přísavky – plop, a drží!',
       done: 'Pět zásahů! Jsi skvělý lukostřelec!',
       target: 'To je terč. Ťukni na lukostřelce Tomíka a pošli k němu Ondru nebo Lauru – zastřílíte si!',
+    },
+    rainbow: {
+      name: 'Duhová brána',
+      tapNeedsFriend: 'Duhová brána vede do skákací hry! Pošli k ní Ondru nebo Lauru.',
+      hello: 'Duhová brána! Za ní je Duhová cesta. Kdo půjde – jednorožec Leontýnka, nebo opičák Max?',
+      done: 'Hurá! Došli jsme až k duhové bráně. To byla krásná cesta!',
     },
     pirate: {
       name: 'Pirát Fousek',
@@ -395,7 +495,13 @@ const cs = {
     start: 'Obtáhni prstem tečky na ledě. Pepík pak obrázek objede na bruslích!',
     hint1: 'Začni u blikající tečky a jeď prstem po tečkách dokola.',
     hint2: 'Podívej, takhle Pepík pojede. Teď to zkus ty!',
-    names: { circle: 'Kruh!', square: 'Čtverec!', triangle: 'Trojúhelník!', heart: 'Srdíčko!', star: 'Hvězda!' } as Record<string, string>,
+    names: {
+      circle: 'Kruh!',
+      square: 'Čtverec!',
+      triangle: 'Trojúhelník!',
+      heart: 'Srdíčko!',
+      star: 'Hvězda!',
+    } as Record<string, string>,
     skating: 'Pepík krasobruslí!',
     next: 'Další obrázek',
   },
@@ -407,6 +513,20 @@ const cs = {
     bull: 'Přímo do středu! Bravo!',
     miss: ['Skoro! Zkus to znovu.', 'Kousek vedle. Zamiř na terč.'],
     moving: 'Teď se terč pohybuje! Zamiř dobře.',
+  },
+
+  /** Skákací hra „Duhová cesta“. */
+  platform: {
+    pickHero: 'Vyber si, kdo půjde: jednorožec Leontýnka, nebo opičák Max průzkumník?',
+    heroes: ['Jednorožec Leontýnka', 'Opičák Max'],
+    go: 'Jdeme! Šipka doprava jde dopředu. Velké tlačítko vpravo je skok!',
+    star: ['Hvězdička!', 'Další hvězdička!', 'Paráda!'],
+    treat: { unicorn: 'Mňam, dortíček!', monkey: 'Mňam, banán!' } as Record<string, string>,
+    splash: 'Žbluňk! Nevadí, zkus vodu přeskočit.',
+    left: 'Doleva',
+    right: 'Doprava',
+    jump: 'Skok',
+    other: 'Jiný kamarád',
   },
 
   /** Barevná lodní bitva piráta Fouska. */
@@ -489,28 +609,142 @@ const cs = {
       fish: 'Kolik je tu rybiček?',
       flower: 'Kolik je tu kytiček?',
       balloon: 'Kolik je tu balónků?',
-    },
-    countEmoji: { apple: '🍎', star: '⭐', fish: '🐟', flower: '🌸', balloon: '🎈' },
+      snowflake: 'Kolik je tu vloček?',
+      penguin: 'Kolik je tu tučňáků?',
+      mitten: 'Kolik je tu rukavic?',
+      snowman: 'Kolik je tu sněhuláků?',
+      coin: 'Kolik je tu zlatých mincí?',
+      parrot: 'Kolik je tu papoušků?',
+      shell: 'Kolik je tu mušlí?',
+      crab: 'Kolik je tu krabů?',
+    } as Record<string, string>,
+    countEmoji: {
+      apple: '🍎',
+      star: '⭐',
+      fish: '🐟',
+      flower: '🌸',
+      balloon: '🎈',
+      snowflake: '❄️',
+      penguin: '🐧',
+      mitten: '🧤',
+      snowman: '⛄',
+      coin: '🪙',
+      parrot: '🦜',
+      shell: '🐚',
+      crab: '🦀',
+    } as Record<string, string>,
+    sound: (s: string) => `Kdo dělá ${s}?`,
+    sounds: {
+      sheep: 'bééé',
+      cow: 'búúú',
+      dog: 'haf haf',
+      cat: 'mňau',
+      duck: 'kvák kvák',
+      chick: 'píp píp',
+    } as Record<string, string>,
+    pickAsk: {
+      winter: 'Co patří do zimy? Ťukni na to.',
+      sea: 'Kdo bydlí v moři? Ťukni na něj.',
+    } as Record<string, string>,
+    pickEmoji: {
+      sheep: '🐑',
+      cow: '🐄',
+      dog: '🐶',
+      cat: '🐱',
+      duck: '🦆',
+      chick: '🐤',
+      mitten: '🧤',
+      scarf: '🧣',
+      sled: '🛷',
+      snowman: '⛄',
+      skates: '⛸️',
+      sunglasses: '🕶️',
+      swimsuit: '👙',
+      icecream: '🍦',
+      shorts: '🩳',
+      bucket: '🪣',
+      fish: '🐟',
+      octopus: '🐙',
+      crab: '🦀',
+      whale: '🐳',
+      turtle: '🐢',
+      horse: '🐴',
+      pig: '🐷',
+      rabbit: '🐰',
+    } as Record<string, string>,
+    pickNames: {
+      sheep: 'Ovečka',
+      cow: 'Kravička',
+      dog: 'Pejsek',
+      cat: 'Kočička',
+      duck: 'Kachna',
+      chick: 'Kuřátko',
+      mitten: 'Rukavice',
+      scarf: 'Šála',
+      sled: 'Sáňky',
+      snowman: 'Sněhulák',
+      skates: 'Brusle',
+      sunglasses: 'Sluneční brýle',
+      swimsuit: 'Plavky',
+      icecream: 'Zmrzlina',
+      shorts: 'Kraťasy',
+      bucket: 'Kyblíček',
+      fish: 'Rybička',
+      octopus: 'Chobotnice',
+      crab: 'Krab',
+      whale: 'Velryba',
+      turtle: 'Želva',
+      horse: 'Koník',
+      pig: 'Prasátko',
+      rabbit: 'Zajíček',
+    } as Record<string, string>,
     color: (name: string) => `Ťukni na ${name} kostku.`,
-    colorNames: { red: 'červenou', blue: 'modrou', sand: 'žlutou', grass: 'zelenou', wood: 'hnědou', stone: 'šedou' } as Record<
-      string,
-      string
-    >,
+    colorNames: {
+      red: 'červenou',
+      blue: 'modrou',
+      sand: 'žlutou',
+      grass: 'zelenou',
+      wood: 'hnědou',
+      stone: 'šedou',
+      ice: 'ledovou',
+      snow: 'bílou',
+    } as Record<string, string>,
     shape: (name: string) => `Ťukni na ${name}.`,
-    shapeNames: { circle: 'kolečko', square: 'čtverec', triangle: 'trojúhelník', star: 'hvězdu', heart: 'srdíčko' } as Record<
-      string,
-      string
-    >,
-    shapeSpoken: { circle: 'Kolečko', square: 'Čtverec', triangle: 'Trojúhelník', star: 'Hvězda', heart: 'Srdíčko' } as Record<
-      string,
-      string
-    >,
+    shapeNames: {
+      circle: 'kolečko',
+      square: 'čtverec',
+      triangle: 'trojúhelník',
+      star: 'hvězdu',
+      heart: 'srdíčko',
+    } as Record<string, string>,
+    shapeSpoken: {
+      circle: 'Kolečko',
+      square: 'Čtverec',
+      triangle: 'Trojúhelník',
+      star: 'Hvězda',
+      heart: 'Srdíčko',
+    } as Record<string, string>,
     letter: (l: string, word: string) => `Ťukni na písmeno ${l}. ${l} jako ${word}.`,
-    letterWords: { O: 'Ondra', L: 'Laura', F: 'Frený', M: 'máma', T: 'táta', A: 'auto', P: 'pes', K: 'kočka' } as Record<
-      string,
-      string
-    >,
-    letterPics: { O: '👦', L: '👧', F: '🐶', M: '👩', T: '👨', A: '🚗', P: '🐕', K: '🐱' } as Record<string, string>,
+    letterWords: {
+      O: 'Ondra',
+      L: 'Laura',
+      F: 'Frený',
+      M: 'máma',
+      T: 'táta',
+      A: 'auto',
+      P: 'pes',
+      K: 'kočka',
+    } as Record<string, string>,
+    letterPics: {
+      O: '👦',
+      L: '👧',
+      F: '🐶',
+      M: '👩',
+      T: '👨',
+      A: '🚗',
+      P: '🐕',
+      K: '🐱',
+    } as Record<string, string>,
   },
 
   ui: {
@@ -579,6 +813,7 @@ const cs = {
       skate: '⛸️ Krasobruslení (tučňák)',
       dots: '🎄 Spoj tečky (stromeček)',
       archery: '🏹 Lukostřelba (ostrov)',
+      platform: '🦄 Duhová cesta (ostrov)',
       travel: '⛵ Plavba lodičkou',
     },
   },

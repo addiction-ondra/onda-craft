@@ -235,12 +235,40 @@ function removeTree(w: World, x: number, z: number): void {
       }
 }
 
-/** Domeček: zdi, dveře k řece (jižní strana), okno, plochá střecha a komín. */
-function addHouse(w: World, onlyEmpty = false): void {
+/** Duhové kostky kolem duhové brány (kde dřív stál domeček). */
+export const RAINBOW_BLOCKS: Vec3[] = [
+  { x: 10, y: 1, z: 1 },
+  { x: 10, y: 2, z: 1 },
+  { x: 14, y: 1, z: 1 },
+  { x: 14, y: 2, z: 1 },
+  { x: 10, y: 1, z: 3 },
+  { x: 14, y: 1, z: 3 },
+  { x: 11, y: 1, z: 0 },
+  { x: 13, y: 1, z: 0 },
+];
+
+export function addRainbowBlocks(w: World): void {
+  for (const p of RAINBOW_BLOCKS) if (!w.has(p)) w.setRaw(p, 'rainbow');
+}
+
+/**
+ * Domeček z dřívějších verzí (do v0.12) se z ostrova odstraní – smažou se jen kostky,
+ * které patřily domečku (stejný materiál na stejném místě), dětské stavby zůstanou.
+ */
+export function removeOldHouse(w: World): void {
+  const ghost = new World();
+  addHouse(ghost);
+  for (const [k, t] of ghost.entries()) {
+    const [x, y, z] = k.split(',').map(Number);
+    const p = { x, y, z };
+    if (w.get(p) === t) w.deleteRaw(p);
+  }
+}
+
+/** Původní domeček (už se nestaví – jen kvůli odstranění ze starých uložení). */
+function addHouse(w: World): void {
   const { x0, z0, x1, z1 } = HOUSE;
-  const put = (p: Vec3, t: BlockType) => {
-    if (!onlyEmpty || !w.has(p)) w.setRaw(p, t);
-  };
+  const put = (p: Vec3, t: BlockType) => w.setRaw(p, t);
   for (let x = x0; x <= x1; x++)
     for (let z = z0; z <= z1; z++) {
       const edge = x === x0 || x === x1 || z === z0 || z === z1;
@@ -298,8 +326,8 @@ export function generateDefaultWorld(): World {
   for (let x = 0; x < WORLD_W; x++)
     for (let z = 0; z < WORLD_D; z++) w.setRaw({ x, y: 0, z }, isRiver(x, z) ? 'water' : 'grass');
   for (const [x, z] of TREE_SPOTS) addTree(w, x, z);
-  addHouse(w);
   addCastle(w);
+  addRainbowBlocks(w);
   // pískový břeh u řeky
   for (const x of [0, 1, 2, 3]) w.setRaw({ x, y: 0, z: 9 }, 'sand');
   // pár kamenů
@@ -319,7 +347,6 @@ export function upgradeWorldToCastle(w: World): void {
   removeTree(w, 14, 11);
   removeTree(w, 13, 2);
   addCastle(w);
-  addHouse(w, true);
   w.version = 0;
 }
 

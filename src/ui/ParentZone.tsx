@@ -34,30 +34,46 @@ export function ParentZone({ game, ui }: Props) {
 function Gate({ onPass }: { onPass: () => void }) {
   const [q, setQ] = useState(newQuestion);
   const [value, setValue] = useState('');
+  const [shake, setShake] = useState(false);
+  const check = (v: string) => {
+    if (Number(v) === q.a + q.b) onPass();
+    else {
+      // špatně: zatřese se a přijde nový příklad (dítě náhodným ťukáním neprojde)
+      setShake(true);
+      window.setTimeout(() => setShake(false), 400);
+      setValue('');
+      setQ(newQuestion());
+    }
+  };
   const press = (d: string) => {
     const v = (value + d).slice(0, 2);
     setValue(v);
-    if (v.length === 2 || Number(v) === q.a + q.b) {
-      if (Number(v) === q.a + q.b) onPass();
-      else {
-        setValue('');
-        setQ(newQuestion());
-      }
-    }
+    if (Number(v) === q.a + q.b) onPass();
   };
+  const back = () => setValue((v) => v.slice(0, -1));
   return (
     <div className="gate">
       <p className="gate-hint">{CS.ui.gateHint}</p>
       <h2>{CS.ui.gateQuestion(q.a, q.b)}</h2>
-      <div className="gate-display">{value || ' '}</div>
-      <div className="keypad">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((d) => (
+      <div className={`gate-display ${shake ? 'shake' : ''}`}>{value || ' '}</div>
+      <div className="keypad dark">
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
           <button key={d} onClick={() => press(d)}>
             {d}
           </button>
         ))}
-        <button onClick={() => setValue('')} aria-label="Smazat">
-          ⌫
+        <button onClick={back} aria-label={CS.ui.gateBack}>
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 14 4 9l5-5" />
+            <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
+          </svg>
+        </button>
+        <button onClick={() => press('0')}>0</button>
+        <button onClick={() => check(value)} aria-label={CS.ui.gateOk}>
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 7.5-2" />
+          </svg>
         </button>
       </div>
     </div>

@@ -68,3 +68,23 @@ describe('krasobruslení tučňáka', () => {
     expect(traced(lit)).toBe(0);
   });
 });
+
+describe('nápověda: pořadí tahů', () => {
+  it('tahy pokryjí všechny chybějící čáry, tečky v tahu jdou po čarách vzoru', async () => {
+    const { strokeOrder } = await import('./dots');
+    DOT_LEVELS.forEach((_, lvl) => {
+      const strokes = strokeOrder(lvl, []);
+      const keys = new Set<string>();
+      for (const s of strokes) for (let i = 1; i < s.length; i++) keys.add(lineKey(s[i - 1], s[i]));
+      expect([...keys].sort(), `úroveň ${lvl + 1}`).toEqual([...levelKeys(lvl)].sort());
+    });
+    // obdélník jde jedním tahem, „<“ dvěma
+    expect(strokeOrder(1, [])).toHaveLength(1);
+    expect(strokeOrder(0, [])).toHaveLength(2);
+    // nakreslené čáry se v nápovědě už neukazují
+    const first = strokeOrder(1, []);
+    const drawn = [lineKey(first[0][0], first[0][1])];
+    const rest = strokeOrder(1, drawn);
+    expect(rest.flatMap((s) => s.slice(1)).length).toBe(levelKeys(1).size - 1);
+  });
+});

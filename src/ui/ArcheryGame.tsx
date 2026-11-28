@@ -63,7 +63,7 @@ export function ArcheryGame({ game }: { game: GameController }) {
   });
 
   useEffect(() => {
-    game.sayLine(`${CS.npcs.archer.hello} ${CS.archery.aim}`);
+    game.sayLine(CS.archery.aim, true);
     if (new URLSearchParams(location.search).has('test')) (window as unknown as Record<string, unknown>).__archery = state.current;
   }, [game]);
 

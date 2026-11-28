@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GameController } from '../controller/GameController';
-import { acceptLine, ALL_DOTS, DOT_LEVELS, dotStatus, hintDots, parseLineKey, type Dot } from '../game/dots';
+import { acceptLine, ALL_DOTS, DOT_LEVELS, dotStatus, lineKey, parseLineKey, strokeOrder, type Dot } from '../game/dots';
 import { CS } from '../i18n/cs';
 import { IconClose, IconStar } from './Icons';
 
@@ -25,6 +25,8 @@ export function DotsGame({ game }: { game: GameController }) {
   const [finger, setFinger] = useState<{ x: number; y: number } | null>(null);
   const [wrong, setWrong] = useState<[Dot, Dot] | null>(null);
   const [hint, setHint] = useState<0 | 1 | 2>(0);
+  /** Kolik teček nápovědy už svítí (postupně, pak znovu od začátku). */
+  const [hintStep, setHintStep] = useState(0);
   const [levelDone, setLevelDone] = useState(false);
   const [allDone, setAllDone] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
@@ -34,7 +36,7 @@ export function DotsGame({ game }: { game: GameController }) {
   const drawnRef = useRef<string[]>([]);
 
   useEffect(() => {
-    game.sayLine(`${CS.npcs.xmasTree.hello} ${CS.dots.start}`);
+    game.sayLine(CS.dots.start, true);
   }, [game]);
 
   // nápověda při nečinnosti
@@ -52,6 +54,14 @@ export function DotsGame({ game }: { game: GameController }) {
     }, 400);
     return () => window.clearInterval(t);
   }, [hint, levelDone, allDone, game]);
+
+  // tečky nápovědy se rozsvěcují jedna po druhé; po poslední chvilku počkají a jde se znovu
+  useEffect(() => {
+    if (hint !== 1) return;
+    setHintStep(0);
+    const t = window.setInterval(() => setHintStep((n) => n + 1), 700);
+    return () => window.clearInterval(t);
+  }, [hint, level]);
 
   // ukázka čar skončí – tečky dál svítí, dítě to zopakuje
   const missing = dotStatus(level, drawn).missing;
@@ -159,18 +169,30 @@ export function DotsGame({ game }: { game: GameController }) {
     lastAction.current = Date.now();
   };
 
-  const glow = hint >= 1 ? hintDots(level, drawn) : [];
-  const isGlow = (d: Dot) => glow.some((g) => g[0] === d[0] && g[1] === d[1]);
+  // Nápověda 1: tečky se rozsvěcují postupně v pořadí, jak je spojit (jedním tahem, když to jde).
+  const strokes = hint >= 1 ? strokeOrder(level, drawn) : [];
+  const seq = strokes.flat();
+  // po poslední tečce tři „takty“ pauza, pak znovu od první
+  const step = seq.length ? hintStep % (seq.length + 3) : 0;
+  const shown = seq.slice(0, Math.min(seq.length, step + 1));
+  const isGlow = (d: Dot) => shown.some((g) => g[0] === d[0] && g[1] === d[1]);
+  const isNow = (d: Dot) => {
+    const last = shown[shown.length - 1];
+    return !!last && step < seq.length && last[0] === d[0] && last[1] === d[1];
+  };
+  // Nápověda 2: ukázka čar ve stejném pořadí
+  const demo = strokes.flatMap((st) => st.slice(1).map((d, i) => [st[i], d] as [Dot, Dot]));
 
   const dotsLayer = (interactive: boolean) =>
     ALL_DOTS.map((d) => {
       const { x, y } = pos(d);
       const g = interactive && isGlow(d);
+      const now = interactive && isNow(d);
       const active = interactive && current && current[0] === d[0] && current[1] === d[1];
       return (
         <g key={`${d[0]},${d[1]}`}>
           {interactive && <circle cx={x} cy={y} r={NEAR - 10} fill="transparent" />}
-          {g && <circle className="dots-glow" cx={x} cy={y} r="22" fill="#ffd43b" opacity="0.7" />}
+          {g && <circle className={now ? 'dots-glow' : ''} cx={x} cy={y} r={now ? 26 : 20} fill="#ffd43b" opacity={now ? 0.9 : 0.6} />}
           <circle cx={x} cy={y} r={active ? 15 : 11} fill={g ? '#e67700' : '#212529'} />
         </g>
       );
@@ -211,8 +233,8 @@ export function DotsGame({ game }: { game: GameController }) {
           >
             <rect x="2" y="2" width={PW - 4} height={PH - 4} rx="14" fill={levelDone ? '#ebfbee' : '#fff'} stroke={levelDone ? '#51cf66' : '#adb5bd'} strokeWidth="4" />
             {hint === 2 &&
-              missing.map((k, i) => {
-                const [a, b] = parseLineKey(k);
+              demo.map(([a, b], i) => {
+                const k = lineKey(a, b);
                 const len = Math.hypot(pos(b).x - pos(a).x, pos(b).y - pos(a).y);
                 return (
                   <line

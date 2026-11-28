@@ -11,6 +11,16 @@ ovečkou a kuřátkem. Ovládání dotykem, minimum textu, české hlasové poky
 
 Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLAUDE.md)
 
+## Co umí verze 0.11
+
+- **Puzzle princezny** má nový obrázek (Ondra, Laura a Frený v Ledovém království – dodal rodič).
+- **Rodičovská brána**: tmavý číselník s kulatými klávesami, ↩ smaže číslici, 🔓 odemkne.
+- **Pexeso kostlivce**: 3 úrovně – 3, 4 a 6 dvojic (nové obrázky: chobotnice, velryba, lodička, želva).
+- **Spoj tečky**: nápověda rozsvěcuje tečky postupně v pořadí, jak je spojit jedním tahem.
+- Nad lukostřelcem jsou „!!“ jako u ostatních postav s hrou.
+- Pozdravy postav se už nepřeruší pokynem hry (pokyn počká, až postava domluví).
+- Ťuknutí na pejska před postavou: vyhraje tvor, jehož středu je ťuknutí nejblíž.
+
 ## Co umí verze 0.10
 
 - **Lukostřelba** na ostrově s hradem: za řekou (dojde se tam po mostě) stojí terč a před ním

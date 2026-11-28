@@ -131,7 +131,7 @@ export function SlingshotGame({ game }: { game: GameController }) {
   });
 
   useEffect(() => {
-    game.sayLine(CS.sling.pick);
+    game.sayLine(CS.sling.pick, true);
     // pro automatické testy (?test): přístup ke stavu hry
     if (new URLSearchParams(location.search).has('test')) (window as unknown as Record<string, unknown>).__sling = state.current;
   }, [game]);

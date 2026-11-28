@@ -123,7 +123,7 @@ export function PaintShipGame({ game }: { game: GameController }) {
   });
 
   useEffect(() => {
-    game.sayLine(CS.paint.pick);
+    game.sayLine(CS.paint.pick, true);
     if (new URLSearchParams(location.search).has('test')) (window as unknown as Record<string, unknown>).__paint = state.current;
   }, [game]);
 

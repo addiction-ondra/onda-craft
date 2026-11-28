@@ -47,7 +47,7 @@ export function SkateGame({ game }: { game: GameController }) {
   const lastAction = useRef(Date.now());
 
   useEffect(() => {
-    game.sayLine(`${CS.npcs.penguin.hello}`);
+    game.sayLine(CS.skate.start, true);
   }, [game]);
 
   // nový tvar

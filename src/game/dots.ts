@@ -106,3 +106,31 @@ export function hintDots(level: number, drawn: Iterable<string>): Dot[] {
   for (const k of dotStatus(level, drawn).missing) for (const d of parseLineKey(k)) seen.set(key(d), d);
   return [...seen.values()];
 }
+
+const same = (a: Dot, b: Dot) => a[0] === b[0] && a[1] === b[1];
+
+/**
+ * Nápověda: v jakém pořadí tečky spojovat – co nejméně tahů „bez zvednutí prstu“.
+ * Vrací tahy (každý = řada teček za sebou). Začíná se v tečce s lichým počtem čar
+ * (jinak by jeden tah nestačil), přednostně vlevo nahoře.
+ */
+export function strokeOrder(level: number, drawn: Iterable<string>): Dot[][] {
+  const edges = dotStatus(level, drawn).missing.map(parseLineKey);
+  const used = edges.map(() => false);
+  const degree = (d: Dot) => edges.filter((e, i) => !used[i] && (same(e[0], d) || same(e[1], d))).length;
+  const strokes: Dot[][] = [];
+  while (used.some((u) => !u)) {
+    const start = ALL_DOTS.find((d) => degree(d) % 2 === 1) ?? ALL_DOTS.find((d) => degree(d) > 0)!;
+    const path: Dot[] = [start];
+    let cur = start;
+    for (;;) {
+      const i = edges.findIndex((e, j) => !used[j] && (same(e[0], cur) || same(e[1], cur)));
+      if (i < 0) break;
+      used[i] = true;
+      cur = same(edges[i][0], cur) ? edges[i][1] : edges[i][0];
+      path.push(cur);
+    }
+    strokes.push(path);
+  }
+  return strokes;
+}

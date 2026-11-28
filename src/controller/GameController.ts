@@ -166,6 +166,9 @@ export class GameController {
   private npcs = new Map<NpcKind, Animal>();
   private boat: Animal | null = null;
   private props: Animal[] = [];
+  /** Pro automatické testy (?test): co trefilo poslední ťuknutí. */
+  private readonly testHooks = typeof location !== 'undefined' && new URLSearchParams(location.search).has('test');
+  lastTap: string | null = null;
   /** Za kým chodí Frený (naposledy vybrané / poslané dítě). */
   private leader: CharacterId = 'ondra';
   private followTimer: number | undefined;
@@ -275,7 +278,7 @@ export class GameController {
       this.npcs.set(n.kind, npc);
     }
     // postavy s hrou mají nad hlavou „!!“
-    for (const k of GAME_NPCS) if (k !== 'snowman') this.npcs.get(k)?.setBubble(k === 'archer' ? 'target' : 'alert');
+    for (const k of GAME_NPCS) if (k !== 'snowman') this.npcs.get(k)?.setBubble('alert');
     // ozdoby (terč u lukostřelce)
     this.props = (def.props ?? []).map((p) => {
       const a = view.addAnimal(p.kind, p.pos);
@@ -313,8 +316,8 @@ export class GameController {
   private occupiedCells(): Vec3[] {
     const out = [...this.characters.values()].map((a) => a.standCell);
     const around = (p: Vec3) => {
-      // celý čtverec 3×3 kolem – i šikmo by pejsek z pohledu kamery postavu zakryl
-      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) out.push({ x: p.x + dx, y: p.y, z: p.z + dz });
+      // čtverec 5×5 kolem – i z dálky by pejsek z pohledu kamery postavu zakryl
+      for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) out.push({ x: p.x + dx, y: p.y, z: p.z + dz });
     };
     for (const n of [...this.npcs.values(), ...this.props]) around(n.standCell);
     const x = this.activeX();
@@ -1070,6 +1073,7 @@ export class GameController {
     if (!this.view || !this.snapshot.started || this.snapshot.overlay) return;
     this.markActivity();
     const hit = this.view.pick(clientX, clientY);
+    if (this.testHooks) this.lastTap = hit?.kind === 'animal' ? hit.animal.kind : (hit?.kind ?? null);
     if (!hit) return;
 
     const pm = this.snapshot.playMode;
@@ -1398,12 +1402,14 @@ export class GameController {
     npc?.setBubble('heart', 6);
     npc?.poke();
     for (const c of this.characters.values()) if (npc && areNeighbors(c.standCell, npc.standCell)) c.setBubble('heart', 4);
-    if (kind !== 'snowman') window.setTimeout(() => npc?.setBubble(kind === 'archer' ? 'target' : 'alert'), 60_000);
+    if (kind !== 'snowman') window.setTimeout(() => npc?.setBubble('alert'), 60_000);
   }
 
   /** Krátké hlášky z miniher (pochvala po dílku puzzle, „bum“ u praku…). */
-  sayLine(text: string): void {
-    this.say(text);
+  sayLine(text: string, queue = false): void {
+    // queue = počkat, až domluví předchozí věta (např. pozdrav postavy před pokynem ke hře)
+    if (queue) this.speech.say(text, { interrupt: false });
+    else this.say(text);
   }
 
   playSfx(name: 'place' | 'remove' | 'collect' | 'soft' | 'click' | 'success'): void {

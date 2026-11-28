@@ -729,6 +729,7 @@ async function iceFlow() {
             ondra: c.characters.get('ondra').standCell,
             dog: v.find((a) => a.kind === 'dog').standCell,
             bobek: v.find((a) => a.kind === 'snowman').standCell,
+            lastTap: c.lastTap,
           };
         }),
       ),
@@ -1046,6 +1047,12 @@ async function pirateFlow() {
   ok(await tapCreature(page, 'skeleton'), 'na kostlivce Kostíka jde ťuknout');
   await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'memory', null, { timeout: 120000 }).catch(() => {});
   ok((await snap(page)).overlay?.kind === 'memory', 'Ondra došel ke Kostíkovi a otevřelo se pexeso');
+  ok((await page.locator('.sling-level').count()) === 3, 'pexeso: na výběr jsou 3 úrovně');
+  await page.locator('[data-level="3"]').click();
+  ok((await page.locator('.memory-tile').count()) === 12, 'pexeso: nejtěžší úroveň má 12 kartiček');
+  await page.screenshot({ path: `${OUT}/64-memory-12.png` });
+  await page.getByRole('button', { name: 'Jiné pexeso' }).click();
+  await page.locator('[data-level="2"]').click();
   await page.screenshot({ path: `${OUT}/64-memory.png` });
   // nejdřív jedna špatná dvojice (otočí se zpátky), pak všechny správně
   const symbols = await page.locator('.memory-tile').evaluateAll((els) => els.map((e) => e.getAttribute('data-symbol')));

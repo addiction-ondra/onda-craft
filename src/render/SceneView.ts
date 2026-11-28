@@ -379,11 +379,15 @@ export class SceneView {
     );
     const blockHits = this.raycaster.intersectObjects([...this.meshes.values()], false);
     const blockHit = blockHits.find((h) => h.instanceId !== undefined && h.face);
-    // Pejsek chodí za dětmi a občas se připlete před postavu s hrou – postava má přednost.
+    // Protne-li ťuknutí víc tvorů (pejsek před postavou), vyhraje ten, jehož střed je ťuknutí nejblíž.
     const withAnimal = animalHits.filter((h) => h.object.userData.animal);
-    const firstAnimal = withAnimal[0]?.object.userData.animal as Animal | undefined;
-    const animalHit =
-      firstAnimal?.kind === 'dog' ? (withAnimal.find((h) => (h.object.userData.animal as Animal).isStatic) ?? withAnimal[0]) : withAnimal[0];
+    const centerDist = (h: THREE.Intersection) => {
+      const a = h.object.userData.animal as Animal;
+      const c = a.group.position.clone();
+      c.y += 0.5;
+      return this.raycaster.ray.distanceToPoint(c);
+    };
+    const animalHit = withAnimal.length > 1 ? [...withAnimal].sort((a, b) => centerDist(a) - centerDist(b))[0] : withAnimal[0];
 
     // Svítící místo (nápověda) před kostkou i zvířátkem → dítě chce kostku přesně tam.
     // Překrývají-li se svítící místa, vyhraje to, jehož střed je nejblíž místu ťuknutí.

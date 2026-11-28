@@ -2373,7 +2373,8 @@ h3 {
 
 .memory-tile {
   aspect-ratio: 1;
-  max-height: min(24vh, 150px);
+  /* čtvercové kartičky – vejdou se na výšku i při 3 řadách (6 dvojic) */
+  max-width: min(150px, calc((100vh - 290px) / var(--rows, 2)));
   border-radius: 18px;
   background: repeating-linear-gradient(45deg, #9775fa 0 14px, #845ef7 14px 28px);
   box-shadow: 0 6px 0 #5f3dc4;
@@ -2776,4 +2777,47 @@ h3 {
 }
 .dig-ask .go-btn.secondary {
   color: #e03131;
+}
+
+/* rodičovská brána: tmavý číselník s kulatými klávesami (jako zámek) */
+.keypad.dark {
+  grid-template-columns: repeat(3, auto);
+  justify-content: center;
+  gap: 14px;
+  padding: 18px 22px;
+  border-radius: 26px;
+  background: #1c1c1e;
+  margin: 0 auto;
+}
+
+.keypad.dark button {
+  width: clamp(60px, 15vmin, 76px);
+  height: clamp(60px, 15vmin, 76px);
+  border-radius: 50%;
+  background: #3a3a3c;
+  color: #f8f9fa;
+  font-size: clamp(26px, 6vmin, 32px);
+  font-weight: 500;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px #111;
+  display: grid;
+  place-items: center;
+}
+
+.keypad.dark button:active {
+  background: #636366;
+}
+
+.gate-display.shake {
+  animation: gate-shake 0.35s;
+}
+
+@keyframes gate-shake {
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
 }

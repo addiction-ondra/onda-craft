@@ -2,111 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameController } from '../controller/GameController';
 import { CS } from '../i18n/cs';
 import { IconClose, IconStar } from './Icons';
+import puzzleImage from '../assets/puzzle-ice.jpg';
 
 const COLS = 3;
 const ROWS = 2;
-const IMG_W = 600;
-const IMG_H = 400;
-
-/** Obrázek „ledové království s dětmi“ – kreslený kódem (vlastní grafika). */
-function drawScene(): string {
-  const c = document.createElement('canvas');
-  c.width = IMG_W;
-  c.height = IMG_H;
-  const g = c.getContext('2d')!;
-  const sky = g.createLinearGradient(0, 0, 0, IMG_H);
-  sky.addColorStop(0, '#74c0fc');
-  sky.addColorStop(1, '#e7f5ff');
-  g.fillStyle = sky;
-  g.fillRect(0, 0, IMG_W, IMG_H);
-  // sluníčko
-  g.fillStyle = '#ffe066';
-  g.beginPath();
-  g.arc(520, 70, 40, 0, Math.PI * 2);
-  g.fill();
-  // hory
-  g.fillStyle = '#d0ebff';
-  g.beginPath();
-  g.moveTo(0, 260);
-  g.lineTo(110, 120);
-  g.lineTo(220, 260);
-  g.lineTo(330, 150);
-  g.lineTo(460, 260);
-  g.closePath();
-  g.fill();
-  // ledový hrad
-  const ice = '#a5d8ff';
-  const iceDark = '#4dabf7';
-  g.fillStyle = ice;
-  g.strokeStyle = iceDark;
-  g.lineWidth = 4;
-  const rect = (x: number, y: number, w: number, h: number) => {
-    g.fillRect(x, y, w, h);
-    g.strokeRect(x, y, w, h);
-  };
-  rect(300, 170, 220, 130);
-  rect(290, 110, 50, 190);
-  rect(480, 110, 50, 190);
-  rect(385, 80, 50, 220);
-  for (const [x, w] of [
-    [290, 50],
-    [480, 50],
-    [385, 50],
-  ]) {
-    g.fillStyle = '#e599f7';
-    g.beginPath();
-    g.moveTo(x - 6, x === 385 ? 80 : 110);
-    g.lineTo(x + w / 2, x === 385 ? 20 : 60);
-    g.lineTo(x + w + 6, x === 385 ? 80 : 110);
-    g.closePath();
-    g.fill();
-  }
-  g.fillStyle = '#1971c2';
-  g.beginPath();
-  g.arc(410, 270, 26, Math.PI, 0);
-  g.fillRect(384, 270, 52, 30);
-  g.fill();
-  // sníh
-  g.fillStyle = '#ffffff';
-  g.fillRect(0, 300, IMG_W, 100);
-  g.fillStyle = '#e7f5ff';
-  g.beginPath();
-  g.ellipse(150, 300, 200, 20, 0, 0, Math.PI * 2);
-  g.fill();
-  // děti (Ondra a Laura)
-  const kid = (x: number, shirt: string, hair: string, long: boolean) => {
-    g.fillStyle = shirt;
-    g.fillRect(x - 22, 260, 44, 50);
-    g.fillStyle = '#364fc7';
-    g.fillRect(x - 18, 310, 14, 30);
-    g.fillRect(x + 4, 310, 14, 30);
-    g.fillStyle = '#f6c9a3';
-    g.fillRect(x - 22, 210, 44, 44);
-    g.fillStyle = hair;
-    g.fillRect(x - 24, 202, 48, 14);
-    if (long) {
-      g.fillRect(x - 26, 210, 8, 46);
-      g.fillRect(x + 18, 210, 8, 46);
-    }
-    g.fillStyle = '#212529';
-    g.fillRect(x - 10, 226, 6, 6);
-    g.fillRect(x + 4, 226, 6, 6);
-    g.fillStyle = '#c92a2a';
-    g.fillRect(x - 8, 240, 16, 4);
-  };
-  kid(110, '#4dabf7', '#6b3f1d', false);
-  kid(190, '#f783ac', '#f5d76e', true);
-  // vločky
-  g.fillStyle = '#ffffff';
-  for (let i = 0; i < 40; i++) {
-    const x = (i * 97) % IMG_W;
-    const y = (i * 53) % 280;
-    g.beginPath();
-    g.arc(x, y, 3 + (i % 3), 0, Math.PI * 2);
-    g.fill();
-  }
-  return c.toDataURL('image/png');
-}
 
 interface Piece {
   id: number;
@@ -117,7 +16,8 @@ interface Piece {
 
 /** Puzzle princezny Vločky: dílky se posouvají prstem na správné místo (zacvaknou). */
 export function PuzzleGame({ game }: { game: GameController }) {
-  const image = useMemo(drawScene, []);
+  // obrázek ledového království s dětmi a Freným (dodal rodič)
+  const image = puzzleImage;
   const wrap = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(480);
   const cell = W / COLS;
@@ -139,7 +39,7 @@ export function PuzzleGame({ game }: { game: GameController }) {
       setW(Math.max(240, Math.min(560, (wrap.current?.clientWidth ?? 480) - 4, ((window.innerHeight - 150) * COLS) / (2 * ROWS + 0.3))));
     measure();
     window.addEventListener('resize', measure);
-    game.sayLine(CS.puzzle.hint);
+    game.sayLine(CS.puzzle.hint, true);
     return () => window.removeEventListener('resize', measure);
   }, [game]);
 

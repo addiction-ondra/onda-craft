@@ -2920,3 +2920,37 @@ h3 {
     width: min(100%, calc((100vh - 130px) * 900 / 500));
   }
 }
+
+/* Duhová cesta: tmavé šipky, výrazný skok, konec uprostřed */
+.plat-btn.plat-dark {
+  background: #343a40;
+  color: #fff;
+  box-shadow: 0 7px 0 #000;
+}
+.plat-btn.plat-dark:active {
+  background: #495057;
+  transform: translateY(4px);
+  box-shadow: 0 3px 0 #000;
+}
+.plat-btn.plat-jump {
+  min-width: clamp(110px, 20vmin, 160px);
+  min-height: clamp(80px, 14vmin, 120px);
+  background: radial-gradient(circle at 35% 30%, #fff3bf, #fcc419 60%);
+  color: #e8590c;
+  font-size: clamp(38px, 8vmin, 58px);
+  font-weight: 900;
+  border: 4px solid #fff;
+  box-shadow:
+    0 7px 0 #e67700,
+    0 0 0 4px #fd7e14;
+}
+.plat-btn.plat-jump:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 3px 0 #e67700,
+    0 0 0 4px #fd7e14;
+}
+.plat-controls.plat-won {
+  justify-content: center;
+  flex-wrap: wrap;
+}

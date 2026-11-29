@@ -397,38 +397,28 @@ export function PlatformGame({ game }: { game: GameController }) {
         ) : (
           <>
             <canvas ref={canvas} width={W} height={H} className="sling-canvas platform-canvas" data-hero={hero} />
-            <div className="plat-controls">
-              <div className="plat-move">
-                {hold('left', CS.platform.left, '◀', 'plat-left')}
-                {hold('right', CS.platform.right, '▶', 'plat-right')}
+            {won ? (
+              // konec: jen hvězdy a velké ✔ uprostřed (vejde se i na telefon)
+              <div className="plat-controls plat-won">
+                <span className="sling-won" aria-hidden>
+                  <IconStar width="44" height="44" />
+                  <IconStar width="44" height="44" />
+                  <IconStar width="44" height="44" />
+                </span>
+                <button className="go-btn sling-done" aria-label={CS.sling.done} onClick={() => game.closeOverlay()}>
+                  ✔
+                </button>
               </div>
-              {won ? (
+            ) : (
+              // ovládání: tmavé šipky vlevo, výrazný žlutý skok vpravo (jiného hrdinu jen po zavření hry)
+              <div className="plat-controls">
                 <div className="plat-move">
-                  <span className="sling-won" aria-hidden>
-                    <IconStar width="48" height="48" />
-                    <IconStar width="48" height="48" />
-                    <IconStar width="48" height="48" />
-                  </span>
-                  <button className="go-btn sling-done" aria-label={CS.sling.done} onClick={() => game.closeOverlay()}>
-                    ✔
-                  </button>
+                  {hold('left', CS.platform.left, '◀', 'plat-dark plat-left')}
+                  {hold('right', CS.platform.right, '▶', 'plat-dark plat-right')}
                 </div>
-              ) : (
-                <div className="plat-move">
-                  <button
-                    className="go-btn secondary"
-                    aria-label={CS.platform.other}
-                    onClick={() => {
-                      game.playSfx('click');
-                      setHero(null);
-                    }}
-                  >
-                    🦄🐵
-                  </button>
-                  {hold('jump', CS.platform.jump, '⬆', 'plat-jump')}
-                </div>
-              )}
-            </div>
+                {hold('jump', CS.platform.jump, '⬆', 'plat-jump')}
+              </div>
+            )}
           </>
         )}
       </div>

@@ -38,6 +38,7 @@ import {
   type World,
 } from '../game/world';
 import { CS, setLanguage } from '../i18n/cs';
+import songUrl from '../assets/song-vlockova-vila.mp3';
 import { SceneView } from '../render/SceneView';
 import type { Animal, AnimalKind } from '../render/animals';
 import { areNeighbors, CHARACTER_IDS, pickDialogIndex, resolveCharacterPos, type CharacterId, type CharacterState } from '../game/characters';
@@ -167,6 +168,8 @@ export class GameController {
   private worldStates: Partial<Record<WorldId, WorldState>>;
   private npcs = new Map<NpcKind, Animal>();
   private boat: Animal | null = null;
+  /** Hraje písnička u pódia. */
+  private songOn = false;
   private props: Animal[] = [];
   /** Pro automatické testy (?test): co trefilo poslední ťuknutí. */
   private readonly testHooks = typeof location !== 'undefined' && new URLSearchParams(location.search).has('test');
@@ -269,6 +272,8 @@ export class GameController {
     if (!view) return;
     const def = WORLDS[this.worldId];
     view.clearCreatures();
+    this.stopSong();
+    def.fixtures?.(this.world);
     view.setTheme(def.theme);
     this.animals.clear();
     for (const a of def.animals) this.animals.set(a.kind, view.addAnimal(a.kind, a.pos));
@@ -281,6 +286,7 @@ export class GameController {
     }
     // postavy s hrou mají nad hlavou „!!“
     for (const k of GAME_NPCS) if (k !== 'snowman') this.npcs.get(k)?.setBubble('alert');
+    this.npcs.get('singer')?.setBubble('notes');
     // ozdoby (terč u lukostřelce)
     this.props = (def.props ?? []).map((p) => {
       const a = view.addAnimal(p.kind, p.pos);
@@ -427,6 +433,50 @@ export class GameController {
     this.saveNow();
   }
 
+  // ------------------------------------------------------------- písnička u pódia
+
+  /** Stojí dítě na pódiu nebo hned vedle něj? */
+  private nearStage(p: Vec3): boolean {
+    const st = WORLDS[this.worldId].stage;
+    if (!st) return false;
+    const dx = Math.max(st.x0 - p.x, 0, p.x - st.x1);
+    const dz = Math.max(st.z0 - p.z, 0, p.z - st.z1);
+    return dx <= 1 && dz <= 1;
+  }
+
+  private startSong(): void {
+    if (this.sfx.songPlaying || !this.snapshot.settings.sounds) return;
+    this.speech.stop();
+    const v = this.npcs.get('singer');
+    v?.poke();
+    this.songOn = true;
+    this.sfx.playSong(songUrl, () => {
+      this.songOn = false;
+      this.npcs.get('singer')?.setBubble('notes');
+    });
+  }
+
+  private stopSong(): void {
+    this.songOn = false;
+    this.sfx.stopSong();
+  }
+
+  /** Každou sekundu: víla tančí; když od pódia všichni odejdou, písnička se ztiší. */
+  private songTick(): void {
+    if (!this.songOn) return;
+    const v = this.npcs.get('singer');
+    v?.poke();
+    const st = WORLDS[this.worldId].stage;
+    if (!st) return this.stopSong();
+    const far = [...this.characters.values()].every((c) => {
+      const p = c.standCell;
+      const dx = Math.max(st.x0 - p.x, 0, p.x - st.x1);
+      const dz = Math.max(st.z0 - p.z, 0, p.z - st.z1);
+      return dx > 4 || dz > 4;
+    });
+    if (far) this.stopSong();
+  }
+
   /** Kam se dá odsud plout (otevřené světy kromě tohoto). */
   private destinations(): WorldId[] {
     return WORLD_IDS.filter((w) => w !== this.worldId && isUnlocked(w, this.snapshot.keys));
@@ -457,6 +507,7 @@ export class GameController {
   /** Tlačítko „Hrát“ – zároveň odemyká zvuk a hlas na iOS. */
   start(): void {
     this.sfx.unlock();
+    this.sfx.preloadSong(songUrl);
     this.speech.unlock();
     this.set({ started: true, hasCzechVoice: this.speech.hasCzechVoice });
     this.playStarted = Date.now();
@@ -802,6 +853,7 @@ export class GameController {
     this.speech.enabled = s.voice;
     this.speech.rate = s.voiceRate === 'slow' ? 0.85 : 1;
     this.sfx.enabled = s.sounds;
+    if (!s.sounds) this.stopSong();
     if (!s.voice) this.speech.stop();
   }
 
@@ -1040,6 +1092,7 @@ export class GameController {
   }
 
   private tick = (): void => {
+    this.songTick();
     const s = this.snapshot;
     if (!s.started || s.overlay) return;
     const now = Date.now();
@@ -1099,6 +1152,15 @@ export class GameController {
         a.poke();
         this.sfx.play('soft');
         this.say(CS.npcs.pirate.ship);
+      } else if (a.kind === 'singer') {
+        // k víle stačí dojít kamkoli k pódiu
+        a.poke();
+        if (sel) this.walkCharacter(sel, a.standCell, { x: 0, y: 1, z: 0 }, a.standCell);
+        else {
+          this.sfx.play('soft');
+          this.say(CS.npcs.singer.tapNeedsFriend);
+          this.nudgeCharacters();
+        }
       } else if (isGameNpc(a.kind)) {
         // k postavě musí dojít Ondra nebo Laura – pak se otevře hra
         const npcKind = a.kind;
@@ -1292,7 +1354,9 @@ export class GameController {
       this.view?.effects.setWalkTarget(null);
       const here = a.standCell;
       const nearBox = adjacentQuestionBox(this.world, here);
-      const nearNpc = [...this.npcs.entries()].find(([, n]) => areNeighbors(here, n.standCell));
+      const nearNpc = [...this.npcs.entries()].find(([k, n]) => isGameNpc(k) && areNeighbors(here, n.standCell));
+      // u pódia s vílou začne hrát písnička (a ostatní věci se dějí dál)
+      if (this.nearStage(here)) this.startSong();
       const x = this.activeX();
       if (x && areNeighbors(here, x) && !this.snapshot.overlay) {
         this.openDig(a);

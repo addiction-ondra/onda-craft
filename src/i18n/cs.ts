@@ -441,6 +441,10 @@ const cs = {
       hello: 'Duhová brána! Za ní je Duhová cesta. Kdo půjde – jednorožec Leontýnka, nebo opičák Max?',
       done: 'Hurá! Došli jsme až k duhové bráně. To byla krásná cesta!',
     },
+    singer: {
+      name: 'Vločková víla',
+      tapNeedsFriend: 'Vločková víla zpívá! Pošli Ondru nebo Lauru k pódiu a uslyšíte písničku.',
+    },
     pirate: {
       name: 'Pirát Fousek',
       tapNeedsFriend: 'Pirát Fousek tě volá! Pošli k němu Ondru nebo Lauru.',

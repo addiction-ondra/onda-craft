@@ -202,3 +202,21 @@ describe('uložení v6: domeček pryč, duhové kostky', () => {
     expect(loaded.world!.count('rainbow')).toBeGreaterThan(0);
   });
 });
+
+describe('Ledové království bez stromů, s pódiem', () => {
+  it('nový svět nemá stromy; ze starého se stromy odstraní a přibude pódium', async () => {
+    const { generateIceWorld, iceFixtures, ICE_TREES, ICE_STAGE } = await import('./worlds');
+    const { addTree } = await import('./world');
+    const w = generateIceWorld();
+    expect(w.count('log')).toBe(0);
+    const old = generateIceWorld();
+    for (let x = ICE_STAGE.x0; x <= ICE_STAGE.x1; x++) for (let z = ICE_STAGE.z0; z <= ICE_STAGE.z1; z++) old.deleteRaw({ x, y: 1, z });
+    for (const [x, z] of ICE_TREES) addTree(old, x, z, true);
+    old.setRaw({ x: 2, y: 1, z: 12 }, 'snow'); // dětská stavba zůstane
+    iceFixtures(old);
+    expect(old.count('log')).toBe(0);
+    expect(old.count('leaves')).toBe(0);
+    expect(old.get({ x: 2, y: 1, z: 12 })).toBe('snow');
+    expect(old.get({ x: ICE_STAGE.x0, y: 1, z: ICE_STAGE.z0 })).toBe('wood');
+  });
+});

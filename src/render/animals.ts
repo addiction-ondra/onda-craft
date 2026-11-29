@@ -6,7 +6,7 @@ import type { BlockType } from '../game/blocks';
 import { blockCanvases } from './textures';
 
 /** Bublina nad zvířátkem: obrázek jídla, které chce, nebo srdíčko po nakrmení. */
-export type Bubble = { food: BlockType } | 'heart' | 'talk' | 'dog' | 'alert' | 'map' | 'target' | null;
+export type Bubble = { food: BlockType } | 'heart' | 'talk' | 'dog' | 'alert' | 'map' | 'target' | 'notes' | null;
 
 const bubbleCache = new Map<string, THREE.SpriteMaterial>();
 function bubbleMaterial(b: Exclude<Bubble, null>): THREE.SpriteMaterial {
@@ -70,6 +70,23 @@ function bubbleMaterial(b: Exclude<Bubble, null>): THREE.SpriteMaterial {
       g.arc(x, 70, 6, 0, Math.PI * 2);
       g.fill();
     }
+  } else if (b === 'notes') {
+    // hudební noty (víla zpívá)
+    g.fillStyle = '#7048e8';
+    const note = (x: number, y: number) => {
+      g.beginPath();
+      g.ellipse(x, y, 9, 7, -0.4, 0, Math.PI * 2);
+      g.fill();
+      g.fillRect(x + 6, y - 32, 4, 32);
+    };
+    note(46, 70);
+    note(80, 62);
+    g.fillRect(52, 30, 34, 7);
+    g.save();
+    g.translate(56, 34);
+    g.rotate(-0.24);
+    g.fillRect(0, 0, 34, 7);
+    g.restore();
   } else if (b === 'target') {
     // terč: barevné kruhy (lukostřelba)
     for (const [r, c] of [
@@ -150,7 +167,7 @@ function bubbleMaterial(b: Exclude<Bubble, null>): THREE.SpriteMaterial {
 }
 
 export type AnimalKind = 'dog' | 'sheep' | 'chick';
-export type NpcKind = 'princess' | 'snowman' | 'boat' | 'pirate' | 'skeleton' | 'ship' | 'penguin' | 'xmasTree' | 'archer' | 'target' | 'rainbow';
+export type NpcKind = 'princess' | 'snowman' | 'boat' | 'pirate' | 'skeleton' | 'ship' | 'penguin' | 'xmasTree' | 'archer' | 'target' | 'rainbow' | 'singer';
 export type CreatureKind = AnimalKind | CharacterId | NpcKind;
 export const isNpcKind = (k: CreatureKind): k is NpcKind =>
   k === 'princess' ||
@@ -163,7 +180,8 @@ export const isNpcKind = (k: CreatureKind): k is NpcKind =>
   k === 'xmasTree' ||
   k === 'archer' ||
   k === 'target' ||
-  k === 'rainbow';
+  k === 'rainbow' ||
+  k === 'singer';
 
 export const isCharacterKind = (k: CreatureKind): k is CharacterId => k === 'ondra' || k === 'lauriska';
 
@@ -342,11 +360,9 @@ function buildLaura(): Model {
 }
 
 /** Princezna Vločka – vlastní postava: modré šaty, zlatá korunka, hnědé vlasy v drdolu. */
-function buildPrincess(): Model {
+function buildPrincess(dress = '#4dabf7', light = '#a5d8ff', shoes = '#74c0fc', hair = '#8d5524'): Model {
   const g = new THREE.Group();
-  const dress = '#4dabf7';
-  const light = '#a5d8ff';
-  const legs = [limb(0.11, 0.2, 0.12, SKIN, -0.07, 0.22, 0, '#74c0fc'), limb(0.11, 0.2, 0.12, SKIN, 0.07, 0.22, 0, '#74c0fc')];
+  const legs = [limb(0.11, 0.2, 0.12, SKIN, -0.07, 0.22, 0, shoes), limb(0.11, 0.2, 0.12, SKIN, 0.07, 0.22, 0, shoes)];
   legs.forEach((l) => g.add(l));
   g.add(box(0.6, 0.2, 0.42, dress, 0, 0.2, 0)); // široká sukně
   g.add(box(0.5, 0.2, 0.36, dress, 0, 0.4, 0));
@@ -368,7 +384,6 @@ function buildPrincess(): Model {
   g.add(box(0.06, 0.07, 0.02, EYE, -0.08, 1.11, 0.16));
   g.add(box(0.06, 0.07, 0.02, EYE, 0.08, 1.11, 0.16));
   g.add(box(0.1, 0.03, 0.02, '#e64980', 0, 1.0, 0.16));
-  const hair = '#8d5524';
   g.add(box(0.4, 0.1, 0.36, hair, 0, 1.28, 0));
   g.add(box(0.4, 0.3, 0.06, hair, 0, 1.12, -0.17));
   g.add(box(0.2, 0.2, 0.18, hair, 0, 1.36, -0.1)); // drdol
@@ -740,6 +755,9 @@ function buildModel(kind: CreatureKind): Model {
       return buildTarget();
     case 'rainbow':
       return buildRainbow();
+    case 'singer':
+      // vločková víla ve fialových šatech se světlými vlasy
+      return buildPrincess('#9775fa', '#d0bfff', '#7048e8', '#f5d76e');
   }
 }
 

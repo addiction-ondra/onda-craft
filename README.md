@@ -11,6 +11,15 @@ ovečkou a kuřátkem. Ovládání dotykem, minimum textu, české hlasové poky
 
 Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLAUDE.md)
 
+## Co umí verze 0.14
+
+- **Ledové království**: v levém rohu je malé dřevěné pódium s **Vločkovou vílou** ve fialových šatech
+  a bublinou s notami. Když k pódiu dojde Ondra nebo Laura (kamkoli kolem), začne hrát písnička
+  „Vločková víla“ (Bára Ladrová) od 50. sekundy – soubor dodal rodič, je součástí aplikace a hraje i offline.
+  Když děti od pódia odejdou, písnička se ztiší. S vypnutými zvuky nehraje.
+- V Ledovém království už nejsou stromy (i v uložené hře – dětské stavby zůstanou).
+- Duhová cesta: tmavé šipky, výrazný žlutý skok, bez přepínání hrdiny během hry, ✔ se vejde na iPhone.
+
 ## Co umí verze 0.13
 
 - **Úkoly z beden / dárků / sudů podle světa**: na ostrově se počítají jablíčka a kytičky a ptá se

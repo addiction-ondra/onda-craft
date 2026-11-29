@@ -72,6 +72,79 @@ export class Sfx {
     }
   }
 
+  // ------------------------------------------------------------- písnička
+  private songBuffer: AudioBuffer | null = null;
+  private songLoading: Promise<AudioBuffer | null> | null = null;
+  private songSrc: AudioBufferSourceNode | null = null;
+  private songGain: GainNode | null = null;
+
+  get songPlaying(): boolean {
+    return !!this.songSrc;
+  }
+
+  /** Načte písničku do paměti (soubor je součástí aplikace – funguje i offline). */
+  private loadSong(url: string): Promise<AudioBuffer | null> {
+    if (this.songBuffer) return Promise.resolve(this.songBuffer);
+    if (!this.songLoading && this.ctx) {
+      const ctx = this.ctx;
+      this.songLoading = fetch(url)
+        .then((r) => r.arrayBuffer())
+        .then((data) => new Promise<AudioBuffer>((ok, bad) => ctx.decodeAudioData(data, ok, bad)))
+        .then((b) => (this.songBuffer = b))
+        .catch(() => {
+          this.songLoading = null;
+          return null;
+        });
+    }
+    return this.songLoading ?? Promise.resolve(null);
+  }
+
+  /** Přednačte písničku na pozadí (aby začala hrát hned, když dítě dojde k pódiu). */
+  preloadSong(url: string): void {
+    if (this.ctx) void this.loadSong(url);
+  }
+
+  /** Zahraje písničku přes Web Audio (na iOS hraje i bez dalšího ťuknutí). */
+  playSong(url: string, onEnd?: () => void): void {
+    if (!this.enabled || !this.ctx || this.songSrc) return;
+    this.resume();
+    void this.loadSong(url).then((buf) => {
+      if (!buf || !this.ctx || this.songSrc) return;
+      const src = this.ctx.createBufferSource();
+      const gain = this.ctx.createGain();
+      src.buffer = buf;
+      gain.gain.value = 0.9;
+      src.connect(gain).connect(this.ctx.destination);
+      src.onended = () => {
+        if (this.songSrc === src) {
+          this.songSrc = null;
+          this.songGain = null;
+          onEnd?.();
+        }
+      };
+      this.songSrc = src;
+      this.songGain = gain;
+      src.start();
+    });
+  }
+
+  /** Ztlumí a zastaví písničku (odchod od pódia, jiný svět, vypnuté zvuky). */
+  stopSong(): void {
+    const src = this.songSrc;
+    const gain = this.songGain;
+    if (!src || !this.ctx) return;
+    this.songSrc = null;
+    this.songGain = null;
+    try {
+      const t = this.ctx.currentTime;
+      gain?.gain.setValueAtTime(gain.gain.value, t);
+      gain?.gain.linearRampToValueAtTime(0.0001, t + 1);
+      src.stop(t + 1.05);
+    } catch {
+      /* ignore */
+    }
+  }
+
   /** Volat při každém dotyku: když iOS zvuk mezitím uspal (pozadí, hovor), znovu ho odemkne. */
   wake(): void {
     if (this.ctx && this.ctx.state !== 'running') this.unlock();

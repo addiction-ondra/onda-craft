@@ -135,7 +135,7 @@ describe('ukládání více světů', () => {
   it('uloží oba světy a aktuální svět', () => {
     const island = generateDefaultWorld();
     const ice = generateIceWorld();
-    ice.place({ x: 5, y: 1, z: 9 }, 'ice');
+    ice.place({ x: 2, y: 1, z: 12 }, 'ice');
     const raw = JSON.stringify(
       serialize({
         current: 'ice',
@@ -150,7 +150,7 @@ describe('ukládání více světů', () => {
     );
     const l = deserialize(raw);
     expect(l.current).toBe('ice');
-    expect(l.world?.get({ x: 5, y: 1, z: 9 })).toBe('ice');
+    expect(l.world?.get({ x: 2, y: 1, z: 12 })).toBe('ice');
     expect(l.completed).toEqual(['snowman']);
     expect(l.worlds.island?.completed).toEqual(['wood5']);
     expect(l.keys).toEqual(['island']);

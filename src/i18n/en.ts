@@ -440,6 +440,10 @@ export const EN: Strings = {
       hello: 'The rainbow gate! Behind it is the Rainbow Path. Who will go – Leontynka the unicorn, or Max the monkey?',
       done: 'Hooray! We made it to the rainbow gate. What a lovely trip!',
     },
+    singer: {
+      name: 'Snowflake fairy',
+      tapNeedsFriend: 'The snowflake fairy sings! Send Ondra or Laura to the stage and you will hear a song.',
+    },
     pirate: {
       name: 'Captain Whiskers',
       tapNeedsFriend: 'Captain Whiskers is calling you! Send Ondra or Laura to him.',

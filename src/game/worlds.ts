@@ -25,7 +25,7 @@ export const WORLD_IDS: WorldId[] = ['island', 'ice', 'pirate'];
 export const isWorldId = (v: unknown): v is WorldId => v === 'island' || v === 'ice' || v === 'pirate';
 
 export type AnimalSpec = { kind: 'dog' | 'sheep' | 'chick'; pos: Vec3 };
-export type NpcKind = 'princess' | 'snowman' | 'pirate' | 'skeleton' | 'penguin' | 'xmasTree' | 'archer' | 'rainbow';
+export type NpcKind = 'princess' | 'snowman' | 'pirate' | 'skeleton' | 'penguin' | 'xmasTree' | 'archer' | 'rainbow' | 'singer';
 /** Ozdoby ve světě, na které se dá ťuknout (bez hry): terč u lukostřelce. */
 export type PropSpec = { kind: 'target'; pos: Vec3; face?: [number, number] };
 /** `face` = kam se postava dívá (dx, dz); výchozí na západ (−x). */
@@ -52,6 +52,10 @@ export interface WorldDef {
   props?: PropSpec[];
   /** Kde se po všech úkolech a klíčích objeví červené X s pokladem. */
   treasureX?: Vec3;
+  /** Pódium se zpívající vílou (Ledové království): kdo k němu přijde, spustí písničku. */
+  stage?: Readonly<Rect>;
+  /** Pevné stavby světa, které se doplní i do starších uložení (pódium). */
+  fixtures?: (w: World) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -67,6 +71,28 @@ export interface WorldDef {
 //  z=15 . . . . . . . . . . . . . .
 
 export const ICE_CASTLE: Readonly<Rect> = { x0: 7, z0: 8, x1: 13, z1: 13 };
+/** Malé dřevěné pódium s vílou, která zpívá. */
+export const ICE_STAGE: Readonly<Rect> = { x0: 0, z0: 14, x1: 1, z1: 15 };
+/** Ze starších uložení odstraní stromy (jen jejich kostky na původních místech). */
+export function removeIceTrees(w: World): void {
+  const ghost = new World();
+  for (const [x, z] of ICE_TREES) addTree(ghost, x, z, true);
+  for (const [k, t] of ghost.entries()) {
+    const [x, y, z] = k.split(',').map(Number);
+    if (w.get({ x, y, z }) === t) w.deleteRaw({ x, y, z });
+  }
+}
+
+/** Pevné stavby Ledového království: pódium (a žádné stromy). */
+export function iceFixtures(w: World): void {
+  removeIceTrees(w);
+  addStage(w);
+}
+
+export function addStage(w: World): void {
+  for (let x = ICE_STAGE.x0; x <= ICE_STAGE.x1; x++)
+    for (let z = ICE_STAGE.z0; z <= ICE_STAGE.z1; z++) if (!w.has({ x, y: 1, z })) w.setRaw({ x, y: 1, z }, 'wood');
+}
 export const ICE_LAKE: Readonly<Rect> = { x0: 9, z0: 1, x1: 14, z1: 5 };
 /** Záliv pro loďku. */
 const ICE_WATER: Array<[number, number]> = [
@@ -77,6 +103,7 @@ const ICE_WATER: Array<[number, number]> = [
   [0, 1],
   [1, 1],
 ];
+/** Původní stromy (už se nestaví – jen kvůli odstranění ze starých uložení). */
 export const ICE_TREES: Array<[number, number]> = [
   [1, 10],
   [3, 14],
@@ -127,7 +154,7 @@ export function generateIceWorld(): World {
       const water = ICE_WATER.some(([wx, wz]) => wx === x && wz === z);
       w.setRaw({ x, y: 0, z }, water ? 'water' : lake ? 'ice' : 'snow');
     }
-  for (const [x, z] of ICE_TREES) addTree(w, x, z, true);
+  // stromy v Ledovém království nejsou (přání rodiče) – víc místa a nic nezakrývá
   addCastle(w, ICE_CASTLE, { wall: 'ice', roof: 'snow', ground: 'snow' });
   // ledové krystaly na věžích hradu
   for (const [x, z] of [
@@ -140,6 +167,7 @@ export function generateIceWorld(): World {
   // pár sněhových hromádek a kamenů
   w.setRaw({ x: 2, y: 1, z: 5 }, 'snow');
   w.setRaw({ x: 13, y: 1, z: 14 }, 'stone');
+  addStage(w);
   refillQuestionBoxes(w, GIFT_SPOTS, 'gift');
   w.version = 0;
   return w;
@@ -272,7 +300,11 @@ export const WORLDS: Record<WorldId, WorldDef> = {
       { kind: 'penguin', pos: { x: 11, y: 1, z: 2 }, face: [1, 1] },
       // vánoční stromeček na okraji (nic ho z kamery nezakryje)
       { kind: 'xmasTree', pos: { x: 15, y: 1, z: 9 } },
+      // víla ve fialových šatech na dřevěném pódiu – zpívá písničku
+      { kind: 'singer', pos: { x: 1, y: 1, z: 14 }, face: [1, -1] },
     ],
+    stage: ICE_STAGE,
+    fixtures: iceFixtures,
     boat: { water: { x: 2, y: 1, z: 0 }, stand: { x: 2, y: 1, z: 1 } },
     castle: ICE_CASTLE,
     theme: 'winter',

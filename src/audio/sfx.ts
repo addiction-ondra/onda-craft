@@ -73,81 +73,85 @@ export class Sfx {
   }
 
   // ------------------------------------------------------------- písnička
-  private songBuffer: AudioBuffer | null = null;
-  private songLoading: Promise<AudioBuffer | null> | null = null;
-  private songSrc: AudioBufferSourceNode | null = null;
-  private songGain: GainNode | null = null;
+  // Samostatný <audio> přehrávač: na iOS se jednou odemkne v gestu (tlačítko „Hrát“)
+  // a pak smí hrát kdykoli – i když Web Audio mezitím přerušil hlas (řeč).
+  private songEl: HTMLAudioElement | null = null;
+  private songOnEnd: (() => void) | null = null;
+  /** iOS přehrání zablokoval – zkusí se znovu při nejbližším ťuknutí. */
+  private songWaiting = false;
 
   get songPlaying(): boolean {
-    return !!this.songSrc;
+    return !!this.songEl && !this.songEl.paused;
   }
 
-  /** Načte písničku do paměti (soubor je součástí aplikace – funguje i offline). */
-  private loadSong(url: string): Promise<AudioBuffer | null> {
-    if (this.songBuffer) return Promise.resolve(this.songBuffer);
-    if (!this.songLoading && this.ctx) {
-      const ctx = this.ctx;
-      this.songLoading = fetch(url)
-        .then((r) => r.arrayBuffer())
-        .then((data) => new Promise<AudioBuffer>((ok, bad) => ctx.decodeAudioData(data, ok, bad)))
-        .then((b) => (this.songBuffer = b))
-        .catch(() => {
-          this.songLoading = null;
-          return null;
-        });
+  private ensureSong(url: string): HTMLAudioElement {
+    if (!this.songEl) {
+      const el = new Audio(url);
+      el.preload = 'auto';
+      el.setAttribute('playsinline', '');
+      el.addEventListener('ended', () => {
+        const cb = this.songOnEnd;
+        this.songOnEnd = null;
+        cb?.();
+      });
+      this.songEl = el;
     }
-    return this.songLoading ?? Promise.resolve(null);
+    return this.songEl;
   }
 
-  /** Přednačte písničku na pozadí (aby začala hrát hned, když dítě dojde k pódiu). */
+  /** Volat v gestu (tlačítko „Hrát“): přednačte písničku a odemkne její přehrávač na iOS. */
   preloadSong(url: string): void {
-    if (this.ctx) void this.loadSong(url);
-  }
-
-  /** Zahraje písničku přes Web Audio (na iOS hraje i bez dalšího ťuknutí). */
-  playSong(url: string, onEnd?: () => void): void {
-    if (!this.enabled || !this.ctx || this.songSrc) return;
-    this.resume();
-    void this.loadSong(url).then((buf) => {
-      if (!buf || !this.ctx || this.songSrc) return;
-      const src = this.ctx.createBufferSource();
-      const gain = this.ctx.createGain();
-      src.buffer = buf;
-      gain.gain.value = 0.9;
-      src.connect(gain).connect(this.ctx.destination);
-      src.onended = () => {
-        if (this.songSrc === src) {
-          this.songSrc = null;
-          this.songGain = null;
-          onEnd?.();
-        }
-      };
-      this.songSrc = src;
-      this.songGain = gain;
-      src.start();
-    });
-  }
-
-  /** Ztlumí a zastaví písničku (odchod od pódia, jiný svět, vypnuté zvuky). */
-  stopSong(): void {
-    const src = this.songSrc;
-    const gain = this.songGain;
-    if (!src || !this.ctx) return;
-    this.songSrc = null;
-    this.songGain = null;
+    const el = this.ensureSong(url);
+    if (this.songPlaying) return;
     try {
-      const t = this.ctx.currentTime;
-      gain?.gain.setValueAtTime(gain.gain.value, t);
-      gain?.gain.linearRampToValueAtTime(0.0001, t + 1);
-      src.stop(t + 1.05);
+      el.muted = true;
+      void el
+        .play()
+        .then(() => {
+          if (!this.songOnEnd) el.pause();
+          el.muted = false;
+          el.currentTime = 0;
+        })
+        .catch(() => {
+          el.muted = false;
+        });
+    } catch {
+      el.muted = false;
+    }
+  }
+
+  /** Zahraje písničku od začátku. Když ji iOS nedovolí, spustí se při dalším ťuknutí. */
+  playSong(url: string, onEnd?: () => void): void {
+    if (!this.enabled || this.songPlaying) return;
+    const el = this.ensureSong(url);
+    this.songOnEnd = onEnd ?? null;
+    el.muted = false;
+    try {
+      el.currentTime = 0;
     } catch {
       /* ignore */
     }
+    this.songWaiting = false;
+    void el.play().catch(() => {
+      this.songWaiting = true;
+    });
+  }
+
+  /** Zastaví písničku (odchod od pódia, jiný svět, vypnuté zvuky). */
+  stopSong(): void {
+    this.songWaiting = false;
+    this.songOnEnd = null;
+    if (this.songEl && !this.songEl.paused) this.songEl.pause();
   }
 
   /** Volat při každém dotyku: když iOS zvuk mezitím uspal (pozadí, hovor), znovu ho odemkne. */
   wake(): void {
     if (this.ctx && this.ctx.state !== 'running') this.unlock();
+    // písnička čekala na ťuknutí (iOS) – teď je gesto, tak ji pustíme
+    if (this.songWaiting && this.songEl) {
+      this.songWaiting = false;
+      void this.songEl.play().catch(() => (this.songWaiting = true));
+    }
   }
 
   private resume(): void {

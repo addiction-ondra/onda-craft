@@ -82,13 +82,16 @@ export class Sfx {
   /** Smí teď písnička hrát? (false = jakékoli rozbíhající se přehrání se hned zastaví) */
   private songWanted = false;
 
+  /** Hraje písnička (ne tichý zvuk pro odemčení). */
   get songPlaying(): boolean {
-    return !!this.songEl && !this.songEl.paused;
+    return !!this.songEl && !this.songEl.paused && !this.songEl.src.startsWith('blob:');
   }
+
+  private songUrl = '';
 
   private ensureSong(url: string): HTMLAudioElement {
     if (!this.songEl) {
-      const el = new Audio(url);
+      const el = new Audio();
       el.preload = 'auto';
       el.setAttribute('playsinline', '');
       el.addEventListener('ended', () => {
@@ -98,29 +101,33 @@ export class Sfx {
       });
       this.songEl = el;
     }
+    this.songUrl = url;
     return this.songEl;
   }
 
-  /** Volat v gestu (tlačítko „Hrát“): přednačte písničku a odemkne její přehrávač na iOS. */
+  /**
+   * Volat v gestu (tlačítko „Hrát“): odemkne přehrávač na iOS krátkým TICHÝM zvukem
+   * a teprve pak do něj načte písničku – nic není slyšet.
+   */
   preloadSong(url: string): void {
     const el = this.ensureSong(url);
-    if (this.songPlaying) return;
+    if (this.songWanted) return;
     try {
-      el.muted = true;
+      el.src = silentWavUrl();
       void el
         .play()
         .then(() => {
+          el.pause();
           if (!this.songWanted) {
-            el.pause();
-            el.currentTime = 0;
+            el.src = url;
+            el.load();
           }
-          el.muted = false;
         })
         .catch(() => {
-          el.muted = false;
+          if (!this.songWanted) el.src = url;
         });
     } catch {
-      el.muted = false;
+      el.src = url;
     }
   }
 
@@ -130,7 +137,9 @@ export class Sfx {
     const el = this.ensureSong(url);
     this.songOnEnd = onEnd ?? null;
     this.songWanted = true;
-    el.muted = false;
+    // písnička místo tichého zvuku (když ještě není načtená)
+    const full = new URL(this.songUrl, location.href).href;
+    if (el.src !== full) el.src = full;
     try {
       el.currentTime = 0;
     } catch {

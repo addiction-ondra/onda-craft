@@ -479,6 +479,8 @@ export class GameController {
       if (this.songOn || this.sfx.songPlaying) this.stopSong();
       return;
     }
+    // pojistka: písnička hraje, i když o ni nikdo nepožádal → ztišit
+    if (!this.songOn && this.sfx.songPlaying) this.stopSong();
     if (this.songOn) this.npcs.get('singer')?.poke();
   }
 

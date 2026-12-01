@@ -79,6 +79,8 @@ export class Sfx {
   private songOnEnd: (() => void) | null = null;
   /** iOS přehrání zablokoval – zkusí se znovu při nejbližším ťuknutí. */
   private songWaiting = false;
+  /** Smí teď písnička hrát? (false = jakékoli rozbíhající se přehrání se hned zastaví) */
+  private songWanted = false;
 
   get songPlaying(): boolean {
     return !!this.songEl && !this.songEl.paused;
@@ -108,9 +110,11 @@ export class Sfx {
       void el
         .play()
         .then(() => {
-          if (!this.songOnEnd) el.pause();
+          if (!this.songWanted) {
+            el.pause();
+            el.currentTime = 0;
+          }
           el.muted = false;
-          el.currentTime = 0;
         })
         .catch(() => {
           el.muted = false;
@@ -125,6 +129,7 @@ export class Sfx {
     if (!this.enabled || this.songPlaying) return;
     const el = this.ensureSong(url);
     this.songOnEnd = onEnd ?? null;
+    this.songWanted = true;
     el.muted = false;
     try {
       el.currentTime = 0;
@@ -132,25 +137,33 @@ export class Sfx {
       /* ignore */
     }
     this.songWaiting = false;
-    void el.play().catch(() => {
-      this.songWaiting = true;
-    });
+    void el
+      .play()
+      .then(() => {
+        // mezitím přišel pokyn „zastav“ (jiný svět, děti odešly) – nehrát
+        if (!this.songWanted) el.pause();
+      })
+      .catch(() => {
+        if (this.songWanted) this.songWaiting = true;
+      });
   }
 
   /** Zastaví písničku (odchod od pódia, jiný svět, vypnuté zvuky). */
   stopSong(): void {
+    this.songWanted = false;
     this.songWaiting = false;
     this.songOnEnd = null;
-    if (this.songEl && !this.songEl.paused) this.songEl.pause();
+    // vždy pauza – i když se přehrávání teprve rozbíhá (paused je pak ještě true)
+    this.songEl?.pause();
   }
 
   /** Volat při každém dotyku: když iOS zvuk mezitím uspal (pozadí, hovor), znovu ho odemkne. */
   wake(): void {
     if (this.ctx && this.ctx.state !== 'running') this.unlock();
     // písnička čekala na ťuknutí (iOS) – teď je gesto, tak ji pustíme
-    if (this.songWaiting && this.songEl) {
+    if (this.songWaiting && this.songWanted && this.songEl) {
       this.songWaiting = false;
-      void this.songEl.play().catch(() => (this.songWaiting = true));
+      void this.songEl.play().catch(() => (this.songWaiting = this.songWanted));
     }
   }
 

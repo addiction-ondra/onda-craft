@@ -461,20 +461,25 @@ export class GameController {
     this.sfx.stopSong();
   }
 
-  /** Každou sekundu: víla tančí; když od pódia všichni odejdou, písnička se ztiší. */
+  /**
+   * Každou sekundu: víla tančí; písnička smí hrát jen ve světě s pódiem a jen když
+   * je u pódia aspoň jedno dítě. Hlídá se i tehdy, když si hra myslí, že nehraje.
+   */
   private songTick(): void {
-    if (!this.songOn) return;
-    const v = this.npcs.get('singer');
-    v?.poke();
     const st = WORLDS[this.worldId].stage;
-    if (!st) return this.stopSong();
-    const far = [...this.characters.values()].every((c) => {
-      const p = c.standCell;
-      const dx = Math.max(st.x0 - p.x, 0, p.x - st.x1);
-      const dz = Math.max(st.z0 - p.z, 0, p.z - st.z1);
-      return dx > 4 || dz > 4;
-    });
-    if (far) this.stopSong();
+    const near =
+      !!st &&
+      [...this.characters.values()].some((c) => {
+        const p = c.standCell;
+        const dx = Math.max(st.x0 - p.x, 0, p.x - st.x1);
+        const dz = Math.max(st.z0 - p.z, 0, p.z - st.z1);
+        return dx <= 4 && dz <= 4;
+      });
+    if (!near) {
+      if (this.songOn || this.sfx.songPlaying) this.stopSong();
+      return;
+    }
+    if (this.songOn) this.npcs.get('singer')?.poke();
   }
 
   /** Kam se dá odsud plout (otevřené světy kromě tohoto). */
@@ -496,6 +501,7 @@ export class GameController {
   }
 
   unmount(): void {
+    this.stopSong();
     this.saveNow();
     this.savedCharacters = this.characterStates();
     window.clearInterval(this.tickTimer);
@@ -1030,6 +1036,7 @@ export class GameController {
 
   /** Plavba: obrazovka s lodičkou na vlnách, mezitím se přepne svět. */
   private sail(target: WorldId): void {
+    this.stopSong();
     this.sfx.play('success');
     this.say(CS.travel.sailing);
     this.set({ overlay: { kind: 'travel', to: target } });
@@ -1046,6 +1053,7 @@ export class GameController {
   /** Uloží aktuální svět do paměti a načte jiný (nebo ho vytvoří při první návštěvě). */
   switchWorld(target: WorldId): void {
     if (target === this.worldId) return;
+    this.stopSong();
     this.endMissionVisuals();
     this.worldStates[this.worldId] = {
       world: this.world,

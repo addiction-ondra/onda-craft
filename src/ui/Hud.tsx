@@ -20,6 +20,7 @@ import {
   IconRotateRight,
   IconSpeaker,
   IconWalker,
+  IconFinger,
   IconHammer,
   IconCastle,
   IconKey,
@@ -65,6 +66,14 @@ export function Hud({ game, ui }: Props) {
             onClick={() => game.setPlayMode('walk')}
           >
             <IconWalker />
+          </button>
+          <button
+            className={`big-btn modebtn ${ui.playMode === 'point' ? 'active' : ''}`}
+            aria-label={CS.ui.point}
+            aria-pressed={ui.playMode === 'point'}
+            onClick={() => game.setPlayMode('point')}
+          >
+            <IconFinger />
           </button>
           <button
             className={`big-btn modebtn ${ui.playMode === 'build' ? 'active' : ''}`}

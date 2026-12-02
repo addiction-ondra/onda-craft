@@ -9,6 +9,7 @@ import {
   numberAt,
   isMissionTarget,
   isPlanMission,
+  isSearchMission,
   missionsFor,
   planSlots,
   planStatus,
@@ -55,7 +56,7 @@ import type { ActiveTemplate } from '../game/storage';
 
 export type Mode = 'build' | 'erase';
 /** Hlavní režim (ikony vpravo): chození s postavičkou, stavění z kostek, stavitel podle šablony. */
-export type PlayMode = 'walk' | 'build' | 'architect';
+export type PlayMode = 'walk' | 'build' | 'architect' | 'point';
 
 /** Postavy s minihrou a jejich hra (vyskakovací okno). */
 export const NPC_GAME = {
@@ -522,8 +523,8 @@ export class GameController {
     this.markActivity();
     this.sfx.play('click');
     if (this.mission) {
-      // rozehraný úkol pokračuje stavěním
-      this.set({ playMode: 'build' });
+      // rozehraný úkol pokračuje: hledání a čísla prstem, ostatní stavěním
+      this.set({ playMode: this.missionPlayMode(this.mission.id) });
       this.say(CS.missions[this.mission.id].hint);
     } else {
       // výchozí režim: panáček – vybrat kamaráda a chodit po světě
@@ -533,6 +534,11 @@ export class GameController {
   }
 
   /** Ikony vpravo: panáček / kladivo / hrad. */
+  /** Hledací úkoly a čísla se hrají prstem (ťukání na věci), stavěcí kladivem. */
+  private missionPlayMode(id: MissionId): PlayMode {
+    return isSearchMission(id) || id === 'numbers' ? 'point' : 'build';
+  }
+
   setPlayMode(mode: PlayMode): void {
     this.markActivity();
     this.sfx.play('select');
@@ -544,6 +550,9 @@ export class GameController {
     if (mode === 'walk') {
       this.say(this.snapshot.selectedCharacter ? CS.voice.walkMode : CS.voice.chooseFriend);
       if (!this.snapshot.selectedCharacter) this.nudgeCharacters();
+    } else if (mode === 'point') {
+      this.selectCharacter(null, true);
+      this.say(CS.voice.pointMode);
     } else {
       this.selectCharacter(null, true);
       this.say(CS.voice.buildMode);
@@ -785,7 +794,7 @@ export class GameController {
       overlay: null,
       mission: this.missionView(),
       mode: 'build',
-      playMode: 'build',
+      playMode: this.missionPlayMode(id),
       highlightMaterial: def.suggestedBlock && this.snapshot.material !== def.suggestedBlock ? def.suggestedBlock : null,
     });
     this.markActivity();
@@ -1134,12 +1143,78 @@ export class GameController {
     }
   };
 
+  /** Hledaná věc (schovaná kostka / koule s číslem), která je na obrazovce blízko ťuknutí. */
+  private missionTargetNear(x: number, y: number): Vec3 | null {
+    const m = this.mission;
+    if (!m || m.done || !this.view || !(isSearchMission(m.id) || m.id === 'numbers')) return null;
+    let best: Vec3 | null = null;
+    let bestD = 64; // px – prst malého dítěte je široký
+    for (const t of m.targets) {
+      // střed kostky i místo nad ní (číslo / třpytka)
+      for (const face of ['center', 'top'] as const) {
+        const s = this.view.projectToScreen(t, face);
+        const d = Math.hypot(s.x - x, s.y - y);
+        if (d < bestD) {
+          bestD = d;
+          best = t;
+        }
+      }
+      const above = this.view.projectToScreen({ ...t, y: t.y + 1 }, 'center');
+      const d2 = Math.hypot(above.x - x, above.y - y);
+      if (d2 < bestD) {
+        bestD = d2;
+        best = t;
+      }
+    }
+    return best;
+  }
+
+  /** Ťuknutí na hledanou věc: najít kostku / ťuknout na kouli s číslem. */
+  private tapMissionTarget(pos: Vec3): void {
+    if (!this.view) return;
+    if (numberAt(this.mission, pos) !== null) {
+      this.dispatch({ kind: 'numberTap', pos });
+      return;
+    }
+    if (isMissionTarget(this.mission, pos)) {
+      const block = this.world.get(pos);
+      this.world.remove(pos);
+      if (block) this.view.effects.burst(pos, BLOCKS[block].color, 16);
+      this.sfx.play('collect');
+      this.view.effects.setBeacons(this.mission!.targets.filter((t) => t.x !== pos.x || t.y !== pos.y || t.z !== pos.z));
+      this.dispatch({ kind: 'collected', pos });
+      this.scheduleSave();
+    }
+  }
+
+  private lastPointHint = 0;
+  /** Prst ťukl vedle – jemná rada (ne pořád dokola). */
+  private pointMiss(): void {
+    this.sfx.play('soft');
+    const now = Date.now();
+    if (now - this.lastPointHint > 5000) {
+      this.lastPointHint = now;
+      this.say(this.mission && !this.mission.done ? CS.missions[this.mission.id].hint : CS.voice.pointHint);
+    }
+  }
+
   handleTap(clientX: number, clientY: number): void {
     if (!this.view || !this.snapshot.started || this.snapshot.overlay) return;
     this.markActivity();
+    // Úkol s hledáním / čísly: stačí ťuknout KOUSEK od hledané věci (i na číslo nad koulí
+    // nebo na třpytku) – hra ji najde, ať je zrovna jakýkoli režim.
+    const near = this.missionTargetNear(clientX, clientY);
+    if (near) {
+      if (this.testHooks) this.lastTap = 'target';
+      this.tapMissionTarget(near);
+      return;
+    }
     const hit = this.view.pick(clientX, clientY);
     if (this.testHooks) this.lastTap = hit?.kind === 'animal' ? hit.animal.kind : (hit?.kind ?? null);
-    if (!hit) return;
+    if (!hit) {
+      if (this.snapshot.playMode === 'point') this.pointMiss();
+      return;
+    }
 
     const pm = this.snapshot.playMode;
     const sel = pm === 'walk' ? this.snapshot.selectedCharacter : null;
@@ -1209,20 +1284,15 @@ export class GameController {
 
     const { pos, normal, block } = hit;
 
-    // Mise „Čísla 1–5“: ťuknutí na sněhovou kouli s číslem (v jakémkoli režimu).
-    if (numberAt(this.mission, pos) !== null) {
-      this.dispatch({ kind: 'numberTap', pos });
+    // Mise „Čísla 1–5“ a hledání: ťuknutí na hledanou věc (v jakémkoli režimu).
+    if (numberAt(this.mission, pos) !== null || isMissionTarget(this.mission, pos)) {
+      this.tapMissionTarget(pos);
       return;
     }
 
-    // Mise „Najdi červené kostky / krystaly“: ťuknutí na hledanou kostku ji „najde“ v jakémkoli režimu.
-    if (isMissionTarget(this.mission, pos)) {
-      this.world.remove(pos);
-      this.view.effects.burst(pos, BLOCKS[block].color, 16);
-      this.sfx.play('collect');
-      this.view.effects.setBeacons(this.mission!.targets.filter((t) => t.x !== pos.x || t.y !== pos.y || t.z !== pos.z));
-      this.dispatch({ kind: 'collected', pos });
-      this.scheduleSave();
+    // Režim Prst: nic se nestaví ani nechodí – jen ťukání na věci.
+    if (pm === 'point') {
+      this.pointMiss();
       return;
     }
 

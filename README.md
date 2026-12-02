@@ -11,6 +11,13 @@ ovečkou a kuřátkem. Ovládání dotykem, minimum textu, české hlasové poky
 
 Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLAUDE.md)
 
+## Co umí verze 0.15
+
+- Nový režim **Prst 👆** (vpravo pod panáčkem): ťuknutím se nic nestaví ani nikam nechodí – jen se
+  „sahá“ na věci. Úkoly na hledání (červené kostky, krystaly, mince) a čísla do něj přepnou samy.
+- Hledanou věc stačí trefit kousek vedle – i číslo nad sněhovou koulí nebo třpytku nad kostkou se počítá,
+  v jakémkoli režimu.
+
 ## Co umí verze 0.14
 
 - **Ledové království**: v levém rohu je malé dřevěné pódium s **Vločkovou vílou** ve fialových šatech

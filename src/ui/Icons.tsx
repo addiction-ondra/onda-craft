@@ -137,6 +137,18 @@ export const IconWalker = (p: P) => (
   </svg>
 );
 
+/** Prst – ťukání na věci (hledání, čísla). */
+export const IconFinger = (p: P) => (
+  <svg {...base(p)} strokeWidth={3}>
+    <path
+      d="M20 24V9a3.5 3.5 0 0 1 7 0v13l2-1.5a3.5 3.5 0 0 1 5 1l.5.5 1-.5a3.5 3.5 0 0 1 4.5 2l1 .5a3.5 3.5 0 0 1 4 3V36c0 6-4 9-10 9h-5c-4 0-6-2-8-5l-6-9a3.5 3.5 0 0 1 5.5-4Z"
+      fill="#ffd8a8"
+      stroke="#8a5a2b"
+    />
+    <circle cx="23.5" cy="5" r="3" fill="#ffd43b" stroke="none" />
+  </svg>
+);
+
 /** Kladivo – stavění z kostek. */
 export const IconHammer = (p: P) => (
   <svg {...base(p)} strokeWidth={3}>

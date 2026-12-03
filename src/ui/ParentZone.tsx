@@ -279,6 +279,9 @@ function TestMode({ game, ui }: Props) {
             <button className="text-btn" data-test="platform" onClick={() => game.testOpen('platform')}>
               {t.platform}
             </button>
+            <button className="text-btn" data-test="whack" onClick={() => game.testOpen('whack')}>
+              {t.whack}
+            </button>
             <button className="text-btn" data-test="dig" onClick={() => game.testOpen('dig')}>
               {t.dig}
             </button>

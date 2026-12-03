@@ -80,6 +80,8 @@ Před commitem vždy: `npm run lint && npm test && npm run build`.
 - Mise se svítícími místy přidávej do `PLAN_MISSIONS`, hledací do `SEARCH` (`missions.ts`) – ovladač je obslouží sám.
 - Minihry s kreslením (tečky, krasobruslení) mají nápovědu při nečinnosti: čekat → zvýraznit → ukázat.
 - Minihry postav: `NPC_GAME` v ovladači (postava → overlay). Hra musí mít ✖, 🔄 a po výhře velké ✔; žádná prohra.
+  Výjimka (přání rodiče): „Čertíci ve sněhu“ (`game/whack.ts`) – ťuknutí na anděla ubere hvězdičku, na Mikuláše
+  vrátí hvězdičky na nulu; jen jemný hlas, žádná obrazovka prohry. Čertík je veselý, bez vidlí a strašení.
 - Kostlivec a piráti jen přátelští a veselí (žádné lebky se zkříženými hnáty, zbraně, strašení); „lodní bitva“ = barvy.
 - Postavy v novém světě jen vlastní – žádná jména ani vzhled postav z filmů/her (Disney apod.).
 - Výkon: kostky jen přes `InstancedMesh`, žádné stíny, `pixelRatio ≤ 2`, render

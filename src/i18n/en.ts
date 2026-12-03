@@ -446,6 +446,24 @@ export const EN: Strings = {
       name: 'Snowflake fairy',
       tapNeedsFriend: 'The snowflake fairy sings! Send Ondra or Laura to the stage and you will hear a song.',
     },
+    devil: {
+      name: 'Little devil',
+      tapNeedsFriend: 'The little devil wants to play hide and seek! Send Ondra or Laura to him.',
+      hello: 'Hee hee, I am a little devil! My devil friends are hiding in the snow. Try to catch them!',
+      done: 'Ten stars! The little devils are laughing and Saint Nicholas and the angel are clapping!',
+    },
+    nicholas: {
+      name: 'Saint Nicholas',
+      tapNeedsFriend: 'Saint Nicholas invites you to a game with little devils! Send Ondra or Laura to him.',
+      hello: 'Hello, I am Saint Nicholas! Little devils are hiding in the snow. Can you catch them? Leave me and the angel alone!',
+      done: 'Well done! Ten stars! Saint Nicholas thanks you.',
+    },
+    angel: {
+      name: 'Angel',
+      tapNeedsFriend: 'The angel invites you to a game with little devils! Send Ondra or Laura to her.',
+      hello: 'Hello, I am an angel! Will you help us catch the little devils in the snow? Do not tap me or Saint Nicholas!',
+      done: 'Hooray, ten stars! The angel is very happy.',
+    },
     pirate: {
       name: 'Captain Whiskers',
       tapNeedsFriend: 'Captain Whiskers is calling you! Send Ondra or Laura to him.',
@@ -465,6 +483,18 @@ export const EN: Strings = {
     },
   },
 
+  whack: {
+    pick: 'Choose how fast the little devils peek out! Slow, faster or very fast?',
+    levels: ['Slow devils', 'Faster devils', 'Very fast devils'],
+    hint: 'Tap a little devil when he peeks out! Leave the angel and Saint Nicholas alone. Collect ten stars.',
+    devil: ['Bonk!', 'Got you, little devil!', 'Hee hee!', 'Whoosh!', 'Caught!'],
+    angel: 'Leave the angel alone, she is kind. One star is gone.',
+    nicholas: 'Leave Saint Nicholas alone! We start again from the beginning.',
+    almost: 'Almost there!',
+    other: 'Another speed',
+    names: { devil: 'Little devil', angel: 'Angel', nicholas: 'Saint Nicholas' } as Record<string, string>,
+    hole: 'Snow hole',
+  },
   memory: {
     hint: 'Tap two cards. When they are the same, they stay turned over.',
     pair: ['The same!', 'A pair!', 'Well done!'],
@@ -821,6 +851,7 @@ export const EN: Strings = {
       dots: '🎄 Join the dots (Christmas tree)',
       archery: '🏹 Archery (island)',
       platform: '🦄 Rainbow Path (island)',
+      whack: '😈 Little devils in the snow (Ice Kingdom)',
       travel: '⛵ Boat trip',
     },
   },

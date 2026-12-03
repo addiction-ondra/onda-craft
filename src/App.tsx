@@ -15,6 +15,7 @@ import { MemoryGame } from './ui/MemoryGame';
 import { PaintShipGame } from './ui/PaintShipGame';
 import { DigGame } from './ui/DigGame';
 import { DotsGame } from './ui/DotsGame';
+import { WhackGame } from './ui/WhackGame';
 import { SkateGame } from './ui/SkateGame';
 import { ArcheryGame } from './ui/ArcheryGame';
 import { PlatformGame } from './ui/PlatformGame';
@@ -49,6 +50,7 @@ export default function App() {
       {o?.kind === 'dig' && <DigGame game={game} />}
       {o?.kind === 'skate' && <SkateGame game={game} />}
       {o?.kind === 'dots' && <DotsGame game={game} />}
+      {o?.kind === 'whack' && <WhackGame game={game} />}
       {o?.kind === 'archery' && <ArcheryGame game={game} />}
       {o?.kind === 'platform' && <PlatformGame game={game} />}
       {o?.kind === 'templateDone' && <TemplateDone game={game} template={o.template} />}

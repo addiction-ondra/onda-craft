@@ -25,7 +25,19 @@ export const WORLD_IDS: WorldId[] = ['island', 'ice', 'pirate'];
 export const isWorldId = (v: unknown): v is WorldId => v === 'island' || v === 'ice' || v === 'pirate';
 
 export type AnimalSpec = { kind: 'dog' | 'sheep' | 'chick'; pos: Vec3 };
-export type NpcKind = 'princess' | 'snowman' | 'pirate' | 'skeleton' | 'penguin' | 'xmasTree' | 'archer' | 'rainbow' | 'singer';
+export type NpcKind =
+  | 'princess'
+  | 'snowman'
+  | 'pirate'
+  | 'skeleton'
+  | 'penguin'
+  | 'xmasTree'
+  | 'archer'
+  | 'rainbow'
+  | 'singer'
+  | 'devil'
+  | 'nicholas'
+  | 'angel';
 /** Ozdoby ve světě, na které se dá ťuknout (bez hry): terč u lukostřelce. */
 export type PropSpec = { kind: 'target'; pos: Vec3; face?: [number, number] };
 /** `face` = kam se postava dívá (dx, dz); výchozí na západ (−x). */
@@ -62,7 +74,7 @@ export interface WorldDef {
 // Ledové království
 // ---------------------------------------------------------------------------
 //
-//  z=0  ≈≈≈≈ . . . . . . . . . . . .    záliv s loďkou (vlevo nahoře)
+//  z=0  ≈≈≈≈ . . Č M A . . . . . . .    záliv s loďkou (vlevo nahoře), čertík, Mikuláš a anděl
 //       ≈≈ T . . . . . . . ░░░░░░ .     ░ zamrzlé jezero (led – dá se po něm chodit)
 //       . . . . . S . . . ░░░░░░ .      S sněhulák Bobek
 //       . . . . . . . . . ░░░░░░ .
@@ -302,6 +314,10 @@ export const WORLDS: Record<WorldId, WorldDef> = {
       { kind: 'xmasTree', pos: { x: 15, y: 1, z: 9 } },
       // víla ve fialových šatech na dřevěném pódiu – zpívá písničku
       { kind: 'singer', pos: { x: 1, y: 1, z: 14 }, face: [1, -1] },
+      // čertík, Mikuláš a anděl kousek od loďky – hra „Čertíci ve sněhu“ (bouchni krtka)
+      { kind: 'devil', pos: { x: 6, y: 1, z: 0 }, face: [0, 1] },
+      { kind: 'nicholas', pos: { x: 7, y: 1, z: 0 }, face: [0, 1] },
+      { kind: 'angel', pos: { x: 8, y: 1, z: 0 }, face: [0, 1] },
     ],
     stage: ICE_STAGE,
     fixtures: iceFixtures,

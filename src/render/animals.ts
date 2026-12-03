@@ -167,7 +167,22 @@ function bubbleMaterial(b: Exclude<Bubble, null>): THREE.SpriteMaterial {
 }
 
 export type AnimalKind = 'dog' | 'sheep' | 'chick';
-export type NpcKind = 'princess' | 'snowman' | 'boat' | 'pirate' | 'skeleton' | 'ship' | 'penguin' | 'xmasTree' | 'archer' | 'target' | 'rainbow' | 'singer';
+export type NpcKind =
+  | 'princess'
+  | 'snowman'
+  | 'boat'
+  | 'pirate'
+  | 'skeleton'
+  | 'ship'
+  | 'penguin'
+  | 'xmasTree'
+  | 'archer'
+  | 'target'
+  | 'rainbow'
+  | 'singer'
+  | 'devil'
+  | 'nicholas'
+  | 'angel';
 export type CreatureKind = AnimalKind | CharacterId | NpcKind;
 export const isNpcKind = (k: CreatureKind): k is NpcKind =>
   k === 'princess' ||
@@ -181,7 +196,10 @@ export const isNpcKind = (k: CreatureKind): k is NpcKind =>
   k === 'archer' ||
   k === 'target' ||
   k === 'rainbow' ||
-  k === 'singer';
+  k === 'singer' ||
+  k === 'devil' ||
+  k === 'nicholas' ||
+  k === 'angel';
 
 export const isCharacterKind = (k: CreatureKind): k is CharacterId => k === 'ondra' || k === 'lauriska';
 
@@ -660,6 +678,117 @@ function buildArcher(): Model {
   return { root: g, legs: [], arms: [], height: 1.5 };
 }
 
+/** Čertík – chlupatý, veselý, s malými růžky, ocáskem a vyplazeným jazykem (žádné vidle). */
+function buildDevil(): Model {
+  const g = new THREE.Group();
+  const fur = '#4a3426';
+  const furDark = '#2f2018';
+  const legs = [limb(0.14, 0.4, 0.15, fur, -0.09, 0.44, 0, furDark), limb(0.14, 0.4, 0.15, fur, 0.09, 0.44, 0, furDark)];
+  legs.forEach((l) => g.add(l));
+  g.add(box(0.44, 0.48, 0.28, fur, 0, 0.66, 0)); // chlupaté tělo
+  g.add(box(0.26, 0.3, 0.02, '#6b4a36', 0, 0.66, 0.15)); // světlejší bříško
+  const arms = [limb(0.11, 0.36, 0.12, fur, -0.28, 0.86, 0), limb(0.11, 0.36, 0.12, fur, 0.28, 0.86, 0)];
+  arms[0].rotation.z = -0.5; // ruce vesele nahoru
+  arms[1].rotation.z = 0.5;
+  arms.forEach((a) => g.add(a));
+  // ocásek se střapcem
+  const tail = box(0.05, 0.05, 0.36, furDark, 0, 0.52, -0.3);
+  tail.rotation.x = 0.5;
+  g.add(tail);
+  g.add(box(0.1, 0.1, 0.1, '#c92a2a', 0, 0.62, -0.46));
+  // hlava: chlupy kolem, obličej, růžky
+  g.add(box(0.42, 0.4, 0.36, fur, 0, 1.08, 0));
+  g.add(box(0.3, 0.26, 0.02, '#e8a07a', 0, 1.05, 0.18));
+  g.add(box(0.06, 0.07, 0.02, EYE, -0.07, 1.1, 0.195));
+  g.add(box(0.06, 0.07, 0.02, EYE, 0.07, 1.1, 0.195));
+  g.add(box(0.06, 0.04, 0.02, '#ff8787', -0.12, 1.02, 0.195)); // tvářičky
+  g.add(box(0.06, 0.04, 0.02, '#ff8787', 0.12, 1.02, 0.195));
+  g.add(box(0.12, 0.03, 0.02, '#7a1f1f', 0, 0.98, 0.195)); // úsměv
+  g.add(box(0.06, 0.08, 0.02, '#e64980', 0.02, 0.94, 0.2)); // vyplazený jazýček
+  for (const x of [-0.13, 0.13]) {
+    const horn = box(0.07, 0.16, 0.07, '#f1e3c6', x, 1.34, 0.02);
+    horn.rotation.z = x < 0 ? 0.35 : -0.35;
+    g.add(horn);
+  }
+  return { root: g, legs, arms: [], height: 1.45 };
+}
+
+/** Mikuláš – dlouhý bílý plášť, červený kabát, vysoká čepice (mitra), bílý vous a zlatá berla. */
+function buildNicholas(): Model {
+  const g = new THREE.Group();
+  const red = '#c92a2a';
+  const gold = '#fab005';
+  g.add(box(0.48, 0.62, 0.3, '#f8f9fa', 0, 0.32, 0)); // dlouhá bílá sukně až na zem
+  g.add(box(0.5, 0.06, 0.32, gold, 0, 0.06, 0)); // zlatý lem
+  g.add(box(0.5, 0.42, 0.3, red, 0, 0.82, 0)); // červený kabát
+  g.add(box(0.08, 0.95, 0.02, gold, 0, 0.55, 0.16)); // zlatý pruh vepředu
+  const armL = limb(0.12, 0.4, 0.13, red, -0.3, 1.0, 0);
+  armL.rotation.z = -0.15;
+  armL.add(box(0.1, 0.1, 0.11, '#f8f9fa', 0, -0.36, 0)); // bílé rukavice
+  g.add(armL);
+  // pravá ruka drží berlu
+  const armR = limb(0.12, 0.4, 0.13, red, 0.3, 1.0, 0);
+  armR.rotation.x = -0.5;
+  armR.add(box(0.1, 0.1, 0.11, '#f8f9fa', 0, -0.36, 0));
+  g.add(armR);
+  const staff = new THREE.Group();
+  staff.position.set(0.36, 0, 0.2);
+  staff.add(box(0.05, 1.7, 0.05, gold, 0, 0.85, 0));
+  staff.add(box(0.2, 0.05, 0.05, gold, 0.08, 1.72, 0));
+  staff.add(box(0.05, 0.16, 0.05, gold, 0.18, 1.66, 0));
+  g.add(staff);
+  // hlava s bílým vousem
+  g.add(box(0.38, 0.34, 0.34, SKIN, 0, 1.2, 0));
+  g.add(box(0.06, 0.06, 0.02, EYE, -0.08, 1.25, 0.175));
+  g.add(box(0.06, 0.06, 0.02, EYE, 0.08, 1.25, 0.175));
+  g.add(box(0.06, 0.04, 0.02, '#ff8787', 0, 1.19, 0.18)); // nos
+  g.add(box(0.4, 0.34, 0.06, '#f8f9fa', 0, 1.0, 0.16)); // vous
+  g.add(box(0.3, 0.05, 0.04, '#f8f9fa', 0, 1.14, 0.19)); // knír
+  // mitra (vysoká čepice) se zlatým křížkem
+  g.add(box(0.36, 0.42, 0.3, '#f8f9fa', 0, 1.57, 0));
+  g.add(box(0.37, 0.05, 0.31, gold, 0, 1.38, 0));
+  g.add(box(0.26, 0.1, 0.22, '#f8f9fa', 0, 1.82, 0));
+  g.add(box(0.04, 0.16, 0.02, gold, 0, 1.6, 0.16));
+  g.add(box(0.12, 0.04, 0.02, gold, 0, 1.62, 0.16));
+  return { root: g, legs: [], arms: [], height: 1.95 };
+}
+
+/** Anděl – bílé šaty, zlaté vlasy, svatozář a křídla. */
+function buildAngel(): Model {
+  const g = new THREE.Group();
+  const dress = '#f8f9fa';
+  g.add(box(0.5, 0.6, 0.32, dress, 0, 0.32, 0)); // dlouhé šaty
+  g.add(box(0.4, 0.34, 0.26, dress, 0, 0.78, 0));
+  g.add(box(0.42, 0.05, 0.28, '#74c0fc', 0, 0.64, 0)); // modrá šerpa
+  const arms = [limb(0.11, 0.36, 0.12, dress, -0.26, 0.92, 0), limb(0.11, 0.36, 0.12, dress, 0.26, 0.92, 0)];
+  arms.forEach((a) => {
+    a.rotation.x = -0.6; // ruce sepjaté před sebou
+    a.add(box(0.1, 0.1, 0.11, SKIN, 0, -0.33, 0));
+    g.add(a);
+  });
+  // křídla
+  for (const s of [-1, 1]) {
+    const wing = box(0.06, 0.5, 0.34, '#e7f5ff', s * 0.26, 0.98, -0.24);
+    wing.rotation.y = s * 0.6;
+    wing.rotation.z = s * -0.25;
+    g.add(wing);
+  }
+  // hlava, zlaté vlasy, svatozář
+  g.add(box(0.36, 0.34, 0.32, SKIN, 0, 1.12, 0));
+  g.add(box(0.06, 0.06, 0.02, EYE, -0.07, 1.14, 0.165));
+  g.add(box(0.06, 0.06, 0.02, EYE, 0.07, 1.14, 0.165));
+  g.add(box(0.06, 0.04, 0.02, '#ff8787', -0.12, 1.07, 0.165));
+  g.add(box(0.06, 0.04, 0.02, '#ff8787', 0.12, 1.07, 0.165));
+  g.add(box(0.1, 0.03, 0.02, '#c92a2a', 0, 1.04, 0.165));
+  g.add(box(0.4, 0.1, 0.36, '#f5d76e', 0, 1.3, 0)); // vlasy
+  g.add(box(0.4, 0.3, 0.08, '#f5d76e', 0, 1.12, -0.16));
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 6, 20), mat('#ffd43b'));
+  halo.rotation.x = Math.PI / 2;
+  halo.position.set(0, 1.48, 0);
+  g.add(halo);
+  return { root: g, legs: [], arms: [], height: 1.55 };
+}
+
 /** Terč na stojanu (barevné kruhy) – míří se na něj při lukostřelbě. */
 function buildTarget(): Model {
   const root = new THREE.Group();
@@ -758,6 +887,12 @@ function buildModel(kind: CreatureKind): Model {
     case 'singer':
       // vločková víla ve fialových šatech se světlými vlasy
       return buildPrincess('#9775fa', '#d0bfff', '#7048e8', '#f5d76e');
+    case 'devil':
+      return buildDevil();
+    case 'nicholas':
+      return buildNicholas();
+    case 'angel':
+      return buildAngel();
   }
 }
 

@@ -68,7 +68,13 @@ export const NPC_GAME = {
   xmasTree: 'dots',
   archer: 'archery',
   rainbow: 'platform',
+  // čertík, Mikuláš i anděl zvou na stejnou hru „Čertíci ve sněhu“
+  devil: 'whack',
+  nicholas: 'whack',
+  angel: 'whack',
 } as const;
+/** Trojice z Ledového království – po výhře mají srdíčka všichni tři. */
+const WHACK_TRIO: GameNpc[] = ['devil', 'nicholas', 'angel'];
 export type GameNpc = keyof typeof NPC_GAME;
 const GAME_NPCS = Object.keys(NPC_GAME) as GameNpc[];
 export const isGameNpc = (k: string): k is GameNpc => k in NPC_GAME;
@@ -89,6 +95,7 @@ export type Overlay =
   | { kind: 'skate' }
   | { kind: 'archery' }
   | { kind: 'platform' }
+  | { kind: 'whack' }
   | { kind: 'dots' }
   | { kind: 'dig' }
   | { kind: 'templateDone'; template: TemplateId }
@@ -949,12 +956,12 @@ export class GameController {
   }
 
   /** Test: rovnou otevřít minihru / kvíz / plavbu. */
-  testOpen(what: 'puzzle' | 'sling' | 'paint' | 'memory' | 'skate' | 'dots' | 'archery' | 'platform' | 'dig' | 'quiz' | 'travel'): void {
+  testOpen(what: 'puzzle' | 'sling' | 'paint' | 'memory' | 'skate' | 'dots' | 'archery' | 'platform' | 'whack' | 'dig' | 'quiz' | 'travel'): void {
     this.set({ overlay: null });
     if (what === 'dig') {
       this.set({ overlay: { kind: 'dig' } });
       this.say(CS.dig.start);
-    } else if (what === 'puzzle' || what === 'sling' || what === 'paint' || what === 'memory' || what === 'skate' || what === 'dots' || what === 'archery' || what === 'platform') {
+    } else if (what === 'puzzle' || what === 'sling' || what === 'paint' || what === 'memory' || what === 'skate' || what === 'dots' || what === 'archery' || what === 'platform' || what === 'whack') {
       const npc = (Object.keys(NPC_GAME) as GameNpc[]).find((k) => NPC_GAME[k] === what)!;
       this.set({ overlay: { kind: what } });
       this.say(CS.npcs[npc].hello);
@@ -1549,11 +1556,14 @@ export class GameController {
     // vlastní závěrečná věta hry (např. potopená loď) – počká, až doběhne předchozí hláška
     if (line) this.speech.say(line, { interrupt: false });
     else this.say(CS.npcs[kind].done);
-    const npc = this.npcs.get(kind);
-    npc?.setBubble('heart', 6);
-    npc?.poke();
-    for (const c of this.characters.values()) if (npc && areNeighbors(c.standCell, npc.standCell)) c.setBubble('heart', 4);
-    if (kind !== 'snowman') window.setTimeout(() => npc?.setBubble('alert'), 60_000);
+    const group = WHACK_TRIO.includes(kind) ? WHACK_TRIO : [kind];
+    for (const k of group) {
+      const npc = this.npcs.get(k);
+      npc?.setBubble('heart', 6);
+      npc?.poke();
+      for (const c of this.characters.values()) if (npc && areNeighbors(c.standCell, npc.standCell)) c.setBubble('heart', 4);
+      if (k !== 'snowman') window.setTimeout(() => npc?.setBubble('alert'), 60_000);
+    }
   }
 
   /** Krátké hlášky z miniher (pochvala po dílku puzzle, „bum“ u praku…). */

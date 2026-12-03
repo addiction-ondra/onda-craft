@@ -11,6 +11,13 @@ ovečkou a kuřátkem. Ovládání dotykem, minimum textu, české hlasové poky
 
 Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLAUDE.md)
 
+## Co umí verze 0.16
+
+- **Ledové království**: kousek od loďky stojí **čertík, Mikuláš a anděl** (nad nimi „!!“). Kdo k nim dojde,
+  zahraje si **Čertíci ve sněhu** (jako „bouchni krtka“) ve 3 rychlostech: ťukni na čertíka (+1 ⭐),
+  anděla nech (ťuknutí vezme jednu ⭐), Mikuláše nech (ťuknutí = hraje se znovu od nuly). Cíl: 10 hvězdiček.
+  Bez časomíry – postavy jen vykukují a zalézají.
+
 ## Co umí verze 0.15
 
 - Nový režim **Prst 👆** (vpravo pod panáčkem): ťuknutím se nic nestaví ani nikam nechodí – jen se

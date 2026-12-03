@@ -447,6 +447,24 @@ const cs = {
       name: 'Vločková víla',
       tapNeedsFriend: 'Vločková víla zpívá! Pošli Ondru nebo Lauru k pódiu a uslyšíte písničku.',
     },
+    devil: {
+      name: 'Čertík',
+      tapNeedsFriend: 'Čertík si chce hrát na schovávanou! Pošli k němu Ondru nebo Lauru.',
+      hello: 'Hihi, já jsem čertík! Moji kamarádi čertíci se schovávají ve sněhu. Zkus je chytit!',
+      done: 'Deset hvězdiček! Čertíci se smějí a Mikuláš s andělem ti tleskají!',
+    },
+    nicholas: {
+      name: 'Mikuláš',
+      tapNeedsFriend: 'Mikuláš tě zve na hru s čertíky! Pošli k němu Ondru nebo Lauru.',
+      hello: 'Ahoj, já jsem Mikuláš! Ve sněhu se schovávají čertíci. Chytíš je? Mě a anděla nech být!',
+      done: 'Výborně! Deset hvězdiček! Mikuláš ti děkuje.',
+    },
+    angel: {
+      name: 'Anděl',
+      tapNeedsFriend: 'Anděl tě zve na hru s čertíky! Pošli k němu Ondru nebo Lauru.',
+      hello: 'Ahoj, já jsem anděl! Pomůžeš nám pochytat čertíky ve sněhu? Na mě a na Mikuláše neťukej!',
+      done: 'Hurá, deset hvězdiček! Anděl má velkou radost.',
+    },
     pirate: {
       name: 'Pirát Fousek',
       tapNeedsFriend: 'Pirát Fousek tě volá! Pošli k němu Ondru nebo Lauru.',
@@ -465,6 +483,18 @@ const cs = {
   },
 
   /** Pexeso kostlivce Kostíka. */
+  whack: {
+    pick: 'Vyber si, jak rychle budou čertíci vykukovat! Pomalu, rychleji, nebo hodně rychle?',
+    levels: ['Pomalí čertíci', 'Rychlejší čertíci', 'Hodně rychlí čertíci'],
+    hint: 'Ťukni na čertíka, když vykoukne! Anděla a Mikuláše nech být. Nasbírej deset hvězdiček.',
+    devil: ['Bác!', 'Mám tě, čertíku!', 'Hihi!', 'Šup!', 'Chycen!'],
+    angel: 'Anděla nech, ten je hodný. Jedna hvězdička pryč.',
+    nicholas: 'Mikuláše nech být! Hrajeme znovu od začátku.',
+    almost: 'Už jen kousek!',
+    other: 'Jiná rychlost',
+    names: { devil: 'Čertík', angel: 'Anděl', nicholas: 'Mikuláš' } as Record<string, string>,
+    hole: 'Sněhová díra',
+  },
   memory: {
     hint: 'Ťukni na dvě kartičky. Když jsou stejné, zůstanou otočené.',
     pair: ['Stejné!', 'Dvojice!', 'Výborně!'],
@@ -821,6 +851,7 @@ const cs = {
       dots: '🎄 Spoj tečky (stromeček)',
       archery: '🏹 Lukostřelba (ostrov)',
       platform: '🦄 Duhová cesta (ostrov)',
+      whack: '😈 Čertíci ve sněhu (Ledové království)',
       travel: '⛵ Plavba lodičkou',
     },
   },

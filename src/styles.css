@@ -2954,3 +2954,207 @@ h3 {
   justify-content: center;
   flex-wrap: wrap;
 }
+
+/* čertíci ve sněhu (čertík, Mikuláš a anděl) – bouchni krtka */
+.whack-card {
+  width: min(760px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.whack-head {
+  display: flex;
+  gap: 6px;
+  height: clamp(44px, 9vmin, 64px);
+}
+
+.whack-head .whack-pic {
+  height: 100%;
+  width: auto;
+}
+
+.whack-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.whack-board {
+  --hole: clamp(64px, min(calc((100vh - 330px) / var(--rows, 3)), calc((100vw - 90px) / var(--cols, 3))), 150px);
+  display: grid;
+  gap: clamp(8px, 2vmin, 18px);
+  justify-content: center;
+  grid-template-columns: repeat(var(--cols, 3), var(--hole));
+  padding: 12px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #e7f5ff, #d0ebff);
+}
+
+.whack-hole {
+  position: relative;
+  width: var(--hole);
+  height: var(--hole);
+  overflow: hidden;
+  border-radius: 18px;
+  touch-action: manipulation;
+}
+
+/* díra ve sněhu: tmavý otvor dole, před ním sněhový val */
+.whack-hole::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 12%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #343a40 0%, #495057 70%, #868e96 100%);
+}
+
+.whack-snow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  border-radius: 50% 50% 14px 14px / 70% 70% 14px 14px;
+  background: #fff;
+  box-shadow: inset 0 -6px 0 #dbe4ff;
+  pointer-events: none;
+}
+
+.whack-who {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 14%;
+  height: 78%;
+  display: flex;
+  justify-content: center;
+  animation: whack-up 0.18s ease-out;
+  pointer-events: none;
+}
+
+.whack-who .whack-pic {
+  height: 100%;
+  width: auto;
+}
+
+@keyframes whack-up {
+  from {
+    transform: translateY(85%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* ťuknutý čertík se zamotá a zaleze, anděl a Mikuláš zavrtí hlavou */
+.whack-hole.hit .who-devil {
+  animation: whack-dizzy 0.45s ease-in forwards;
+}
+
+.whack-hole.hit .who-angel,
+.whack-hole.hit .who-nicholas {
+  animation: whack-shake 0.45s ease-in-out;
+}
+
+@keyframes whack-dizzy {
+  to {
+    transform: translateY(80%) rotate(25deg) scale(0.85);
+  }
+}
+
+@keyframes whack-shake {
+  25% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+
+.whack-badge {
+  position: absolute;
+  top: 4%;
+  right: 6%;
+  font-size: clamp(22px, 5vmin, 34px);
+  font-weight: 900;
+  pointer-events: none;
+  animation: whack-badge 0.45s ease-out forwards;
+}
+
+.badge-devil {
+  color: #f08c00;
+}
+
+.badge-angel {
+  color: #1c7ed6;
+}
+
+.badge-nicholas {
+  color: #c92a2a;
+}
+
+@keyframes whack-badge {
+  to {
+    transform: translateY(-40%);
+    opacity: 0.2;
+  }
+}
+
+.whack-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.whack-score {
+  display: grid;
+  grid-template-columns: repeat(10, clamp(24px, 5vmin, 40px));
+  gap: 4px;
+}
+
+.whack-star {
+  display: block;
+  aspect-ratio: 1;
+  opacity: 0.25;
+  filter: grayscale(1);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+
+.whack-star.on {
+  opacity: 1;
+  filter: none;
+  transform: scale(1.1);
+}
+
+/* nízká obrazovka na šířku (iPhone): deska vlevo, hvězdičky a tlačítka vpravo */
+@media (max-height: 560px) and (orientation: landscape) {
+  .whack-card {
+    padding-top: 8px;
+    gap: 6px;
+  }
+  .whack-head {
+    display: none;
+  }
+  .whack-main {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+  }
+  .whack-board {
+    --hole: clamp(56px, calc((100vh - 90px) / var(--rows, 3)), 120px);
+  }
+  .whack-score {
+    grid-template-columns: repeat(5, clamp(24px, 6vmin, 36px));
+  }
+}

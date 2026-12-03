@@ -616,6 +616,30 @@ async function iceFlow() {
   ok(inv.gifts >= 1 && inv.questions === 0 && inv.snow > 100, `svět je zasněžený a místo beden jsou dárky (${inv.gifts})`);
   ok(inv.npcs.includes('princess') && inv.npcs.includes('snowman') && inv.npcs.includes('boat'), 'je tu princezna Vločka, sněhulák Bobek a lodička zpět');
   ok(inv.npcs.includes('dog'), 'Frený přijel s dětmi i do Ledového království');
+  ok(['devil', 'nicholas', 'angel'].every((k) => inv.npcs.includes(k)), 'u loďky stojí čertík, Mikuláš a anděl');
+  {
+    // Ondra dojde k čertíkovi → hra „Čertíci ve sněhu“
+    await page.evaluate(() => {
+      const c = window.__onda.controller;
+      c.selectCharacter('ondra');
+      const d = c.npcs.get('devil');
+      c.walkCharacter('ondra', d.standCell, { x: 0, y: 1, z: 0 }, d.standCell);
+    });
+    await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'whack', null, { timeout: 60000 }).catch(() => {});
+    ok((await snap(page)).overlay?.kind === 'whack' && (await page.locator('.whack-card .sling-level').count()) === 3, 'Ondra došel k čertíkovi: hra Čertíci ve sněhu se 3 úrovněmi');
+    await page.locator('.sling-level[data-level="1"]').click();
+    // ťuká jen na čertíky (anděl a Mikuláš jsou pokryté unit testy whack.test.ts)
+    const t0 = Date.now();
+    while (Date.now() - t0 < 90000 && !(await page.locator('.whack-card .sling-done').count())) {
+      const h = page.locator('.whack-hole[data-who="devil"]').first();
+      if (await h.count()) await h.dispatchEvent('pointerdown').catch(() => {});
+      await sleep(100);
+    }
+    ok((await page.locator('.whack-score').getAttribute('data-score')) === '10' && (await page.locator('.whack-card .sling-done').count()) === 1, 'deset čertíků = deset hvězdiček a velké ✔');
+    await page.screenshot({ path: `${OUT}/42b-whack-won.png` });
+    await page.locator('.whack-card .sling-done').click();
+    ok(!(await snap(page)).overlay, '✔ zavře hru');
+  }
   await sleep(800);
   await page.screenshot({ path: `${OUT}/42-ice-world.png` });
 

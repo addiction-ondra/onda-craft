@@ -181,7 +181,19 @@ export class Sfx {
 
   /** Volat při každém dotyku: když iOS zvuk mezitím uspal (pozadí, hovor), znovu ho odemkne. */
   wake(): void {
-    if (this.ctx && this.ctx.state !== 'running') this.unlock();
+    // Jen probudit Web Audio (bez tichého <audio> přehrávače – ten by na iOS mohl zvuk hry
+    // naopak přerušit). Plné odemčení dělá unlock() při „Hrát“.
+    if (this.ctx && this.ctx.state !== 'running') {
+      this.resume();
+      try {
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.ctx.createBuffer(1, 1, 22050);
+        src.connect(this.ctx.destination);
+        src.start(0);
+      } catch {
+        /* ignore */
+      }
+    }
     // písnička čekala na ťuknutí (iOS) – teď je gesto, tak ji pustíme
     if (this.songWaiting && this.songWanted && this.songEl) {
       this.songWaiting = false;
@@ -215,10 +227,10 @@ export class Sfx {
     if (!this.enabled || !this.ctx) return;
     this.resume();
     // plnější tón – i z malého reproduktoru iPadu je dobře slyšet
-    this.tone(freq, delay, 1.0, 'sine', 0.38);
-    this.tone(freq, delay, 0.45, 'triangle', 0.14);
-    this.tone(freq * 2, delay, 0.35, 'sine', 0.1);
-    this.tone(freq * 4, delay, 0.1, 'sine', 0.06);
+    this.tone(freq, delay, 1.0, 'sine', 0.34);
+    this.tone(freq, delay, 0.4, 'triangle', 0.08);
+    this.tone(freq * 2, delay, 0.35, 'sine', 0.06);
+    this.tone(freq * 4, delay, 0.1, 'sine', 0.04);
   }
 
   play(name: SfxName): void {

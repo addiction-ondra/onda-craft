@@ -930,6 +930,7 @@ const cs = {
     yes: 'Ano',
     no: 'Ne',
     testVoice: 'Vyzkoušet zvuk a hlas',
+    audioState: 'Stav zvuku hry',
     soundHelp:
       'Neslyšíte nic? Zvyšte hlasitost tlačítky na boku. Na iPhonu vypněte tichý režim (přepínač nebo tlačítko Akce na boku). Na iPadu zkontrolujte Ovládací centrum (ikona zvonku).',
     noCzechVoice: 'V zařízení nebyl nalezen český hlas. Na iPadu: Nastavení → Zpřístupnění → Předčítání → Hlasy → Čeština.',

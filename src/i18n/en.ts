@@ -927,6 +927,7 @@ export const EN: Strings = {
     yes: 'Yes',
     no: 'No',
     testVoice: 'Test sound and voice',
+    audioState: 'Game sound state',
     soundHelp:
       "Can't hear anything? Turn the volume up with the side buttons. On iPhone switch off silent mode (the switch or Action button on the side). On iPad check Control Centre (the bell icon).",
     noCzechVoice: 'No English voice was found on this device. On iPad: Settings → Accessibility → Spoken Content → Voices → English.',

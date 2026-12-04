@@ -44,6 +44,35 @@ export class Sfx {
   enabled = true;
   private ctx: Ctx | null = null;
   private silentAudio: HTMLAudioElement | null = null;
+  /** Kdy se zvuk poprvé nepodařilo probudit (iPad po předčítání); 0 = běží. */
+  private wakeAt = 0;
+
+  /** Stav zvuku pro rodiče (diagnostika): running / suspended / interrupted / none. */
+  get state(): string {
+    return this.ctx ? `${this.ctx.state} @ ${this.ctx.sampleRate} Hz` : 'none';
+  }
+
+  private createCtx(): void {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.ctx.onstatechange = () => {
+      if (this.ctx?.state === 'running') this.wakeAt = 0;
+    };
+  }
+
+  /** Krátký neslyšitelný zvuk – „nakopne“ Web Audio na iOS (volat v gestu). */
+  private kick(): void {
+    if (!this.ctx) return;
+    try {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.ctx.createBuffer(1, 1, 22050);
+      src.connect(this.ctx.destination);
+      src.start(0);
+    } catch {
+      /* ignore */
+    }
+  }
 
   /**
    * Volat z uživatelského gesta (iOS). Lze volat opakovaně – obnoví zvuk
@@ -68,11 +97,8 @@ export class Sfx {
       /* ignore */
     }
 
-    if (!this.ctx) {
-      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AC) return;
-      this.ctx = new AC();
-    }
+    if (!this.ctx || this.ctx.state === 'closed') this.createCtx();
+    if (!this.ctx) return;
     this.resume();
     // Krátký neslyšitelný buffer – definitivně „probudí“ Web Audio na iOS.
     try {
@@ -184,15 +210,19 @@ export class Sfx {
     // Jen probudit Web Audio (bez tichého <audio> přehrávače – ten by na iOS mohl zvuk hry
     // naopak přerušit). Plné odemčení dělá unlock() při „Hrát“.
     if (this.ctx && this.ctx.state !== 'running') {
-      this.resume();
-      try {
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.ctx.createBuffer(1, 1, 22050);
-        src.connect(this.ctx.destination);
-        src.start(0);
-      } catch {
-        /* ignore */
+      const now = performance.now();
+      if (this.wakeAt && now - this.wakeAt > 600) {
+        // iPad: po předčítání se Web Audio někdy „zasekne“ a resume() už nepomůže –
+        // v dalším ťuknutí vytvoříme zvuk znovu (krátké tóny tím nic neztratí)
+        const old = this.ctx;
+        this.createCtx();
+        void old.close().catch(() => {});
+        this.wakeAt = 0;
+      } else if (!this.wakeAt) {
+        this.wakeAt = now;
       }
+      this.resume();
+      this.kick();
     }
     // písnička čekala na ťuknutí (iOS) – teď je gesto, tak ji pustíme
     if (this.songWaiting && this.songWanted && this.songEl) {

@@ -176,6 +176,9 @@ function ParentSettings({ game, ui }: Props) {
         </div>
       )}
       <p className="note">{CS.ui.soundHelp}</p>
+      <p className="note" data-audio-state>
+        {CS.ui.audioState}: {game.audioState}
+      </p>
       <Toggle label={CS.ui.autoHints} value={s.autoHints} onChange={(v) => up({ autoHints: v })} />
       <Choice
         label={CS.ui.breakReminder}

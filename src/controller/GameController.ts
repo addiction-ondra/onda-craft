@@ -951,7 +951,13 @@ export class GameController {
     this.set({ hasCzechVoice: this.speech.hasCzechVoice });
   }
 
+  /** Stav zvuku pro rodiče (diagnostika v rodičovské zóně). */
+  get audioState(): string {
+    return this.sfx.state;
+  }
+
   testVoice(): void {
+    this.sfx.wake();
     this.sfx.unlock();
     this.speech.unlock();
     this.sfx.play('success');

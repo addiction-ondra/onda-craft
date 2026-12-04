@@ -214,9 +214,11 @@ export class Sfx {
   note(freq: number, delay = 0): void {
     if (!this.enabled || !this.ctx) return;
     this.resume();
-    this.tone(freq, delay, 0.9, 'sine', 0.3);
-    this.tone(freq * 4, delay, 0.12, 'sine', 0.06);
-    this.tone(freq * 2, delay, 0.35, 'triangle', 0.05);
+    // plnější tón – i z malého reproduktoru iPadu je dobře slyšet
+    this.tone(freq, delay, 1.0, 'sine', 0.38);
+    this.tone(freq, delay, 0.45, 'triangle', 0.14);
+    this.tone(freq * 2, delay, 0.35, 'sine', 0.1);
+    this.tone(freq * 4, delay, 0.1, 'sine', 0.06);
   }
 
   play(name: SfxName): void {

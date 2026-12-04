@@ -1589,8 +1589,24 @@ async function fairyFlow() {
   console.log('\nZoubková víla a okno s novými postavami (iPad):');
   // okno s novinkami: jen při prvních 5 spuštěních (bez ?test)
   {
+    // před Mikulášem (5. 12. 2026) Santa v novinkách není – je to překvapení
+    {
+      const c0 = await browser.newContext({ ...devices['iPad (gen 7) landscape'], reducedMotion: 'reduce' });
+      const p0 = await c0.newPage();
+      await p0.clock.setFixedTime(new Date(2026, 11, 5, 18, 0));
+      await p0.goto(`${BASE}/`);
+      await p0.getByRole('button', { name: 'Hrát' }).click();
+      await sleep(500);
+      ok(
+        (await p0.locator('.news-item[data-id="tooth-fairy"]').count()) === 1 &&
+          (await p0.locator('.news-item[data-id="santa"]').count()) === 0,
+        'okno s novinkami: Santa Klaus se před 6. 12. neukáže',
+      );
+      await c0.close();
+    }
     const ctx = await browser.newContext({ ...devices['iPad (gen 7) landscape'], reducedMotion: 'reduce' });
     const page = await ctx.newPage();
+    await page.clock.setFixedTime(new Date(2026, 11, 7, 9, 0));
     let shown = 0;
     for (let run = 1; run <= 6; run++) {
       await page.goto(`${BASE}/`);
@@ -1603,7 +1619,7 @@ async function fairyFlow() {
           ok(
             (await page.locator('.news-item[data-id="santa"]').count()) === 1 &&
               (await page.locator('.news-item[data-id="tooth-fairy"]').count()) === 1,
-            'okno „Nové postavy“: Santa Claus a Zoubková víla s obrázkem a světem',
+            'okno „Nové postavy“: Santa Klaus a Zoubková víla s obrázkem a světem',
           );
           await page.screenshot({ path: `${OUT}/90-news.png` });
         }
@@ -1685,9 +1701,18 @@ async function fairyFlow() {
 
 // ============================================================================
 async function santaFlow() {
-  console.log('\nSanta Claus na Pirátském ostrově (iPad):');
+  console.log('\nSanta Klaus na Pirátském ostrově (iPad):');
   const ctx = await browser.newContext({ ...devices['iPad (gen 7) landscape'], reducedMotion: 'reduce' });
   const page = await ctx.newPage();
+  // počítadlo tónů (Web Audio) – xylofon musí opravdu hrát
+  await page.addInitScript(() => {
+    window.__tones = 0;
+    const orig = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function () {
+      window.__tones++;
+      return orig.call(this);
+    };
+  });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${BASE}/?test`);
@@ -1792,7 +1817,9 @@ async function santaFlow() {
     if (ph === 'play') {
       if (first) {
         // ťuknutí vedle nic nepokazí
+        const before = await page.evaluate(() => window.__tones);
         await page.locator('.xylo-bar[data-bar="7"]').click();
+        ok((await page.evaluate(() => window.__tones)) > before, 'xylofon: ťuknutí na destičku zahraje tón');
         ok((await page.locator('.xylo-wrap').getAttribute('data-idx')) === '0', 'xylofon: jiná destička jen zahraje, nic se nepokazí');
         await page.screenshot({ path: `${OUT}/99-santa-xylo.png` });
         first = false;

@@ -1,3 +1,4 @@
+import { isAvailable, SANTA_FROM } from './dates';
 import type { NpcKind, WorldId } from './worlds';
 
 /**
@@ -9,12 +10,14 @@ export interface NewsItem {
   id: string;
   world: WorldId;
   npcs: NpcKind[];
+  /** Ukázat až od tohoto dne (`RRRR-MM-DD`, místní čas). */
+  from?: string;
 }
 
 export const NEWS: NewsItem[] = [
   { id: 'ice-trio', world: 'ice', npcs: ['devil', 'nicholas', 'angel'] },
   { id: 'tooth-fairy', world: 'island', npcs: ['toothFairy'] },
-  { id: 'santa', world: 'pirate', npcs: ['santa'] },
+  { id: 'santa', world: 'pirate', npcs: ['santa'], from: SANTA_FROM },
 ];
 
 /** Kolikrát se novinka ukáže. */
@@ -25,8 +28,9 @@ export const NEWS_MAX = 2;
 export type NewsSeen = Record<string, number>;
 
 /** Co ukázat při tomto spuštění: nejnovější novinky, které se ještě neukázaly 5×. */
-export function newsToShow(seen: NewsSeen, all: NewsItem[] = NEWS): NewsItem[] {
+export function newsToShow(seen: NewsSeen, all: NewsItem[] = NEWS, now: Date = new Date()): NewsItem[] {
   return [...all]
+    .filter((n) => isAvailable(n, now))
     .reverse()
     .filter((n) => (seen[n.id] ?? 0) < NEWS_SHOWS)
     .slice(0, NEWS_MAX);

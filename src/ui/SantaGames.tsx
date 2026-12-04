@@ -40,7 +40,7 @@ const PICS: Record<SantaGame, () => React.ReactElement> = {
 };
 
 /**
- * „Pomoz Santovi“ – Santa Claus na Pirátském ostrově. Nejdřív výběr ze tří her obrázkem:
+ * „Pomoz Santovi“ – Santa Klaus na Pirátském ostrově. Nejdřív výběr ze tří her obrázkem:
  * oprav saně, závod na saních, xylofon (Rolničky). Každá hra má ✖, 🔄 a po výhře velké ✔.
  */
 export function SantaGames({ game }: { game: GameController }) {

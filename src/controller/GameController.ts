@@ -25,6 +25,7 @@ import {
 import { DEFAULT_SETTINGS, HINT_DELAY_MS, type Settings } from '../game/settings';
 import { loadFromStorage, loadNewsSeen, saveNewsSeen, saveToStorage } from '../game/storage';
 import { markNewsShown, newsToShow, NEWS, type NewsItem } from '../game/news';
+import { isAvailable } from '../game/dates';
 import {
   adjacentQuestionBox,
   bridgeProgress,
@@ -81,7 +82,7 @@ export const NPC_GAME = {
   nicholas: 'whack',
   angel: 'whack',
   toothFairy: 'teeth',
-  // Santa Claus na Pirátském ostrově: tři hry „Pomoz Santovi“ (saně, závod, xylofon)
+  // Santa Klaus na Pirátském ostrově: tři hry „Pomoz Santovi“ (saně, závod, xylofon)
   santa: 'santa',
 } as const;
 /** Trojice z Ledového království – po výhře mají srdíčka všichni tři. */
@@ -251,6 +252,10 @@ export class GameController {
     window.addEventListener('pagehide', this.saveNow);
     // Každý dotyk je uživatelské gesto – iOS v něm dovolí znovu zapnout uspaný zvuk.
     window.addEventListener('pointerdown', () => this.snapshot.started && this.sfx.wake(), { capture: true });
+    // iOS smí uspaný zvuk (např. po předčítání) probudit jen v „opravdovém“ gestu – zvednutí prstu
+    // nebo kliknutí, ne při položení prstu. Hry reagující už na položení prstu (xylofon) by jinak mlčely.
+    for (const ev of ['touchend', 'click'])
+      window.addEventListener(ev, () => this.snapshot.started && this.sfx.wake(), { capture: true, passive: true });
     document.addEventListener('visibilitychange', this.onVisibility);
   }
 
@@ -298,9 +303,12 @@ export class GameController {
     def.fixtures?.(this.world);
     view.setTheme(def.theme);
     this.animals.clear();
-    for (const a of def.animals) this.animals.set(a.kind, view.addAnimal(a.kind, a.pos));
+    // postavy „od určitého dne“ (Santa Klaus od 6. 12.); v testovacím režimu jsou vidět vždy
+    const now = new Date();
+    const here = (x: { from?: string }) => this.testHooks || isAvailable(x, now);
+    for (const a of def.animals.filter(here)) this.animals.set(a.kind, view.addAnimal(a.kind, a.pos));
     this.npcs.clear();
-    for (const n of def.npcs) {
+    for (const n of def.npcs.filter(here)) {
       const npc = view.addAnimal(n.kind, n.pos);
       const [fx, fz] = n.face ?? [-1, 0]; // výchozí: čelem ke středu ostrova
       npc.faceTowards({ x: n.pos.x + fx, y: 1, z: n.pos.z + fz });
@@ -310,7 +318,7 @@ export class GameController {
     for (const k of GAME_NPCS) if (k !== 'snowman') this.npcs.get(k)?.setBubble('alert');
     this.npcs.get('singer')?.setBubble('notes');
     // ozdoby (terč u lukostřelce)
-    this.props = (def.props ?? []).map((p) => {
+    this.props = (def.props ?? []).filter(here).map((p) => {
       const a = view.addAnimal(p.kind, p.pos);
       const [fx, fz] = p.face ?? [1, 0];
       a.faceTowards({ x: p.pos.x + fx, y: 1, z: p.pos.z + fz });

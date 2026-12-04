@@ -462,9 +462,9 @@ const cs = {
       done: 'Výborně! Deset hvězdiček! Mikuláš ti děkuje.',
     },
     santa: {
-      name: 'Santa Claus',
-      tapNeedsFriend: 'Santa Claus mává a potřebuje pomoct! Pošli k němu Ondru nebo Lauru.',
-      hello: 'Ho ho ho! Ahoj, já jsem Santa Claus. Se saněmi jsem tu havaroval a sobi mi utekli. Pomůžeš mi?',
+      name: 'Santa Klaus',
+      tapNeedsFriend: 'Santa Klaus mává a potřebuje pomoct! Pošli k němu Ondru nebo Lauru.',
+      hello: 'Ho ho ho! Ahoj, já jsem Santa Klaus. Se saněmi jsem tu havaroval a sobi mi utekli. Pomůžeš mi?',
       sleigh: 'To jsou Santovy rozbité saně. Santa stojí hned vedle a mává – pošli k němu Ondru nebo Lauru.',
       done: 'Ho ho ho! Děkuju, moc jsi mi pomohl!',
     },
@@ -501,7 +501,7 @@ const cs = {
   },
 
   /** Pexeso kostlivce Kostíka. */
-  /** Tři hry u Santy Clause na Pirátském ostrově. */
+  /** Tři hry u Santy Klause na Pirátském ostrově. */
   santa: {
     pick: 'Ho ho ho! S čím mi pomůžeš? Opravit saně, závod na saních, nebo zahrát na xylofon?',
     games: ['Oprav saně', 'Závod na saních', 'Xylofon'],
@@ -573,7 +573,7 @@ const cs = {
     items: {
       'ice-trio': 'V Ledovém království kousek od loďky na vás čeká čertík, Mikuláš a anděl. Najděte je – čeká vás nová hra!',
       'tooth-fairy': 'Na ostrově s hradem poletuje Zoubková víla. Najděte ji – čeká vás nová hra s kartáčkem!',
-      santa: 'Na Pirátském ostrově havaroval Santa Claus se saněmi a sobi mu utekli. Najděte ho – čekají vás tři nové hry!',
+      santa: 'Na Pirátském ostrově havaroval Santa Klaus se saněmi a sobi mu utekli. Najděte ho – čekají vás tři nové hry!',
     } as Record<string, string>,
   },
   whack: {

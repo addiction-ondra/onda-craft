@@ -957,7 +957,7 @@ function buildReindeer(light = false): Model {
   return { root: g, legs, arms: [], height: 1.45 };
 }
 
-/** Santa Claus – červený kabát s bílým lemem, pásek, bílý vous, čepice s bambulí; mává (potřebuje pomoct). */
+/** Santa Klaus – červený kabát s bílým lemem, pásek, bílý vous, čepice s bambulí; mává (potřebuje pomoct). */
 function buildSanta(): Model {
   const g = new THREE.Group();
   const coat = '#e03131';

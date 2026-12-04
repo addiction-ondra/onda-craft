@@ -13,7 +13,9 @@ Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLA
 
 ## Co umí verze 0.19
 
-- **Santa Claus na Pirátském ostrově**: ztroskotal tu se saněmi (rozbité saně s vysypanými dárky stojí na okraji
+- Zvuk xylofonu (a dalších her) se na iPadu probudí i po předčítání – stačí ťuknout.
+
+- **Santa Klaus na Pirátském ostrově** (překvapení – objeví se až od 6. 12. 2026, do té doby není vidět ani on, ani saně, sobi a novinka): ztroskotal tu se saněmi (rozbité saně s vysypanými dárky stojí na okraji
   ostrova), stojí u nich, mává a má nad hlavou „!!“. Jeho dva sobi – Kopýtko a Jiskra – se toulají po ostrově.
   Okno „Nová postava!“ dětem při prvních 5 spuštěních ukáže, kde Santu najdou.
 - Tři hry **„Pomoz Santovi“** (výběr obrázkem, každá má ✖, 🔄 a po výhře velké ✔, žádná prohra):

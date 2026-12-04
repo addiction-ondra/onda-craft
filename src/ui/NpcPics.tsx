@@ -114,7 +114,7 @@ export function KazikPic() {
   );
 }
 
-/** Santa Claus – červená čepice s bambulí, velký bílý vous, růžové tváře. */
+/** Santa Klaus – červená čepice s bambulí, velký bílý vous, růžové tváře. */
 export function SantaPic() {
   return (
     <svg viewBox="0 0 100 100" className="whack-pic" aria-hidden>

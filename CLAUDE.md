@@ -88,6 +88,8 @@ Před commitem vždy: `npm run lint && npm test && npm run build`.
   Santa (Pirátský ostrov, `ui/SantaGames.tsx`): výběr ze 3 her – oprava saní (`game/sleighFix.ts`), závod na saních
   (`game/sleighRace.ts`, náraz jen odhodí na volnou stopu), xylofon Rolničky (`game/xylophone.ts`, tóny přes `playNote`).
   Sobi jsou zvířátka `reindeer`/`reindeer2` (toulají se), rozbité saně jsou ozdoba `sleigh` (ťuknutí pošle dítě k Santovi).
+- Postavy/novinky „od určitého dne“: pole `from: 'RRRR-MM-DD'` u `NpcSpec`/`PropSpec`/`AnimalSpec`/`NewsItem` (`game/dates.ts`,
+  Santa Klaus od `SANTA_FROM` = 6. 12. 2026). V testech `?test` jsou vidět vždy; česky vždy „Santa Klaus“.
 - Nová postava ⇒ přidat záznam NA KONEC `NEWS` (`game/news.ts`), větu do `news.items` (`cs.ts`, `en.ts`)
   a obrázek do `NPC_PIC` (`ui/NpcPics.tsx`). Okno „Nová postava!“ se pak samo ukáže při prvních 5 spuštěních
   (počítadlo v LocalStorage pod `ondacraft:news`, mimo uložení hry; v testech `?test` se neukazuje).

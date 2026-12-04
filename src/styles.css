@@ -3477,3 +3477,579 @@ h3 {
   font-size: clamp(54px, 12vmin, 96px);
   line-height: 1;
 }
+
+/* ------------------------------------------------------------ Santa Claus: tři hry */
+
+.santa-picker .sling-level {
+  min-height: clamp(120px, 24vmin, 190px);
+  justify-content: center;
+}
+
+.santa-pick-emoji {
+  font-size: clamp(46px, 10vmin, 84px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.santa-pick-svg {
+  width: clamp(90px, 18vmin, 150px);
+  height: auto;
+}
+
+.fix-svg,
+.race-canvas {
+  width: min(100%, calc((100vh - 250px) * 900 / 560));
+  height: auto;
+  border-radius: 16px;
+  touch-action: none;
+  box-shadow: inset 0 0 0 3px #a5d8ff;
+}
+
+.fix-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.fix-svg {
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fix-part {
+  cursor: grab;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fix-part.dragging {
+  transition: none;
+  cursor: grabbing;
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+
+.fix-part.hint,
+.fix-ghost.hint,
+.fix-ghost.target {
+  animation: fix-pulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes fix-pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* obrys chybějícího dílu: bílý, přerušovaný, jemně svítí */
+.fix-ghost * {
+  fill: rgba(255, 255, 255, 0.35) !important;
+  stroke: #fff !important;
+  stroke-dasharray: 9 6;
+}
+.fix-ghost {
+  opacity: 0.85;
+  pointer-events: none;
+}
+.fix-ghost .smoke,
+.fix-ghost .lantern-glow,
+.fix-part .smoke,
+.fix-part .lantern-glow {
+  display: none;
+}
+
+.fix-hand {
+  pointer-events: none;
+}
+
+/* saně bez lyžin leží nakřivo na zemi; s lyžinami se narovnají */
+.fix-sleigh {
+  transform-box: view-box;
+  transform-origin: 430px 340px;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fix-sleigh.broken {
+  transform: rotate(-6deg) translateY(18px);
+}
+
+.fix-placed.just {
+  animation: fix-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes fix-pop {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* co položený díl dělá */
+.fix-placed .prop-blades {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 0.35s linear infinite;
+}
+.fix-placed .smoke circle {
+  fill: rgba(233, 236, 239, 0.9);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fix-smoke 1.8s ease-out infinite;
+}
+.fix-placed .smoke circle:nth-child(2) {
+  animation-delay: 0.6s;
+}
+.fix-placed .smoke circle:nth-child(3) {
+  animation-delay: 1.2s;
+}
+@keyframes fix-smoke {
+  from {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(18px, -70px) scale(1.6);
+    opacity: 0;
+  }
+}
+.fix-placed .stove-glow {
+  animation: fix-pulse 0.7s ease-in-out infinite alternate;
+}
+.fix-placed .lantern-glow {
+  opacity: 0.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fix-glow 1.2s ease-in-out infinite alternate;
+}
+.fix-placed .lantern-glass {
+  fill: #ffe066;
+}
+@keyframes fix-glow {
+  from {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0.55;
+    transform: scale(1.1);
+  }
+}
+.fix-placed .bell {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: fix-swing 0.5s ease-in-out infinite alternate;
+}
+.fix-placed .bell-1 {
+  animation-delay: 0.2s;
+}
+@keyframes fix-swing {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+.fix-placed .part-sack {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fix-wiggle 1.4s ease-in-out infinite;
+}
+@keyframes fix-wiggle {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+  80% {
+    transform: rotate(-5deg) translateY(-4px);
+  }
+  90% {
+    transform: rotate(5deg);
+  }
+}
+.fix-placed.on-runners .part-runners {
+  animation: fix-shine 1.6s ease-in-out infinite;
+}
+@keyframes fix-shine {
+  50% {
+    filter: brightness(1.35);
+  }
+}
+
+.santa-wave {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fix-swing 0.45s ease-in-out infinite alternate;
+}
+
+/* sobi přiběhnou zprava, pak celé spřežení vzlétne */
+.fix-deer {
+  transition: transform 1s ease-out;
+}
+.fix-deer.away {
+  transform: translateX(420px);
+}
+.fix-deer.here .rd-legs {
+  animation: fix-pulse 0.2s linear 5 alternate;
+}
+.fix-team.fly {
+  animation: fix-fly 2.6s ease-in forwards;
+}
+@keyframes fix-fly {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(40px, -30px);
+  }
+  100% {
+    transform: translate(200px, -30px) scale(0.6);
+  }
+}
+.fix-sparkles text {
+  animation: fix-pulse 0.5s ease-in-out infinite alternate;
+}
+
+/* závod na saních */
+.race-hud {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 640px);
+}
+.race-track {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  margin: 18px 30px 18px 20px;
+  border-radius: 999px;
+  background: #d0ebff;
+  box-shadow: inset 0 0 0 2px #74c0fc;
+}
+.race-sled {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -55%);
+  font-size: 34px;
+  transition: left 0.3s linear;
+}
+.race-flag {
+  position: absolute;
+  right: -30px;
+  top: 50%;
+  transform: translateY(-60%);
+  font-size: 34px;
+}
+.race-stars {
+  font-size: clamp(22px, 4vmin, 30px);
+  font-weight: 800;
+  min-width: 80px;
+}
+
+/* xylofon */
+.xylo-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.xylo-melody {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: #f1f3f5;
+}
+.xylo-ear {
+  font-size: 34px;
+  animation: fix-pulse 0.6s ease-in-out infinite alternate;
+}
+.xylo-note {
+  border-radius: 50%;
+  opacity: 0.35;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.xylo-note.played {
+  opacity: 1;
+}
+.xylo-note.now {
+  opacity: 1;
+  transform: scale(1.25);
+  outline: 4px solid #fff;
+  box-shadow: 0 0 0 7px #ffd43b;
+  animation: xylo-bob 0.6s ease-in-out infinite alternate;
+}
+@keyframes xylo-bob {
+  to {
+    transform: scale(1.4) translateY(-4px);
+  }
+}
+.xylo-stage {
+  position: relative;
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 20px);
+  width: 100%;
+  height: min(46vh, 330px);
+}
+.xylo {
+  position: relative;
+  flex: 1;
+  max-width: 640px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1vw, 10px);
+  padding: 0 10px;
+}
+.xylo-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  border-radius: 7px;
+  background: #8b5a2b;
+  transform: rotate(-4deg);
+  z-index: 0;
+}
+.xylo-rail.top {
+  top: 28%;
+}
+.xylo-rail.bottom {
+  top: 70%;
+  transform: rotate(4deg);
+}
+.xylo-bar {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border: none;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 -8px 0 rgba(0, 0, 0, 0.18),
+    inset 0 6px 0 rgba(255, 255, 255, 0.35),
+    0 4px 8px rgba(0, 0, 0, 0.2);
+  z-index: 1;
+  touch-action: none;
+  transition:
+    transform 0.08s,
+    filter 0.15s;
+}
+.xylo-bar:active {
+  transform: scale(0.96) translateY(3px);
+}
+.xylo-bar.lit {
+  filter: brightness(1.4);
+  transform: scale(1.06);
+  box-shadow:
+    0 0 0 5px #fff,
+    0 0 28px 10px rgba(255, 236, 153, 0.95);
+}
+.xylo-bar.next {
+  animation: xylo-next 0.7s ease-in-out infinite alternate;
+  box-shadow:
+    0 0 0 5px #fff,
+    0 0 0 10px #ffd43b,
+    0 0 26px 12px rgba(255, 212, 59, 0.8);
+  z-index: 2;
+}
+@keyframes xylo-next {
+  to {
+    transform: translateY(-8px) scale(1.04);
+  }
+}
+.xylo-nail {
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: #dee2e6;
+  box-shadow: inset 0 -2px 0 #868e96;
+}
+.xylo-nail.top {
+  top: 10%;
+}
+.xylo-nail.bottom {
+  bottom: 10%;
+}
+/* palička poskakuje nad svítící destičkou */
+.xylo-mallet {
+  position: absolute;
+  left: 50%;
+  top: -64px;
+  width: 8px;
+  height: 64px;
+  margin-left: 6px;
+  border-radius: 4px;
+  background: #8b5a2b;
+  transform-origin: 50% 100%;
+  transform: rotate(-24deg);
+  animation: xylo-mallet 0.7s ease-in-out infinite;
+  height: 44px;
+  top: -44px;
+  pointer-events: none;
+}
+.xylo-mallet-head {
+  position: absolute;
+  top: -14px;
+  left: -10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f8f9fa;
+  box-shadow: inset 0 -4px 0 #ced4da;
+}
+@keyframes xylo-mallet {
+  0%,
+  100% {
+    transform: rotate(-30deg) translateY(-12px);
+  }
+  50% {
+    transform: rotate(-8deg) translateY(10px);
+  }
+}
+.xylo-float {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  font-size: 34px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  animation: xylo-float 0.9s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes xylo-float {
+  from {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-30%, -90px);
+    opacity: 0;
+  }
+}
+.xylo-gadget {
+  width: clamp(64px, 11vmin, 96px);
+  height: clamp(96px, 17vmin, 144px);
+  padding: 0;
+  border: none;
+  background: none;
+  touch-action: none;
+}
+.xylo-gadget-svg {
+  width: 100%;
+  height: 100%;
+}
+.xylo-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.xylo-star {
+  width: clamp(64px, 10vmin, 84px);
+  height: clamp(64px, 10vmin, 84px);
+  padding: 0;
+  border: none;
+  background: none;
+  touch-action: none;
+}
+.xylo-gadget.poke-0,
+.xylo-star.poke-0 {
+  animation: xylo-shake-a 0.6s ease-in-out;
+}
+.xylo-gadget.poke-1,
+.xylo-star.poke-1 {
+  animation: xylo-shake-b 0.6s ease-in-out;
+}
+@keyframes xylo-shake-a {
+  20% {
+    transform: rotate(-18deg) scale(1.1);
+  }
+  40% {
+    transform: rotate(16deg);
+  }
+  60% {
+    transform: rotate(-12deg);
+  }
+  80% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes xylo-shake-b {
+  20% {
+    transform: rotate(18deg) scale(1.1);
+  }
+  40% {
+    transform: rotate(-16deg);
+  }
+  60% {
+    transform: rotate(12deg);
+  }
+  80% {
+    transform: rotate(-8deg);
+  }
+}
+
+/* telefon na šířku: menší hlavička, vše na výšku obrazovky */
+@media (max-height: 480px) {
+  .santa-card {
+    padding-top: 12px;
+    gap: 6px;
+  }
+  .santa-card .puzzle-head {
+    display: none;
+  }
+  .santa-card .fix-svg,
+  .santa-card .race-canvas {
+    width: min(100%, calc((100vh - 150px) * 900 / 560));
+  }
+  .santa-card .race-hud {
+    width: min(70%, 520px);
+  }
+  .santa-card .race-track {
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+  .santa-card .xylo-stage {
+    height: calc(100vh - 230px);
+  }
+  .santa-card .xylo-star {
+    width: 52px;
+    height: 52px;
+  }
+  .santa-card .xylo-gadget {
+    height: 96px;
+  }
+  .santa-card .xylo-melody {
+    min-height: 44px;
+  }
+  .santa-card .go-btn {
+    min-height: 56px;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

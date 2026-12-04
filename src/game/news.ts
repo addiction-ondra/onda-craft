@@ -14,6 +14,7 @@ export interface NewsItem {
 export const NEWS: NewsItem[] = [
   { id: 'ice-trio', world: 'ice', npcs: ['devil', 'nicholas', 'angel'] },
   { id: 'tooth-fairy', world: 'island', npcs: ['toothFairy'] },
+  { id: 'santa', world: 'pirate', npcs: ['santa'] },
 ];
 
 /** Kolikrát se novinka ukáže. */

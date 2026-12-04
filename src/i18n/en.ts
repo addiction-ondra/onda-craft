@@ -90,6 +90,8 @@ export const EN: Strings = {
       dog: "Woof woof! I'm Freny the bulldog.",
       sheep: "Baa! I'm a little sheep.",
       chick: "Cheep cheep! I'm a little chick.",
+      reindeer: "I'm Hoofy the reindeer! Santa's sleigh is broken. Will you help him?",
+      reindeer2: "I'm Sparky the reindeer! We run around the island until Santa fixes the sleigh.",
     },
   },
 
@@ -458,12 +460,21 @@ export const EN: Strings = {
       hello: 'Hello, I am Saint Nicholas! Little devils are hiding in the snow. Can you catch them? Leave me and the angel alone!',
       done: 'Well done! Ten stars! Saint Nicholas thanks you.',
     },
+    santa: {
+      name: 'Santa Claus',
+      tapNeedsFriend: 'Santa Claus is waving and needs help! Send Ondra or Laura to him.',
+      hello: 'Ho ho ho! Hello, I am Santa Claus. My sleigh crashed here and my reindeer ran away. Will you help me?',
+      sleigh: "That is Santa's broken sleigh. Santa is standing right next to it and waving – send Ondra or Laura to him.",
+      done: 'Ho ho ho! Thank you, you helped me a lot!',
+    },
     toothFairy: {
       name: 'Tooth fairy',
       tapNeedsFriend: 'The tooth fairy is flying by the castle! Send Ondra or Laura to her.',
       hello: 'Hello, I am the tooth fairy! Little Cavvy makes brown spots on teeth. Will you help me brush them clean?',
-      helloLaura: 'Hello Laura! Thank you so much for the tooth you gave me. I can see you take good care of your teeth! Will you help me clean the teeth from Cavvy?',
-      helloOndra: 'Hello Ondra! Can you brush your teeth nicely? Show me! Little Cavvy makes brown spots on teeth – will you brush them away?',
+      helloLaura:
+        'Hello Laura! Thank you so much for the tooth you gave me. I can see you take good care of your teeth! Will you help me clean the teeth from Cavvy?',
+      helloOndra:
+        'Hello Ondra! Can you brush your teeth nicely? Show me! Little Cavvy makes brown spots on teeth – will you brush them away?',
       done: 'The teeth are clean and shiny! Cavvy ran away. Thank you, well done!',
     },
     angel: {
@@ -491,6 +502,56 @@ export const EN: Strings = {
     },
   },
 
+  santa: {
+    pick: 'Ho ho ho! What will you help me with? Fix the sleigh, a sleigh race, or play the xylophone?',
+    games: ['Fix the sleigh', 'Sleigh race', 'Xylophone'],
+    other: 'Another game',
+    fix: {
+      start: 'The sleigh is broken! Take a part from below and drag it to the glowing spot on the sleigh.',
+      placed: {
+        runners: 'The runners are back! The sleigh stands straight.',
+        propeller: 'Vroom! The propeller is spinning!',
+        chimney: 'The little stove is warm and the chimney is puffing!',
+        lantern: 'The lantern is shining!',
+        bells: 'Jingle jingle! The bells are ringing!',
+        sack: 'The sack of presents is back on the sleigh!',
+      } as Record<string, string>,
+      wrong: 'This part goes somewhere else. Look for the glowing spot with the same shape.',
+      idle: 'Look, this part goes here.',
+      done: 'The sleigh is fixed! The reindeer are ready and off we fly! Ho ho ho!',
+      parts: {
+        runners: 'Runners',
+        propeller: 'Propeller',
+        chimney: 'Chimney',
+        lantern: 'Lantern',
+        bells: 'Bells',
+        sack: 'Sack of presents',
+      } as Record<string, string>,
+    },
+    race: {
+      pick: 'How fast shall we go? Slowly, faster, or very fast?',
+      levels: ['Slowly', 'Faster', 'Very fast'],
+      start: 'Off we go! Move your finger left and right and steer around the snowmen. Collect the stars!',
+      star: ['A star!', 'Got it!', 'Great!'],
+      bump: ['Bump! No problem, off we go.', 'Whoops! The reindeer put us back on the track.', 'Wheee! Keep going.'],
+      finish: 'Finish! We made it! Ho ho ho!',
+      left: 'Left',
+      right: 'Right',
+    },
+    xylo: {
+      start: "Let's play Jingle Bells! First listen, then tap the bar that is glowing.",
+      listen: 'Listen…',
+      yourTurn: 'Your turn! Tap the glowing bar.',
+      phrase: ['Lovely!', 'Great, you play like a musician!', 'Super! Next part.'],
+      hint: 'Tap the bar that is glowing and jumping.',
+      done: 'You played the whole Jingle Bells! Ho ho ho, what a lovely concert!',
+      again: 'Listen again',
+      bell: 'Little bell',
+      jingle: 'Sleigh bells',
+      star: 'Star',
+      bar: 'Bar',
+    },
+  },
   teeth: {
     pick: 'Choose the teeth! A few teeth, more teeth, or a whole mouth full of teeth?',
     levels: ['Six teeth', 'Ten teeth', 'Twelve teeth'],
@@ -510,8 +571,10 @@ export const EN: Strings = {
     many: 'New friends!',
     ok: 'Let us find them!',
     items: {
-      'ice-trio': 'In the Ice Kingdom, near the boat, a little devil, Saint Nicholas and an angel are waiting for you. Find them – a new game is waiting!',
+      'ice-trio':
+        'In the Ice Kingdom, near the boat, a little devil, Saint Nicholas and an angel are waiting for you. Find them – a new game is waiting!',
       'tooth-fairy': 'The tooth fairy is flying on the castle island. Find her – a new toothbrush game is waiting!',
+      santa: 'Santa Claus crashed his sleigh on the Pirate Island and his reindeer ran away. Find him – three new games are waiting!',
     } as Record<string, string>,
   },
   whack: {
@@ -897,6 +960,7 @@ export const EN: Strings = {
       platform: '🦄 Rainbow Path (island)',
       whack: '😈 Little devils in the snow (Ice Kingdom)',
       teeth: '🦷 Shiny teeth (tooth fairy)',
+      santa: '🎅 Help Santa (Pirate Island)',
       news: '✨ New friends window',
       travel: '⛵ Boat trip',
     },

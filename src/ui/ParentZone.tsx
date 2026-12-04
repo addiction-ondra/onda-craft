@@ -63,14 +63,34 @@ function Gate({ onPass }: { onPass: () => void }) {
           </button>
         ))}
         <button onClick={back} aria-label={CS.ui.gateBack}>
-          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            width="30"
+            height="30"
+            aria-hidden
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M9 14 4 9l5-5" />
             <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
           </svg>
         </button>
         <button onClick={() => press('0')}>0</button>
         <button onClick={() => check(value)} aria-label={CS.ui.gateOk}>
-          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            width="30"
+            height="30"
+            aria-hidden
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <rect x="4" y="11" width="16" height="10" rx="2" />
             <path d="M8 11V7a4 4 0 0 1 7.5-2" />
           </svg>
@@ -284,6 +304,9 @@ function TestMode({ game, ui }: Props) {
             </button>
             <button className="text-btn" data-test="teeth" onClick={() => game.testOpen('teeth')}>
               {t.teeth}
+            </button>
+            <button className="text-btn" data-test="santa" onClick={() => game.testOpen('santa')}>
+              {t.santa}
             </button>
             <button className="text-btn" data-test="news" onClick={() => game.testOpen('news')}>
               {t.news}

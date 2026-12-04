@@ -11,6 +11,22 @@ ovečkou a kuřátkem. Ovládání dotykem, minimum textu, české hlasové poky
 
 Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLAUDE.md)
 
+## Co umí verze 0.19
+
+- **Santa Claus na Pirátském ostrově**: ztroskotal tu se saněmi (rozbité saně s vysypanými dárky stojí na okraji
+  ostrova), stojí u nich, mává a má nad hlavou „!!“. Jeho dva sobi – Kopýtko a Jiskra – se toulají po ostrově.
+  Okno „Nová postava!“ dětem při prvních 5 spuštěních ukáže, kde Santu najdou.
+- Tři hry **„Pomoz Santovi“** (výběr obrázkem, každá má ✖, 🔄 a po výhře velké ✔, žádná prohra):
+  1. **Oprav saně** – 6 dílů (lyžiny, vrtulka, komínek, pytel s dárky, lucerna, rolničky) se přetahuje na svítící
+     obrysy. Každý díl po položení ožije (vrtulka se točí, komínek kouří, lucerna svítí, rolničky cinkají…);
+     díl na cizím místě se jen vrátí. Nakonec přiběhnou sobi, Santa si sedne a saně vzlétnou.
+  2. **Závod na saních** – pohled zezadu na saně se soby, ledová cesta pod polární září. Prst posouvá saně doleva
+     a doprava, vyhýbá se sněhulákům, ledovým kostkám a hromádkám sněhu a sbírá hvězdičky. Po nárazu se saně
+     zatočí a sobi je vrátí na volnou stopu. 3 rychlosti, ukazatel cesty k cílové vlajce, bez časomíry.
+  3. **Xylofon** – Rolničky, rolničky po 4 kouscích: Santa kousek předehraje (destičky se rozsvěcují), pak dítě
+     ťuká na destičku, která svítí a nad kterou skáče palička. Jiná destička jen zazní. Na konci zahraje xylofon
+     celou písničku s rolničkami. Vychytávky: rolničky, zvoneček a hvězdička (kouzelný běh po destičkách).
+
 ## Co umí verze 0.18
 
 - **Lukostřelba má dvě hry**: po ťuknutí na lukostřelce Tomíka si děti vyberou obrázkem 🎯 terč (původní hra)

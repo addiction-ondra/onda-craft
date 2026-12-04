@@ -1597,11 +1597,13 @@ async function fairyFlow() {
       await page.getByRole('button', { name: 'Hrát' }).click();
       await sleep(500);
       if (await page.locator('.news-card').count()) {
-        shown++;
+        // (po 5 spuštěních přijde na řadu starší novinka – počítáme tu nejnovější)
+        if (await page.locator('.news-item[data-id="santa"]').count()) shown++;
         if (run === 1) {
           ok(
-            (await page.locator('.news-item[data-id="tooth-fairy"]').count()) === 1,
-            'okno „Nová postava“: Zoubková víla s obrázkem a světem',
+            (await page.locator('.news-item[data-id="santa"]').count()) === 1 &&
+              (await page.locator('.news-item[data-id="tooth-fairy"]').count()) === 1,
+            'okno „Nové postavy“: Santa Claus a Zoubková víla s obrázkem a světem',
           );
           await page.screenshot({ path: `${OUT}/90-news.png` });
         }
@@ -1681,8 +1683,137 @@ async function fairyFlow() {
   await ctx.close();
 }
 
+// ============================================================================
+async function santaFlow() {
+  console.log('\nSanta Claus na Pirátském ostrově (iPad):');
+  const ctx = await browser.newContext({ ...devices['iPad (gen 7) landscape'], reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${BASE}/?test`);
+  await page.waitForFunction(() => !!window.__onda);
+  await page.getByRole('button', { name: 'Hrát' }).click();
+  await page.evaluate(() => window.__onda.controller.switchWorld('pirate'));
+  await page.waitForFunction(() => window.__onda.controller.getSnapshot().worldId === 'pirate', null, { timeout: 60000 });
+  await sleep(800);
+  const kinds = await page.evaluate(() => window.__onda.view.animals.map((a) => a.kind));
+  ok(
+    ['santa', 'sleigh', 'reindeer', 'reindeer2'].every((k) => kinds.includes(k)),
+    'na Pirátském ostrově je Santa, rozbité saně a dva sobi',
+  );
+  await page.screenshot({ path: `${OUT}/95-santa-world.png` });
+  await page.getByRole('button', { name: 'Ondra' }).click();
+  ok(await tapCreature(page, 'santa'), 'na Santu jde ťuknout');
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'santa', null, { timeout: 120000 })
+    .catch(() => {});
+  ok((await snap(page)).overlay?.kind === 'santa', 'Ondra došel k Santovi a otevřely se hry „Pomoz Santovi“');
+  ok((await page.locator('.santa-pick').count()) === 3, 'tři hry: saně, závod, xylofon');
+
+  // 1) oprava saní: přetáhnout všech 6 dílů na obrysy
+  await page.locator('[data-game="fix"]').click();
+  const svg = await page.locator('.fix-svg').boundingBox();
+  const at = (x, y) => ({ x: svg.x + (x / 900) * svg.width, y: svg.y + (y / 560) * svg.height });
+  const parts = [
+    [95, 490, 430, 352],
+    [235, 490, 205, 235],
+    [375, 490, 300, 140],
+    [515, 490, 445, 165],
+    [655, 490, 628, 128],
+    [800, 490, 690, 262],
+  ];
+  // nejdřív díl na cizí místo – vrátí se zpátky
+  {
+    const a = at(95, 490);
+    const c = at(628, 128 + 30);
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(c.x, c.y, { steps: 6 });
+    await page.mouse.up();
+    await sleep(200);
+  }
+  ok((await page.locator('.fix-wrap').getAttribute('data-placed')) === '0', 'oprava saní: díl na cizím místě se vrátí (bez trestu)');
+  for (const [fx, fy, tx, ty] of parts) {
+    const a = at(fx, fy);
+    const c = at(tx, ty + 30);
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(c.x, c.y, { steps: 6 });
+    await page.mouse.up();
+    await sleep(250);
+    if (fx === 375) await page.screenshot({ path: `${OUT}/96-santa-fix.png` });
+  }
+  ok((await page.locator('.fix-wrap').getAttribute('data-placed')) === '6', 'oprava saní: všech šest dílů na místě');
+  await page.waitForSelector('.fix-wrap[data-phase="won"] .sling-done', { timeout: 15000 }).catch(() => {});
+  ok(await page.locator('.sling-done').isVisible(), 'oprava saní: sobi přiběhli, saně vzlétly – velké ✔');
+  await page.screenshot({ path: `${OUT}/97-santa-fix-done.png` });
+
+  // 2) závod na saních
+  await page.getByRole('button', { name: 'Jiná hra' }).click();
+  await page.locator('[data-game="race"]').click();
+  ok((await page.locator('.race-levels .sling-level').count()) === 3, 'závod: tři rychlosti');
+  await page.locator('.race-levels [data-level="1"]').click();
+  await page.waitForFunction(() => !!window.__race);
+  // sněhulák přímo před saněmi → náraz, saně se vrátí na volnou stopu
+  await page.evaluate(() => {
+    const v = window.__race;
+    v.s = { ...v.s, dist: 10, items: [{ id: 900, z: 17, x: v.s.x, kind: 'snowman', hit: false }, ...v.s.items] };
+  });
+  await page.waitForFunction(() => window.__race.s.bumps >= 1, null, { timeout: 20000 }).catch(() => {});
+  ok((await page.evaluate(() => window.__race.s.bumps)) >= 1, 'závod: náraz do sněhuláka saně odhodí');
+  await page.waitForFunction(() => window.__race.s.crashT === null, null, { timeout: 20000 }).catch(() => {});
+  await page.screenshot({ path: `${OUT}/98-santa-race.png` });
+  // prst vpravo → saně jedou doprava
+  const rc = await page.locator('.race-canvas').boundingBox();
+  await page.mouse.move(rc.x + rc.width * 0.85, rc.y + rc.height * 0.8);
+  await page.mouse.down();
+  await page.waitForFunction(() => window.__race.s.x > 0.5, null, { timeout: 15000 }).catch(() => {});
+  await page.mouse.up();
+  ok((await page.evaluate(() => window.__race.s.x)) > 0.5, 'závod: prst vpravo – saně jedou doprava');
+  await page.evaluate(() => {
+    const v = window.__race;
+    v.s = { ...v.s, dist: 615, items: [] };
+  });
+  await page.waitForSelector('.race-canvas[data-won="1"]', { timeout: 30000 }).catch(() => {});
+  ok(await page.locator('.sling-done').isVisible(), 'závod: dojeli jsme do cíle – velké ✔');
+
+  // 3) xylofon: ťukat na svítící destičku, až zazní celé Rolničky
+  await page.getByRole('button', { name: 'Jiná hra' }).click();
+  await page.locator('[data-game="xylo"]').click();
+  ok((await page.locator('.xylo-bar').count()) === 8, 'xylofon: osm barevných destiček');
+  await page.locator('.gadget-jingle').click();
+  await page.locator('.gadget-bell').click();
+  await page.locator('.xylo-star').click();
+  const t0 = Date.now();
+  let first = true;
+  while (Date.now() - t0 < 150000) {
+    const ph = await page.locator('.xylo-wrap').getAttribute('data-phase');
+    if (ph === 'won' || ph === 'finale') break;
+    if (ph === 'play') {
+      if (first) {
+        // ťuknutí vedle nic nepokazí
+        await page.locator('.xylo-bar[data-bar="7"]').click();
+        ok((await page.locator('.xylo-wrap').getAttribute('data-idx')) === '0', 'xylofon: jiná destička jen zahraje, nic se nepokazí');
+        await page.screenshot({ path: `${OUT}/99-santa-xylo.png` });
+        first = false;
+      }
+      const n = page.locator('.xylo-bar.next');
+      if (await n.count()) await n.click();
+    }
+    await sleep(120);
+  }
+  await page.waitForSelector('.xylo-wrap[data-phase="won"] .sling-done', { timeout: 40000 }).catch(() => {});
+  ok(await page.locator('.sling-done').isVisible(), 'xylofon: celé Rolničky zahrané – velké ✔');
+  await page.locator('.sling-done').click();
+  ok(!(await snap(page)).overlay, '✔ zavře hru');
+  ok(errors.length === 0, `bez chyb v konzoli${errors.length ? ': ' + errors.join(' | ') : ''}`);
+  await ctx.close();
+}
+
 try {
-  if (process.env.ONLY === 'fairy') {
+  if (process.env.ONLY === 'santa') {
+    await santaFlow();
+  } else if (process.env.ONLY === 'fairy') {
     await fairyFlow();
   } else if (process.env.ONLY === 'test') {
     await testModeFlow();
@@ -1703,6 +1834,7 @@ try {
     await pirateFlow();
     await archeryFlow();
     await fairyFlow();
+    await santaFlow();
     await testModeFlow();
   }
 } catch (e) {

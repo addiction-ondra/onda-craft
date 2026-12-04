@@ -166,7 +166,7 @@ function bubbleMaterial(b: Exclude<Bubble, null>): THREE.SpriteMaterial {
   return m;
 }
 
-export type AnimalKind = 'dog' | 'sheep' | 'chick';
+export type AnimalKind = 'dog' | 'sheep' | 'chick' | 'reindeer' | 'reindeer2';
 export type NpcKind =
   | 'princess'
   | 'snowman'
@@ -183,7 +183,9 @@ export type NpcKind =
   | 'devil'
   | 'nicholas'
   | 'angel'
-  | 'toothFairy';
+  | 'toothFairy'
+  | 'santa'
+  | 'sleigh';
 export type CreatureKind = AnimalKind | CharacterId | NpcKind;
 export const isNpcKind = (k: CreatureKind): k is NpcKind =>
   k === 'princess' ||
@@ -201,7 +203,9 @@ export const isNpcKind = (k: CreatureKind): k is NpcKind =>
   k === 'devil' ||
   k === 'nicholas' ||
   k === 'angel' ||
-  k === 'toothFairy';
+  k === 'toothFairy' ||
+  k === 'santa' ||
+  k === 'sleigh';
 
 export const isCharacterKind = (k: CreatureKind): k is CharacterId => k === 'ondra' || k === 'lauriska';
 
@@ -455,7 +459,14 @@ function buildBoat(): Model {
   g.add(box(1.6, 0.12, 0.8, '#8b4513', 0, 0.3, 0));
   g.add(box(0.2, 0.2, 0.6, wood, 0.75, 0.38, 0)); // příď
   g.add(box(0.06, 1.2, 0.06, '#6b3f1d', 0, 0.9, 0)); // stěžeň
-  const sail = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.05, 1.45, 0), new THREE.Vector3(0.05, 0.5, 0), new THREE.Vector3(0.7, 0.55, 0)]), mat('#fff9db'));
+  const sail = new THREE.Mesh(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0.05, 1.45, 0),
+      new THREE.Vector3(0.05, 0.5, 0),
+      new THREE.Vector3(0.7, 0.55, 0),
+    ]),
+    mat('#fff9db'),
+  );
   (sail.material as THREE.Material).side = THREE.DoubleSide;
   sail.geometry.computeVertexNormals();
   g.add(sail);
@@ -555,7 +566,10 @@ function buildShip(): Model {
   const hull = '#8b4513';
   const dark = '#5c2b12';
   // moře pod lodí (ostrov stojí v moři)
-  const sea = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.1, 3.2), new THREE.MeshLambertMaterial({ color: '#3d8fe0', transparent: true, opacity: 0.85 }));
+  const sea = new THREE.Mesh(
+    new THREE.BoxGeometry(5.5, 0.1, 3.2),
+    new THREE.MeshLambertMaterial({ color: '#3d8fe0', transparent: true, opacity: 0.85 }),
+  );
   sea.position.y = -0.1;
   g.add(sea);
   g.add(box(3.6, 0.5, 1.3, hull, 0, 0.25, 0));
@@ -907,6 +921,128 @@ function buildRainbow(): Model {
   return { root, legs: [], arms: [], height: 1.75 };
 }
 
+/** Sob ze Santova spřežení – hnědý, světlé bříško, parohy, červený obojek se zlatou rolničkou (černý čumáček). */
+function buildReindeer(light = false): Model {
+  const g = new THREE.Group();
+  const fur = light ? '#b07a4a' : '#8b5a2b';
+  const belly = '#f1e3c6';
+  g.add(box(0.4, 0.36, 0.7, fur, 0, 0.5, 0));
+  g.add(box(0.3, 0.08, 0.5, belly, 0, 0.33, 0));
+  g.add(box(0.12, 0.12, 0.08, '#f8f9fa', 0, 0.62, -0.38)); // ocásek
+  // krk a hlava
+  g.add(box(0.2, 0.3, 0.2, fur, 0, 0.78, 0.3));
+  g.add(box(0.28, 0.26, 0.34, fur, 0, 0.98, 0.42));
+  g.add(box(0.18, 0.14, 0.14, belly, 0, 0.92, 0.6)); // čumák
+  g.add(box(0.08, 0.06, 0.04, '#343a40', 0, 0.96, 0.67)); // černý nos
+  g.add(box(0.05, 0.06, 0.02, EYE, -0.08, 1.04, 0.6));
+  g.add(box(0.05, 0.06, 0.02, EYE, 0.08, 1.04, 0.6));
+  for (const sx of [-1, 1]) {
+    g.add(box(0.06, 0.12, 0.04, fur, sx * 0.17, 1.08, 0.36)); // ouško
+    // parohy: kmen a dvě větvičky
+    g.add(box(0.05, 0.28, 0.05, '#d9b38c', sx * 0.1, 1.24, 0.4));
+    g.add(box(0.16, 0.05, 0.05, '#d9b38c', sx * 0.17, 1.3, 0.4));
+    g.add(box(0.05, 0.12, 0.05, '#d9b38c', sx * 0.24, 1.37, 0.4));
+    g.add(box(0.05, 0.1, 0.05, '#d9b38c', sx * 0.1, 1.42, 0.34));
+  }
+  // obojek s rolničkou
+  g.add(box(0.24, 0.06, 0.24, '#c92a2a', 0, 0.74, 0.3));
+  g.add(box(0.08, 0.08, 0.08, '#fcc419', 0, 0.68, 0.43));
+  const legs = [
+    limb(0.09, 0.32, 0.09, fur, -0.13, 0.33, 0.24, '#5c4033'),
+    limb(0.09, 0.32, 0.09, fur, 0.13, 0.33, -0.24, '#5c4033'),
+    limb(0.09, 0.32, 0.09, fur, 0.13, 0.33, 0.24, '#5c4033'),
+    limb(0.09, 0.32, 0.09, fur, -0.13, 0.33, -0.24, '#5c4033'),
+  ];
+  legs.forEach((l) => g.add(l));
+  return { root: g, legs, arms: [], height: 1.45 };
+}
+
+/** Santa Claus – červený kabát s bílým lemem, pásek, bílý vous, čepice s bambulí; mává (potřebuje pomoct). */
+function buildSanta(): Model {
+  const g = new THREE.Group();
+  const coat = '#e03131';
+  const white = '#f8f9fa';
+  const legs = [limb(0.15, 0.3, 0.16, coat, -0.12, 0.34, 0, '#212529'), limb(0.15, 0.3, 0.16, coat, 0.12, 0.34, 0, '#212529')];
+  legs.forEach((l) => g.add(l));
+  g.add(box(0.56, 0.5, 0.42, coat, 0, 0.6, 0)); // bříško
+  g.add(box(0.58, 0.08, 0.44, white, 0, 0.36, 0)); // lem kabátu
+  g.add(box(0.58, 0.08, 0.44, '#212529', 0, 0.62, 0)); // pásek
+  g.add(box(0.12, 0.1, 0.02, '#fcc419', 0, 0.62, 0.23)); // přezka
+  g.add(box(0.08, 0.36, 0.02, white, 0, 0.62, 0.22)); // bílý pruh
+  const armL = limb(0.13, 0.36, 0.14, coat, -0.34, 0.8, 0);
+  armL.rotation.z = -0.2;
+  armL.add(box(0.13, 0.06, 0.15, white, 0, -0.3, 0));
+  armL.add(box(0.11, 0.1, 0.12, '#212529', 0, -0.37, 0)); // rukavice
+  g.add(armL);
+  const armR = limb(0.13, 0.36, 0.14, coat, 0.34, 0.8, 0);
+  armR.add(box(0.13, 0.06, 0.15, white, 0, -0.3, 0));
+  armR.add(box(0.11, 0.1, 0.12, '#212529', 0, -0.37, 0));
+  g.add(armR);
+  // hlava, růžové tváře, velký bílý vous
+  g.add(box(0.38, 0.34, 0.34, SKIN, 0, 1.03, 0));
+  g.add(box(0.06, 0.06, 0.02, EYE, -0.08, 1.09, 0.175));
+  g.add(box(0.06, 0.06, 0.02, EYE, 0.08, 1.09, 0.175));
+  g.add(box(0.07, 0.05, 0.02, '#ff8787', -0.14, 1.02, 0.175));
+  g.add(box(0.07, 0.05, 0.02, '#ff8787', 0.14, 1.02, 0.175));
+  g.add(box(0.07, 0.06, 0.04, '#ffa8a8', 0, 1.03, 0.19)); // nos
+  g.add(box(0.42, 0.3, 0.08, white, 0, 0.86, 0.15)); // vous
+  g.add(box(0.28, 0.05, 0.04, white, 0, 0.98, 0.2)); // knír
+  // čepice s bambulí (trochu nakřivo)
+  g.add(box(0.42, 0.08, 0.38, white, 0, 1.22, 0));
+  const hat = new THREE.Group();
+  hat.position.set(0, 1.26, 0);
+  hat.rotation.z = -0.35;
+  hat.add(box(0.32, 0.18, 0.3, coat, 0, 0.09, 0));
+  hat.add(box(0.2, 0.14, 0.2, coat, 0.04, 0.24, 0));
+  hat.add(box(0.12, 0.12, 0.12, white, 0.08, 0.36, 0));
+  g.add(hat);
+  return { root: g, legs: [], arms: [], height: 1.65, wave: armR };
+}
+
+/** Santovy saně po havárii – nakloněné, jedna lyžina upadla, pytel a dárky okolo. */
+function buildSleigh(): Model {
+  const root = new THREE.Group();
+  const g = new THREE.Group();
+  const red = '#c92a2a';
+  const gold = '#fab005';
+  g.rotation.z = 0.22; // nakloněné na bok
+  g.rotation.y = 0.15;
+  g.position.y = 0.08;
+  g.add(box(0.95, 0.32, 0.6, red, 0, 0.35, 0)); // korba
+  g.add(box(0.2, 0.5, 0.6, red, -0.42, 0.55, 0)); // opěradlo vzadu
+  g.add(box(0.14, 0.22, 0.6, red, 0.5, 0.42, 0)); // příď
+  g.add(box(0.98, 0.04, 0.62, gold, 0, 0.52, 0)); // zlatý lem
+  g.add(box(0.7, 0.08, 0.46, '#2f9e44', -0.05, 0.53, 0)); // zelený polštář
+  // jedna lyžina drží (zlatá), druhá upadla na zem
+  g.add(box(1.1, 0.05, 0.06, gold, 0.05, 0.1, 0.26));
+  g.add(box(0.06, 0.18, 0.06, gold, -0.3, 0.18, 0.26));
+  g.add(box(0.06, 0.18, 0.06, gold, 0.3, 0.18, 0.26));
+  g.add(box(0.08, 0.2, 0.06, gold, 0.6, 0.18, 0.26));
+  root.add(g);
+  const runner = box(1.0, 0.05, 0.06, gold, 0.15, 0.03, -0.55);
+  runner.rotation.y = 0.5;
+  root.add(runner);
+  // pytel s dárky a vysypané dárky
+  root.add(box(0.36, 0.4, 0.34, '#a5714a', -0.35, 0.62, 0.02));
+  root.add(box(0.14, 0.08, 0.14, '#8b5a2b', -0.35, 0.86, 0.02));
+  const gifts: Array<[number, number, string, number]> = [
+    [0.55, 0.45, '#1c7ed6', 0.18],
+    [0.7, -0.25, '#2f9e44', 0.16],
+    [-0.62, 0.5, '#fcc419', 0.15],
+    [0.25, -0.62, '#9775fa', 0.14],
+  ];
+  for (const [x, z, c, sz] of gifts) {
+    const b = new THREE.Group();
+    b.position.set(x, sz / 2, z);
+    b.rotation.y = x * 2;
+    b.add(box(sz, sz, sz, c, 0, 0, 0));
+    b.add(box(sz + 0.01, sz + 0.01, 0.03, '#f8f9fa', 0, 0, 0));
+    b.add(box(0.03, sz + 0.01, sz + 0.01, '#f8f9fa', 0, 0, 0));
+    root.add(b);
+  }
+  return { root, legs: [], arms: [], height: 1.0 };
+}
+
 function buildModel(kind: CreatureKind): Model {
   switch (kind) {
     case 'dog':
@@ -952,6 +1088,14 @@ function buildModel(kind: CreatureKind): Model {
       return buildAngel();
     case 'toothFairy':
       return buildToothFairy();
+    case 'santa':
+      return buildSanta();
+    case 'sleigh':
+      return buildSleigh();
+    case 'reindeer':
+      return buildReindeer();
+    case 'reindeer2':
+      return buildReindeer(true);
   }
 }
 
@@ -1020,11 +1164,20 @@ export class Animal {
 
     // značka vybrané postavičky: zlatý kruh pod nohama a skákající šipka nad hlavou
     this.marker = new THREE.Group();
-    const ringMat = new THREE.MeshBasicMaterial({ color: '#ffd43b', transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: '#ffd43b',
+      transparent: true,
+      opacity: 0.95,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.5, 28), ringMat);
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.03;
-    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.3, 4), new THREE.MeshLambertMaterial({ color: '#ffd43b', emissive: '#e67700' }));
+    const arrow = new THREE.Mesh(
+      new THREE.ConeGeometry(0.16, 0.3, 4),
+      new THREE.MeshLambertMaterial({ color: '#ffd43b', emissive: '#e67700' }),
+    );
     arrow.rotation.x = Math.PI;
     arrow.position.y = this.model.height + 0.45;
     arrow.name = 'arrow';

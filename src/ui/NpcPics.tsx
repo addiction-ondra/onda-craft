@@ -82,7 +82,12 @@ export function ToothFairyPic() {
       <path d="M40 22 L44 14 L50 20 L56 14 L60 22 Z" fill="#ffd43b" />
       <path d="M82 92 L88 40" stroke="#fab005" strokeWidth="3" strokeLinecap="round" />
       <path d="M88 28 l3 8 l8 1 l-6 5 l2 8 l-7 -4 l-7 4 l2 -8 l-6 -5 l8 -1 z" fill="#ffd43b" stroke="#f08c00" strokeWidth="1" />
-      <path d="M14 70 q0 -8 6 -8 q3 0 4 2 q1 -2 4 -2 q6 0 6 8 q-1 8 -4 12 q-2 2 -3 -2 l-2 -6 l-2 6 q-1 4 -3 2 q-4 -4 -6 -12 z" fill="#fff" stroke="#adb5bd" strokeWidth="1.5" />
+      <path
+        d="M14 70 q0 -8 6 -8 q3 0 4 2 q1 -2 4 -2 q6 0 6 8 q-1 8 -4 12 q-2 2 -3 -2 l-2 -6 l-2 6 q-1 4 -3 2 q-4 -4 -6 -12 z"
+        fill="#fff"
+        stroke="#adb5bd"
+        strokeWidth="1.5"
+      />
     </svg>
   );
 }
@@ -109,10 +114,31 @@ export function KazikPic() {
   );
 }
 
+/** Santa Claus – červená čepice s bambulí, velký bílý vous, růžové tváře. */
+export function SantaPic() {
+  return (
+    <svg viewBox="0 0 100 100" className="whack-pic" aria-hidden>
+      <path d="M22 34 Q44 2 78 20 L70 34 Z" fill="#e03131" />
+      <circle cx="80" cy="20" r="7" fill="#f8f9fa" />
+      <rect x="18" y="30" width="64" height="11" rx="5.5" fill="#f8f9fa" />
+      <circle cx="50" cy="54" r="20" fill="#f6c9a3" />
+      <circle cx="42" cy="51" r="3.4" fill="#1b1b1b" />
+      <circle cx="58" cy="51" r="3.4" fill="#1b1b1b" />
+      <circle cx="35" cy="58" r="4" fill="#ff8787" />
+      <circle cx="65" cy="58" r="4" fill="#ff8787" />
+      <path d="M26 58 Q24 92 50 96 Q76 92 74 58 Q66 70 50 66 Q34 70 26 58 Z" fill="#f8f9fa" />
+      <path d="M36 63 Q43 57 50 62 Q57 57 64 63 Q57 66 50 64 Q43 66 36 63 Z" fill="#e9ecef" />
+      <circle cx="50" cy="58" r="4" fill="#ffa8a8" />
+      <path d="M44 72 Q50 77 56 72" stroke="#c92a2a" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** Obrázek postavy podle druhu (pro okno s novinkami). */
 export const NPC_PIC: Partial<Record<NpcKind, () => ReactElement>> = {
   devil: DevilPic,
   nicholas: NicholasPic,
   angel: AngelPic,
   toothFairy: ToothFairyPic,
+  santa: SantaPic,
 };

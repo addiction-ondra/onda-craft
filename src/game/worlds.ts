@@ -24,7 +24,7 @@ export type WorldId = 'island' | 'ice' | 'pirate';
 export const WORLD_IDS: WorldId[] = ['island', 'ice', 'pirate'];
 export const isWorldId = (v: unknown): v is WorldId => v === 'island' || v === 'ice' || v === 'pirate';
 
-export type AnimalSpec = { kind: 'dog' | 'sheep' | 'chick'; pos: Vec3 };
+export type AnimalSpec = { kind: 'dog' | 'sheep' | 'chick' | 'reindeer' | 'reindeer2'; pos: Vec3 };
 export type NpcKind =
   | 'princess'
   | 'snowman'
@@ -38,9 +38,10 @@ export type NpcKind =
   | 'devil'
   | 'nicholas'
   | 'angel'
-  | 'toothFairy';
-/** Ozdoby ve světě, na které se dá ťuknout (bez hry): terč u lukostřelce. */
-export type PropSpec = { kind: 'target'; pos: Vec3; face?: [number, number] };
+  | 'toothFairy'
+  | 'santa';
+/** Ozdoby ve světě, na které se dá ťuknout (bez hry): terč u lukostřelce, Santovy rozbité saně. */
+export type PropSpec = { kind: 'target' | 'sleigh'; pos: Vec3; face?: [number, number] };
 /** `face` = kam se postava dívá (dx, dz); výchozí na západ (−x). */
 export type NpcSpec = { kind: NpcKind; pos: Vec3; face?: [number, number] };
 
@@ -193,6 +194,7 @@ export function generateIceWorld(): World {
 //  z=0  . . . . . . ≈≈≈≈ . . . . . .    zátoka s naší loďkou (nahoře)
 //       . . . . . . . ≈≈ . . . . S .    S kostlivec Kostík u skal
 //  z=5  . . . . R s R s R s . . . . .   řada se vzorem (červená, písek…)
+//  z=7  . . . . . . . . . . . . . . . Ś  Ś Santa Claus u rozbitých saní (z=9), sobi se toulají
 //       . . . . . . . . □□□ . . . . .   čtverec z kamenů (8 svítících míst)
 //  z=11 ≈≈≈ . . . . . . . . . . . . .   laguna, molo k pirátské lodi (mimo ostrov vlevo)
 //       ≈≈≈ P . . . . . . . . P . .     P pirát Fousek u laguny, palma s X vpravo dole
@@ -335,11 +337,19 @@ export const WORLDS: Record<WorldId, WorldDef> = {
     boxSpots: BARREL_SPOTS,
     palette: PALETTES.pirate,
     spawn: { ondra: { x: 6, y: 1, z: 3 }, lauriska: { x: 8, y: 1, z: 3 } },
-    animals: [{ kind: 'dog', pos: { x: 7, y: 1, z: 4 } }],
+    animals: [
+      { kind: 'dog', pos: { x: 7, y: 1, z: 4 } },
+      // Santovi sobi se po havárii saní toulají po ostrově
+      { kind: 'reindeer', pos: { x: 11, y: 1, z: 8 } },
+      { kind: 'reindeer2', pos: { x: 5, y: 1, z: 12 } },
+    ],
     npcs: [
       { kind: 'pirate', pos: { x: 3, y: 1, z: 13 } },
       { kind: 'skeleton', pos: { x: 13, y: 1, z: 4 } },
+      // Santa Claus tu ztroskotal se saněmi – stojí u nich na okraji ostrova a mává
+      { kind: 'santa', pos: { x: 15, y: 1, z: 7 }, face: [-1, 0] },
     ],
+    props: [{ kind: 'sleigh', pos: { x: 15, y: 1, z: 9 }, face: [0, 1] }],
     boat: { water: { x: 7, y: 1, z: 1 }, stand: { x: 7, y: 1, z: 2 } },
     // žádný hrad – prázdný obdélník mimo svět
     castle: { x0: -10, z0: -10, x1: -10, z1: -10 },

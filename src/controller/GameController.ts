@@ -43,7 +43,14 @@ import { CS, setLanguage } from '../i18n/cs';
 import songUrl from '../assets/song-vlockova-vila.mp3';
 import { SceneView } from '../render/SceneView';
 import type { Animal, AnimalKind } from '../render/animals';
-import { areNeighbors, CHARACTER_IDS, pickDialogIndex, resolveCharacterPos, type CharacterId, type CharacterState } from '../game/characters';
+import {
+  areNeighbors,
+  CHARACTER_IDS,
+  pickDialogIndex,
+  resolveCharacterPos,
+  type CharacterId,
+  type CharacterState,
+} from '../game/characters';
 import { dropToStand, findPath, reachableCells, walkGoalFromTap, type PathResult } from '../game/pathfinding';
 import { generateFreshQuiz, isCorrect, quizKey, type Quiz } from '../game/quiz';
 import { awardKey, missionsLeft, treasureReady, TREASURE_FOUND } from '../game/rewards';
@@ -74,6 +81,8 @@ export const NPC_GAME = {
   nicholas: 'whack',
   angel: 'whack',
   toothFairy: 'teeth',
+  // Santa Claus na Pirátském ostrově: tři hry „Pomoz Santovi“ (saně, závod, xylofon)
+  santa: 'santa',
 } as const;
 /** Trojice z Ledového království – po výhře mají srdíčka všichni tři. */
 const WHACK_TRIO: GameNpc[] = ['devil', 'nicholas', 'angel'];
@@ -99,6 +108,7 @@ export type Overlay =
   | { kind: 'platform' }
   | { kind: 'whack' }
   | { kind: 'teeth' }
+  | { kind: 'santa' }
   | { kind: 'news'; items: NewsItem[] }
   | { kind: 'dots' }
   | { kind: 'dig' }
@@ -740,7 +750,12 @@ export class GameController {
     this.markActivity();
     this.sfx.play('select');
     const highlight = this.snapshot.highlightMaterial === material ? null : this.snapshot.highlightMaterial;
-    this.set({ material, mode: 'build', highlightMaterial: highlight, playMode: this.snapshot.playMode === 'walk' ? 'build' : this.snapshot.playMode });
+    this.set({
+      material,
+      mode: 'build',
+      highlightMaterial: highlight,
+      playMode: this.snapshot.playMode === 'walk' ? 'build' : this.snapshot.playMode,
+    });
     this.say(CS.blockSpoken[material]);
     this.scheduleSave();
   }
@@ -988,14 +1003,43 @@ export class GameController {
   }
 
   /** Test: rovnou otevřít minihru / kvíz / plavbu. */
-  testOpen(what: 'puzzle' | 'sling' | 'paint' | 'memory' | 'skate' | 'dots' | 'archery' | 'platform' | 'whack' | 'teeth' | 'news' | 'dig' | 'quiz' | 'travel'): void {
+  testOpen(
+    what:
+      | 'puzzle'
+      | 'sling'
+      | 'paint'
+      | 'memory'
+      | 'skate'
+      | 'dots'
+      | 'archery'
+      | 'platform'
+      | 'whack'
+      | 'teeth'
+      | 'santa'
+      | 'news'
+      | 'dig'
+      | 'quiz'
+      | 'travel',
+  ): void {
     this.set({ overlay: null });
     if (what === 'news') {
       this.openNews(NEWS.slice(-2).reverse());
     } else if (what === 'dig') {
       this.set({ overlay: { kind: 'dig' } });
       this.say(CS.dig.start);
-    } else if (what === 'puzzle' || what === 'sling' || what === 'paint' || what === 'memory' || what === 'skate' || what === 'dots' || what === 'archery' || what === 'platform' || what === 'whack' || what === 'teeth') {
+    } else if (
+      what === 'puzzle' ||
+      what === 'sling' ||
+      what === 'paint' ||
+      what === 'memory' ||
+      what === 'skate' ||
+      what === 'dots' ||
+      what === 'archery' ||
+      what === 'platform' ||
+      what === 'whack' ||
+      what === 'teeth' ||
+      what === 'santa'
+    ) {
       const npc = (Object.keys(NPC_GAME) as GameNpc[]).find((k) => NPC_GAME[k] === what)!;
       this.set({ overlay: { kind: what } });
       this.say(CS.npcs[npc].hello);
@@ -1274,6 +1318,16 @@ export class GameController {
         a.poke();
         this.sfx.play('soft');
         this.say(CS.npcs.archer.target);
+      } else if (a.kind === 'sleigh') {
+        // rozbité saně: Santa potřebuje pomoct – s vybraným dítětem se jde rovnou k němu
+        a.poke();
+        const santa = this.npcs.get('santa');
+        if (sel && santa) this.walkCharacter(sel, santa.standCell, { x: 0, y: 1, z: 0 }, santa.standCell);
+        else {
+          this.sfx.play('soft');
+          this.say(CS.npcs.santa.sleigh);
+          if (!sel) this.nudgeCharacters();
+        }
       } else if (a.kind === 'ship') {
         a.poke();
         this.sfx.play('soft');
@@ -1582,7 +1636,15 @@ export class GameController {
     this.sfx.play('collect');
     // Zoubková víla má pro Lauru a pro Ondru vlastní pozdrav
     const fairy = kind === 'toothFairy' ? CS.npcs.toothFairy : null;
-    this.say(fairy ? (child.kind === 'lauriska' ? fairy.helloLaura : child.kind === 'ondra' ? fairy.helloOndra : fairy.hello) : CS.npcs[kind].hello);
+    this.say(
+      fairy
+        ? child.kind === 'lauriska'
+          ? fairy.helloLaura
+          : child.kind === 'ondra'
+            ? fairy.helloOndra
+            : fairy.hello
+        : CS.npcs[kind].hello,
+    );
     window.setTimeout(() => this.set({ overlay: { kind: NPC_GAME[kind] } }), 900);
   }
 
@@ -1609,8 +1671,13 @@ export class GameController {
     else this.say(text);
   }
 
-  playSfx(name: 'place' | 'remove' | 'collect' | 'soft' | 'click' | 'success'): void {
+  playSfx(name: 'place' | 'remove' | 'collect' | 'soft' | 'click' | 'success' | 'jingle' | 'ding' | 'bump' | 'whoosh' | 'puff'): void {
     this.sfx.play(name);
+  }
+
+  /** Tón xylofonu (Santův xylofon). */
+  playNote(freq: number, delay = 0): void {
+    this.sfx.note(freq, delay);
   }
 
   // ------------------------------------------------------------- bedny s otazníkem

@@ -1,5 +1,18 @@
 /** Krátké, měkké zvuky syntetizované přes Web Audio – žádné soubory, žádné ostré tóny. */
-export type SfxName = 'place' | 'remove' | 'select' | 'collect' | 'success' | 'soft' | 'animal' | 'click';
+export type SfxName =
+  | 'place'
+  | 'remove'
+  | 'select'
+  | 'collect'
+  | 'success'
+  | 'soft'
+  | 'animal'
+  | 'click'
+  | 'jingle'
+  | 'ding'
+  | 'bump'
+  | 'whoosh'
+  | 'puff';
 
 type Ctx = AudioContext;
 
@@ -197,6 +210,15 @@ export class Sfx {
     osc.stop(t0 + dur + 0.05);
   }
 
+  /** Tón xylofonu: čistý sinus s krátkým „ťuk“ alikvotem, rychle doznívá. */
+  note(freq: number, delay = 0): void {
+    if (!this.enabled || !this.ctx) return;
+    this.resume();
+    this.tone(freq, delay, 0.9, 'sine', 0.3);
+    this.tone(freq * 4, delay, 0.12, 'sine', 0.06);
+    this.tone(freq * 2, delay, 0.35, 'triangle', 0.05);
+  }
+
   play(name: SfxName): void {
     if (!this.enabled || !this.ctx) return;
     this.resume();
@@ -219,6 +241,25 @@ export class Sfx {
         break;
       case 'animal':
         this.tone(500, 0, 0.18, 'sine', 0.22, 900);
+        break;
+      case 'jingle':
+        // rolničky: hodně krátkých vysokých cinknutí
+        for (let i = 0; i < 9; i++) this.tone(2400 + ((i * 557) % 1900), i * 0.035 + (i % 3) * 0.01, 0.12, 'triangle', 0.08);
+        break;
+      case 'ding':
+        this.tone(1318.5, 0, 1.4, 'sine', 0.26);
+        this.tone(2637, 0, 0.6, 'sine', 0.07);
+        this.tone(3951, 0, 0.25, 'sine', 0.04);
+        break;
+      case 'bump':
+        this.tone(180, 0, 0.25, 'sine', 0.3, 90);
+        this.tone(320, 0.05, 0.2, 'triangle', 0.12, 200);
+        break;
+      case 'whoosh':
+        this.tone(300, 0, 0.5, 'sine', 0.14, 1200);
+        break;
+      case 'puff':
+        this.tone(220, 0, 0.16, 'triangle', 0.12, 160);
         break;
       case 'success':
         [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, i * 0.13, 0.25, 'triangle', 0.25));

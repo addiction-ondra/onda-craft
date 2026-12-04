@@ -85,6 +85,9 @@ Před commitem vždy: `npm run lint && npm test && npm run build`.
   „Zoubky září“ (`game/teeth.ts`): Kazík je malý, veselý a nezbedný (přání rodiče) – nic strašidelného, kazy jen čekají na vyčištění.
   Lukostřelba má výběr hry (`ui/ArcheryGame.tsx`): terč, nebo „Létající balónky“ (`game/balloons.ts`, kreslení `ui/BalloonArchery.tsx`,
   společné kreslení luku v `ui/archeryDraw.ts`). Šípy jen s přísavkou, balónky „prásknou“; opička a Santa po zásahu nic neztrácí.
+  Santa (Pirátský ostrov, `ui/SantaGames.tsx`): výběr ze 3 her – oprava saní (`game/sleighFix.ts`), závod na saních
+  (`game/sleighRace.ts`, náraz jen odhodí na volnou stopu), xylofon Rolničky (`game/xylophone.ts`, tóny přes `playNote`).
+  Sobi jsou zvířátka `reindeer`/`reindeer2` (toulají se), rozbité saně jsou ozdoba `sleigh` (ťuknutí pošle dítě k Santovi).
 - Nová postava ⇒ přidat záznam NA KONEC `NEWS` (`game/news.ts`), větu do `news.items` (`cs.ts`, `en.ts`)
   a obrázek do `NPC_PIC` (`ui/NpcPics.tsx`). Okno „Nová postava!“ se pak samo ukáže při prvních 5 spuštěních
   (počítadlo v LocalStorage pod `ondacraft:news`, mimo uložení hry; v testech `?test` se neukazuje).

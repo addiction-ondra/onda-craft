@@ -92,6 +92,8 @@ const cs = {
       dog: 'Haf haf! Já jsem buldoček Frený.',
       sheep: 'Bééé! Já jsem ovečka.',
       chick: 'Píp píp! Já jsem kuřátko.',
+      reindeer: 'Já jsem sob Kopýtko! Santovi se rozbily saně. Pomůžeš mu?',
+      reindeer2: 'Já jsem sobík Jiskra! Běháme po ostrově, než Santa opraví saně.',
     },
   },
 
@@ -459,11 +461,19 @@ const cs = {
       hello: 'Ahoj, já jsem Mikuláš! Ve sněhu se schovávají čertíci. Chytíš je? Mě a anděla nech být!',
       done: 'Výborně! Deset hvězdiček! Mikuláš ti děkuje.',
     },
+    santa: {
+      name: 'Santa Claus',
+      tapNeedsFriend: 'Santa Claus mává a potřebuje pomoct! Pošli k němu Ondru nebo Lauru.',
+      hello: 'Ho ho ho! Ahoj, já jsem Santa Claus. Se saněmi jsem tu havaroval a sobi mi utekli. Pomůžeš mi?',
+      sleigh: 'To jsou Santovy rozbité saně. Santa stojí hned vedle a mává – pošli k němu Ondru nebo Lauru.',
+      done: 'Ho ho ho! Děkuju, moc jsi mi pomohl!',
+    },
     toothFairy: {
       name: 'Zoubková víla',
       tapNeedsFriend: 'Zoubková víla poletuje u hradu! Pošli k ní Ondru nebo Lauru.',
       hello: 'Ahoj, já jsem Zoubková víla! Malý Kazík dělá na zoubcích hnědé flíčky. Pomůžeš mi je vyčistit kartáčkem?',
-      helloLaura: 'Ahoj Lauro! Děkuju ti moc za zoubek, který jsi mi dala. Vidím, že se o zoubky hezky staráš! Pomůžeš mi vyčistit zoubky od Kazíka?',
+      helloLaura:
+        'Ahoj Lauro! Děkuju ti moc za zoubek, který jsi mi dala. Vidím, že se o zoubky hezky staráš! Pomůžeš mi vyčistit zoubky od Kazíka?',
       helloOndra: 'Ahoj Ondro! Umíš si hezky čistit zoubky? Ukaž mi to! Malý Kazík dělá na zoubcích hnědé flíčky – vyčistíš je kartáčkem?',
       done: 'Zoubky jsou čisté a září! Kazík utekl. Děkuju, jsi šikula!',
     },
@@ -491,6 +501,57 @@ const cs = {
   },
 
   /** Pexeso kostlivce Kostíka. */
+  /** Tři hry u Santy Clause na Pirátském ostrově. */
+  santa: {
+    pick: 'Ho ho ho! S čím mi pomůžeš? Opravit saně, závod na saních, nebo zahrát na xylofon?',
+    games: ['Oprav saně', 'Závod na saních', 'Xylofon'],
+    other: 'Jiná hra',
+    fix: {
+      start: 'Saně jsou rozbité! Vezmi díl dole a přetáhni ho na svítící místo na saních.',
+      placed: {
+        runners: 'Lyžiny jsou zpátky! Saně stojí rovně.',
+        propeller: 'Vrrr! Vrtulka se točí!',
+        chimney: 'Kamínka hřejí a z komínku kouří!',
+        lantern: 'Lucerna svítí!',
+        bells: 'Cink cink! Rolničky zvoní!',
+        sack: 'Pytel s dárky je zpátky na saních!',
+      } as Record<string, string>,
+      wrong: 'Tenhle díl patří jinam. Podívej se, kde svítí stejný tvar.',
+      idle: 'Podívej, tenhle díl patří sem.',
+      done: 'Saně jsou opravené! Sobi se zapřáhli a letíme! Ho ho ho!',
+      parts: {
+        runners: 'Lyžiny',
+        propeller: 'Vrtulka',
+        chimney: 'Komínek',
+        lantern: 'Lucerna',
+        bells: 'Rolničky',
+        sack: 'Pytel s dárky',
+      } as Record<string, string>,
+    },
+    race: {
+      pick: 'Jak rychle pojedeme? Pomalu, rychleji, nebo hodně rychle?',
+      levels: ['Pomalu', 'Rychleji', 'Hodně rychle'],
+      start: 'Jedeme! Posouvej prstem doleva a doprava a vyhýbej se sněhulákům. Sbírej hvězdičky!',
+      star: ['Hvězdička!', 'Mám ji!', 'Paráda!'],
+      bump: ['Bum! Nic se nestalo, jedeme dál.', 'Hopla! Sobi nás vrátili na cestu.', 'Juchů! Jedeme dál.'],
+      finish: 'Cíl! Dojeli jsme! Ho ho ho!',
+      left: 'Doleva',
+      right: 'Doprava',
+    },
+    xylo: {
+      start: 'Zahrajeme Rolničky! Nejdřív poslouchej, pak ťukej na destičku, která svítí.',
+      listen: 'Poslouchej…',
+      yourTurn: 'Teď ty! Ťukni na svítící destičku.',
+      phrase: ['Krásně!', 'Výborně, hraješ jako muzikant!', 'Paráda! Další kousek.'],
+      hint: 'Ťukni na destičku, která svítí a skáče.',
+      done: 'Zahrál jsi celé Rolničky! Ho ho ho, to byl krásný koncert!',
+      again: 'Poslechnout znovu',
+      bell: 'Zvoneček',
+      jingle: 'Rolničky',
+      star: 'Hvězdička',
+      bar: 'Destička',
+    },
+  },
   teeth: {
     pick: 'Vyber si zoubky! Málo zoubků, víc zoubků, nebo plnou pusu zoubků?',
     levels: ['Šest zoubků', 'Deset zoubků', 'Dvanáct zoubků'],
@@ -512,6 +573,7 @@ const cs = {
     items: {
       'ice-trio': 'V Ledovém království kousek od loďky na vás čeká čertík, Mikuláš a anděl. Najděte je – čeká vás nová hra!',
       'tooth-fairy': 'Na ostrově s hradem poletuje Zoubková víla. Najděte ji – čeká vás nová hra s kartáčkem!',
+      santa: 'Na Pirátském ostrově havaroval Santa Claus se saněmi a sobi mu utekli. Najděte ho – čekají vás tři nové hry!',
     } as Record<string, string>,
   },
   whack: {
@@ -897,6 +959,7 @@ const cs = {
       platform: '🦄 Duhová cesta (ostrov)',
       whack: '😈 Čertíci ve sněhu (Ledové království)',
       teeth: '🦷 Zoubky září (Zoubková víla)',
+      santa: '🎅 Pomoz Santovi (Pirátský ostrov)',
       news: '✨ Okno s novými postavami',
       travel: '⛵ Plavba lodičkou',
     },

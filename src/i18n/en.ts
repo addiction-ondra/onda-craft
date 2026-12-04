@@ -577,6 +577,19 @@ export const EN: Strings = {
     bull: 'Right in the middle! Bravo!',
     miss: ['Almost! Try again.', 'Just next to it. Aim at the target.'],
     moving: 'Now the target is moving! Aim carefully.',
+    pick: 'What will you shoot at? The target, or the flying balloons?',
+    modes: ['Target', 'Flying balloons'],
+    other: 'Another game',
+    balloons: {
+      start: 'The balloons are flying! Move the red ring onto a balloon and let go.',
+      pop: ['Pop!', 'Boom!', 'The balloon popped!', 'Hit!', 'Great!'],
+      miss: ['Almost! Try again.', 'A little off. Aim at a balloon.'],
+      monkeyComing: 'Look, a monkey is flying in a hot air balloon!',
+      monkey: 'Wheee! The monkey did a loop!',
+      santaComing: 'Look, Santa is flying with his reindeer!',
+      santa: 'Ho ho ho! Presents fell out of the sleigh!',
+      done: 'Ten balloons! You are a great archer!',
+    },
   },
 
   platform: {

@@ -37,10 +37,13 @@ const snap = (page) => page.evaluate(() => window.__onda.controller.getSnapshot(
 const blockAt = (page, p) => page.evaluate((p) => window.__onda.world().get(p) ?? null, p);
 const screenOf = (page, p, face = 'top') => page.evaluate(([p, face]) => window.__onda.view.projectToScreen(p, face), [p, face]);
 const pickAt = (page, pt) =>
-  page.evaluate(([x, y]) => {
-    const r = window.__onda.view.pick(x, y);
-    return r && r.kind === 'block' ? { pos: r.pos, block: r.block } : r ? { kind: r.kind } : null;
-  }, [pt.x, pt.y]);
+  page.evaluate(
+    ([x, y]) => {
+      const r = window.__onda.view.pick(x, y);
+      return r && r.kind === 'block' ? { pos: r.pos, block: r.block } : r ? { kind: r.kind } : null;
+    },
+    [pt.x, pt.y],
+  );
 
 const settle = (page) => page.waitForFunction(() => window.__onda.view.isSettled(), null, { timeout: 30000 });
 
@@ -62,7 +65,7 @@ async function tapVisible(page, p, face = 'top') {
       await tapCell(page, p, face);
       return true;
     }
-    seen.push(hit?.pos ? `${hit.block}@${hit.pos.x},${hit.pos.y},${hit.pos.z}` : hit?.kind ?? 'nic');
+    seen.push(hit?.pos ? `${hit.block}@${hit.pos.x},${hit.pos.y},${hit.pos.z}` : (hit?.kind ?? 'nic'));
     await page.getByRole('button', { name: 'Otočit doprava' }).click();
   }
   console.log(`    (cíl ${JSON.stringify(p)} zakryt: ${seen.join(', ')})`);
@@ -70,7 +73,8 @@ async function tapVisible(page, p, face = 'top') {
 }
 
 /** Je bod na herní ploše (ne pod tlačítkem nahoře/dole)? */
-const onCanvas = (page, pt) => page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.classList.contains('game-canvas') ?? false, [pt.x, pt.y]);
+const onCanvas = (page, pt) =>
+  page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.classList.contains('game-canvas') ?? false, [pt.x, pt.y]);
 
 /** Otáčí světem, dokud ťuknutí nepadne na svítící místo `p`, pak ťukne (kostka se položí přímo tam). */
 async function tapGhost(page, p) {
@@ -81,7 +85,14 @@ async function tapGhost(page, p) {
       const v = window.__onda.view;
       const s = v.projectToScreen(p, 'center');
       const hit = v.pick(s.x, s.y);
-      const what = hit?.kind === 'block' ? `${hit.block}@${hit.pos.x},${hit.pos.y},${hit.pos.z}` : hit?.kind === 'animal' ? hit.animal.kind : hit?.kind === 'ghost' ? `ghost@${hit.pos.x},${hit.pos.y},${hit.pos.z}` : 'nic';
+      const what =
+        hit?.kind === 'block'
+          ? `${hit.block}@${hit.pos.x},${hit.pos.y},${hit.pos.z}`
+          : hit?.kind === 'animal'
+            ? hit.animal.kind
+            : hit?.kind === 'ghost'
+              ? `ghost@${hit.pos.x},${hit.pos.y},${hit.pos.z}`
+              : 'nic';
       return { s, what, ok: hit?.kind === 'ghost' && hit.pos.x === p.x && hit.pos.y === p.y && hit.pos.z === p.z };
     }, p);
     if (r.ok && (await onCanvas(page, r.s))) {
@@ -142,25 +153,39 @@ async function ipadFlow() {
 
   // --- výběr materiálu a pokládání
   s0 = await snap(page);
-  ok(s0.playMode === 'walk' && (await page.getByRole('button', { name: 'Ondra' }).isVisible()), 'výchozí režim je panáček: dole se vybírá kamarád');
+  ok(
+    s0.playMode === 'walk' && (await page.getByRole('button', { name: 'Ondra' }).isVisible()),
+    'výchozí režim je panáček: dole se vybírá kamarád',
+  );
   const sizeBefore = await page.evaluate(() => window.__onda.world().size);
   await tapCell(page, { x: 3, y: 0, z: 4 });
-  ok((await page.evaluate(() => window.__onda.world().size)) === sizeBefore && (await snap(page)).nudgeCharacters, 'v režimu chození ťuknutí nic nepostaví, jen poradí vybrat kamaráda');
+  ok(
+    (await page.evaluate(() => window.__onda.world().size)) === sizeBefore && (await snap(page)).nudgeCharacters,
+    'v režimu chození ťuknutí nic nepostaví, jen poradí vybrat kamaráda',
+  );
   await page.getByRole('button', { name: 'Klíče k pokladu' }).click();
   ok(
-    (await snap(page)).overlay?.kind === 'treasure' && (await page.locator('.chest').isVisible()) && (await page.getByRole('button', { name: 'Jdi na úkoly' }).isVisible()),
+    (await snap(page)).overlay?.kind === 'treasure' &&
+      (await page.locator('.chest').isVisible()) &&
+      (await page.getByRole('button', { name: 'Jdi na úkoly' }).isVisible()),
     'klíč nahoře je vidět i bez klíče: ukáže truhlu se 3 zámky a pošle k úkolům',
   );
   ok((await page.locator('.key-in').count()) === 0, 'bez splněných úkolů jsou v truhle 3 prázdné zámky');
   await page.screenshot({ path: `${OUT}/02b-treasure-empty.png` });
   await page.locator('.treasure-card').getByRole('button', { name: 'Mapa světů' }).click();
-  ok((await snap(page)).overlay?.kind === 'worlds' && (await page.locator('.worlds-map').isVisible()), 'z truhly se ikonou mapy otevře mapa světů');
+  ok(
+    (await snap(page)).overlay?.kind === 'worlds' && (await page.locator('.worlds-map').isVisible()),
+    'z truhly se ikonou mapy otevře mapa světů',
+  );
   await page.getByRole('button', { name: 'Zavřít' }).click();
   await page.locator('.mode-col').getByRole('button', { name: 'Mapa světů' }).click();
   ok((await snap(page)).overlay?.kind === 'worlds', 'mapa světů je i v pravém panelu pod hradem');
   await page.getByRole('button', { name: 'Zavřít' }).click();
   await page.getByRole('button', { name: 'Stavění z kostek' }).click();
-  ok((await snap(page)).playMode === 'build' && (await page.getByRole('button', { name: 'kámen', exact: true }).isVisible()), 'kladivo zapne stavění z kostek (paleta)');
+  ok(
+    (await snap(page)).playMode === 'build' && (await page.getByRole('button', { name: 'kámen', exact: true }).isVisible()),
+    'kladivo zapne stavění z kostek (paleta)',
+  );
   await page.getByRole('button', { name: 'kámen', exact: true }).click();
   ok((await snap(page)).material === 'stone', 'výběr materiálu (kámen)');
   const g = { x: 6, y: 0, z: 4 };
@@ -309,13 +334,18 @@ async function ipadFlow() {
   for (const p of parts) placedAll = (await tapGhost(page, p)) && placedAll;
   ok(placedAll, 'mise 5: na každé svítící místo jde ťuknout (i střecha ve vzduchu)');
   ok((await blockAt(page, { x: 3, y: 2, z: 11 })) === 'wood', 'mise 5: střecha je přesně nad vnitřkem domečku');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'success', null, { timeout: 20000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'success', null, { timeout: 20000 })
+    .catch(() => {});
   // headless Chromium vykresluje pomalu – počkáme, až Frený opravdu dojde
   await page.waitForFunction(() => !window.__onda.controller.animals.get('dog').walking, null, { timeout: 60000 }).catch(() => {});
   s = await snap(page);
   const dogCell = await page.evaluate(() => window.__onda.controller.animals.get('dog').standCell);
   ok(s.completed.includes('doghouse') && s.overlay?.kind === 'success', 'mise 5: domeček hotový, oslava');
-  await page.locator('.key-reward').waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+  await page
+    .locator('.key-reward')
+    .waitFor({ state: 'visible', timeout: 3000 })
+    .catch(() => {});
   ok(
     s.overlay?.keyAwarded === true && s.keys.includes('island') && (await page.locator('.key-reward').isVisible()),
     `za všechny úkoly klíč k pokladu (${JSON.stringify({ ov: s.overlay, keys: s.keys, vis: await page.locator('.key-reward').count() })})`,
@@ -325,7 +355,11 @@ async function ipadFlow() {
   await page.getByRole('button', { name: 'Stavět dál' }).click();
   s = await snap(page);
   ok(s.overlay?.kind === 'treasure' && s.overlay.fresh === true, 'po posledním úkolu oslava s truhlou pokladu');
-  await page.locator('.key-in').first().waitFor({ state: 'visible', timeout: 4000 }).catch(() => {});
+  await page
+    .locator('.key-in')
+    .first()
+    .waitFor({ state: 'visible', timeout: 4000 })
+    .catch(() => {});
   ok((await page.locator('.key-in').count()) === 1, 'klíč je v prvním ze 3 zámků');
   await sleep(1500);
   await page.screenshot({ path: `${OUT}/18c-treasure-fresh.png` });
@@ -386,10 +420,15 @@ async function ipadFlow() {
   const box = { x: 15, y: 1, z: 15 };
   ok((await blockAt(page, box)) === 'question', 've světě je bedna s otazníkem');
   ok(await tapVisible(page, box), 'bedna je vidět');
-  ok((await snap(page)).nudgeCharacters === true && (await blockAt(page, box)) === 'question', 'ťuknutí na bednu bez postavičky: rozblikají se postavičky, bedna zůstane');
+  ok(
+    (await snap(page)).nudgeCharacters === true && (await blockAt(page, box)) === 'question',
+    'ťuknutí na bednu bez postavičky: rozblikají se postavičky, bedna zůstane',
+  );
   await page.getByRole('button', { name: 'Laura' }).click();
   await tapVisible(page, box);
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'quiz', null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'quiz', null, { timeout: 120000 })
+    .catch(() => {});
   let q = (await snap(page)).overlay;
   if (q?.kind !== 'quiz')
     console.log(
@@ -398,7 +437,13 @@ async function ipadFlow() {
         await page.evaluate(() => {
           const c = window.__onda.controller;
           const l = c.characters.get('lauriska');
-          return { l: l.standCell, walking: l.walking, sel: c.getSnapshot().selectedCharacter, mode: c.getSnapshot().playMode, ov: c.getSnapshot().overlay?.kind };
+          return {
+            l: l.standCell,
+            walking: l.walking,
+            sel: c.getSnapshot().selectedCharacter,
+            mode: c.getSnapshot().playMode,
+            ov: c.getSnapshot().overlay?.kind,
+          };
         }),
       ),
       ')',
@@ -427,14 +472,18 @@ async function ipadFlow() {
   });
   await page.waitForFunction(() => window.__onda.world().count('question') >= 2, null, { timeout: 15000 }).catch(() => {});
   const newBoxes = await page.evaluate(() => [...window.__onda.world().entries()].filter(([, t]) => t === 'question').map(([k]) => k));
-  ok(newBoxes.length >= 2 && !newBoxes.includes(`${box.x},${box.y},${box.z}`), `po vyřešení se objeví nová bedna na jiném místě (${boxInfo.before} → ${newBoxes.length})`);
+  ok(
+    newBoxes.length >= 2 && !newBoxes.includes(`${box.x},${box.y},${box.z}`),
+    `po vyřešení se objeví nová bedna na jiném místě (${boxInfo.before} → ${newBoxes.length})`,
+  );
   // pojistka: kdyby bedny někdy zmizely všechny, hned se objeví nová
   await page.evaluate(() => {
     const w = window.__onda.world();
-    for (const [k, t] of [...w.entries()]) if (t === 'question') {
-      const [x, y, z] = k.split(',').map(Number);
-      w.deleteRaw({ x, y, z });
-    }
+    for (const [k, t] of [...w.entries()])
+      if (t === 'question') {
+        const [x, y, z] = k.split(',').map(Number);
+        w.deleteRaw({ x, y, z });
+      }
   });
   await page.waitForFunction(() => window.__onda.world().count('question') >= 1, null, { timeout: 8000 }).catch(() => {});
   ok((await page.evaluate(() => window.__onda.world().count('question'))) >= 1, 've světě nikdy nezůstane žádná bedna');
@@ -480,7 +529,10 @@ async function ipadFlow() {
   ok((await snap(page)).overlay?.kind === 'meadowConfirm', 'louka se nejdřív potvrzuje');
   await page.getByRole('button', { name: 'Ano' }).click();
   const above = await page.evaluate(() => [...window.__onda.world().entries()].filter(([k]) => Number(k.split(',')[1]) > 0).length);
-  ok(above === (await page.evaluate(() => window.__onda.world().count('question'))) && above >= 3, `prázdná louka: zůstala jen zem a hned jsou tu bedny s otazníkem (${above})`);
+  ok(
+    above === (await page.evaluate(() => window.__onda.world().count('question'))) && above >= 3,
+    `prázdná louka: zůstala jen zem a hned jsou tu bedny s otazníkem (${above})`,
+  );
   await page.getByRole('button', { name: 'Stavitel' }).click();
   await page.getByRole('button', { name: 'Hrad', exact: true }).click();
   s0 = await snap(page);
@@ -502,7 +554,9 @@ async function ipadFlow() {
     if (!placed) break;
     if (t.filled === 12) await page.screenshot({ path: `${OUT}/23-architect-half.png` });
   }
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'templateDone', null, { timeout: 5000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'templateDone', null, { timeout: 5000 })
+    .catch(() => {});
   ok((await snap(page)).overlay?.kind === 'templateDone', 'hrad ze šablony je hotový');
   await page.getByRole('button', { name: 'Stavět dál' }).click();
   ok((await snap(page)).playMode === 'walk', 'po stavbě se přepne na chození (pošli kamaráda dovnitř)');
@@ -550,8 +604,14 @@ async function iphoneFlow() {
       return { w: r.width, h: r.height, inView: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.top >= 0 };
     }),
   );
-  ok(sizes.every((s) => s.inView), 'všechna tlačítka jsou na obrazovce');
-  ok(sizes.every((s) => Math.min(s.w, s.h) >= 48), `tlačítka ≥ 48 px (min ${Math.round(Math.min(...sizes.map((s) => Math.min(s.w, s.h))))} px)`);
+  ok(
+    sizes.every((s) => s.inView),
+    'všechna tlačítka jsou na obrazovce',
+  );
+  ok(
+    sizes.every((s) => Math.min(s.w, s.h) >= 48),
+    `tlačítka ≥ 48 px (min ${Math.round(Math.min(...sizes.map((s) => Math.min(s.w, s.h))))} px)`,
+  );
   await page.screenshot({ path: `${OUT}/31-iphone-world.png` });
   await page.getByRole('button', { name: 'Úkoly' }).tap();
   await page.getByRole('button', { name: 'Most přes řeku' }).tap();
@@ -575,7 +635,10 @@ async function iphoneMapAnimated() {
     const map = document.querySelector('.worlds-map').getBoundingClientRect();
     return [...document.querySelectorAll('.worlds-map > g[role=button]')].map((g) => {
       const b = g.getBoundingClientRect();
-      return { inside: b.left >= map.left - 2 && b.right <= map.right + 2 && b.top >= map.top - 2 && b.bottom <= map.bottom + 2, cx: (b.left + b.width / 2 - map.left) / map.width };
+      return {
+        inside: b.left >= map.left - 2 && b.right <= map.right + 2 && b.top >= map.top - 2 && b.bottom <= map.bottom + 2,
+        cx: (b.left + b.width / 2 - map.left) / map.width,
+      };
     });
   });
   ok(r.length === 3 && r.every((x) => x.inside), 'mapa světů: všechny 3 ostrovy jsou celé uvnitř mapy');
@@ -603,20 +666,39 @@ async function iceFlow() {
   ok(!!(await page.evaluate(() => window.__onda.controller.boat)), 's klíčem z ostrova je na vodě lodička s mapou');
   await page.screenshot({ path: `${OUT}/40-boat.png` });
   ok(await tapCreature(page, 'boat'), 'na lodičku jde ťuknout');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'travel', null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'travel', null, { timeout: 120000 })
+    .catch(() => {});
   ok((await snap(page)).overlay?.kind === 'travel', 'Ondra došel k lodičce a pluje se');
   await page.screenshot({ path: `${OUT}/41-travel.png` });
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().worldId === 'ice' && !window.__onda.controller.getSnapshot().overlay, null, { timeout: 20000 }).catch(() => {});
+  await page
+    .waitForFunction(
+      () => window.__onda.controller.getSnapshot().worldId === 'ice' && !window.__onda.controller.getSnapshot().overlay,
+      null,
+      { timeout: 20000 },
+    )
+    .catch(() => {});
   let s = await snap(page);
   ok(s.worldId === 'ice' && !s.overlay, 'doplouli jsme do Ledového království');
   const inv = await page.evaluate(() => {
     const w = window.__onda.world();
-    return { gifts: w.count('gift'), questions: w.count('question'), snow: w.count('snow'), npcs: window.__onda.view.animals.map((a) => a.kind) };
+    return {
+      gifts: w.count('gift'),
+      questions: w.count('question'),
+      snow: w.count('snow'),
+      npcs: window.__onda.view.animals.map((a) => a.kind),
+    };
   });
   ok(inv.gifts >= 1 && inv.questions === 0 && inv.snow > 100, `svět je zasněžený a místo beden jsou dárky (${inv.gifts})`);
-  ok(inv.npcs.includes('princess') && inv.npcs.includes('snowman') && inv.npcs.includes('boat'), 'je tu princezna Vločka, sněhulák Bobek a lodička zpět');
+  ok(
+    inv.npcs.includes('princess') && inv.npcs.includes('snowman') && inv.npcs.includes('boat'),
+    'je tu princezna Vločka, sněhulák Bobek a lodička zpět',
+  );
   ok(inv.npcs.includes('dog'), 'Frený přijel s dětmi i do Ledového království');
-  ok(['devil', 'nicholas', 'angel'].every((k) => inv.npcs.includes(k)), 'u loďky stojí čertík, Mikuláš a anděl');
+  ok(
+    ['devil', 'nicholas', 'angel'].every((k) => inv.npcs.includes(k)),
+    'u loďky stojí čertík, Mikuláš a anděl',
+  );
   {
     // Ondra dojde k čertíkovi → hra „Čertíci ve sněhu“
     await page.evaluate(() => {
@@ -625,8 +707,13 @@ async function iceFlow() {
       const d = c.npcs.get('devil');
       c.walkCharacter('ondra', d.standCell, { x: 0, y: 1, z: 0 }, d.standCell);
     });
-    await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'whack', null, { timeout: 60000 }).catch(() => {});
-    ok((await snap(page)).overlay?.kind === 'whack' && (await page.locator('.whack-card .sling-level').count()) === 3, 'Ondra došel k čertíkovi: hra Čertíci ve sněhu se 3 úrovněmi');
+    await page
+      .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'whack', null, { timeout: 60000 })
+      .catch(() => {});
+    ok(
+      (await snap(page)).overlay?.kind === 'whack' && (await page.locator('.whack-card .sling-level').count()) === 3,
+      'Ondra došel k čertíkovi: hra Čertíci ve sněhu se 3 úrovněmi',
+    );
     await page.locator('.sling-level[data-level="1"]').click();
     // ťuká jen na čertíky (anděl a Mikuláš jsou pokryté unit testy whack.test.ts)
     const t0 = Date.now();
@@ -635,7 +722,11 @@ async function iceFlow() {
       if (await h.count()) await h.dispatchEvent('pointerdown').catch(() => {});
       await sleep(100);
     }
-    ok((await page.locator('.whack-score').getAttribute('data-score')) === '10' && (await page.locator('.whack-card .sling-done').count()) === 1, 'deset čertíků = deset hvězdiček a velké ✔');
+    ok(
+      (await page.locator('.whack-score').getAttribute('data-score')) === '10' &&
+        (await page.locator('.whack-card .sling-done').count()) === 1,
+      'deset čertíků = deset hvězdiček a velké ✔',
+    );
     await page.screenshot({ path: `${OUT}/42b-whack-won.png` });
     await page.locator('.whack-card .sling-done').click();
     ok(!(await snap(page)).overlay, '✔ zavře hru');
@@ -662,10 +753,15 @@ async function iceFlow() {
   const slot0 = { x: 7, y: 1, z: 15 };
   await tapGhost(page, slot0);
   await sleep(1500);
-  ok((await blockAt(page, slot0)) === null && (await snap(page)).highlightMaterial === 'snow', 'sněhulák: dřevo se jemně vrátí a rozbliká se sníh');
+  ok(
+    (await blockAt(page, slot0)) === null && (await snap(page)).highlightMaterial === 'snow',
+    'sněhulák: dřevo se jemně vrátí a rozbliká se sníh',
+  );
   await page.getByRole('button', { name: 'sníh' }).click();
   for (const y of [1, 2, 3]) await tapGhost(page, { x: 7, y, z: 15 });
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'success', null, { timeout: 8000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'success', null, { timeout: 8000 })
+    .catch(() => {});
   ok((await snap(page)).completed.includes('snowman'), 'sněhulák postavený – úkol splněn');
   await page.screenshot({ path: `${OUT}/45-snowman-done.png` });
   await page.getByRole('button', { name: 'Stavět dál' }).click();
@@ -685,16 +781,22 @@ async function iceFlow() {
       if (((await snap(page)).mission?.progress ?? 5) > before) break;
     }
   }
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().completed.includes('numbers'), null, { timeout: 8000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().completed.includes('numbers'), null, { timeout: 8000 })
+    .catch(() => {});
   ok((await snap(page)).completed.includes('numbers'), 'čísla 1–5 popořadě – úkol splněn');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'success', null, { timeout: 5000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'success', null, { timeout: 5000 })
+    .catch(() => {});
   await page.getByRole('button', { name: 'Stavět dál' }).click();
 
   // PRINCEZNA: dítě k ní dojde → puzzle; dílky se posunou na místo
   await page.getByRole('button', { name: 'Chození' }).click();
   await page.getByRole('button', { name: 'Ondra' }).click();
   ok(await tapCreature(page, 'princess'), 'na princeznu Vločku jde ťuknout');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'puzzle', null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'puzzle', null, { timeout: 120000 })
+    .catch(() => {});
   ok((await snap(page)).overlay?.kind === 'puzzle', 'Ondra došel k princezně a otevřelo se puzzle');
   await sleep(400);
   ok((await page.locator('.sling-level').count()) === 3, 'puzzle: na výběr jsou 3 obrázky (6, 9 a 12 dílků)');
@@ -746,7 +848,9 @@ async function iceFlow() {
   // SNĚHULÁK BOBEK: dítě k němu dojde → prak, střílí se kostky na ledový hrad
   await page.getByRole('button', { name: 'Laura' }).click();
   ok(await tapCreature(page, 'snowman'), 'na sněhuláka Bobka jde ťuknout');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'sling', null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'sling', null, { timeout: 120000 })
+    .catch(() => {});
   if ((await snap(page)).overlay?.kind !== 'sling')
     console.log(
       '    debug:',
@@ -771,7 +875,10 @@ async function iceFlow() {
   await page.screenshot({ path: `${OUT}/48-sling-levels.png` });
   await page.locator('[data-level="3"]').click();
   await page.waitForSelector('.sling-canvas');
-  ok((await page.evaluate(() => window.__sling.level)) === 2 && (await page.evaluate(() => window.__sling.blocks.length)) > 25, 'prak: velký hrad je postavený');
+  ok(
+    (await page.evaluate(() => window.__sling.level)) === 2 && (await page.evaluate(() => window.__sling.blocks.length)) > 25,
+    'prak: velký hrad je postavený',
+  );
   const cv = await page.locator('.sling-canvas').boundingBox();
   const at = (x, y) => ({ x: cv.x + (x / 900) * cv.width, y: cv.y + (y / 500) * cv.height });
   // dostřel: hrad dočasně schovaný, plné natažení pod 45° musí doletět za nejvzdálenější kostku
@@ -820,7 +927,9 @@ async function iceFlow() {
     await sleep(800);
     if (await page.evaluate(() => window.__sling.won)) break;
   }
-  const knockedN = await page.evaluate(() => window.__sling.blocks.filter((b) => Math.hypot(b.x - b.ox, b.y - b.oy) > 25 || Math.abs(b.rot) > 0.35).length);
+  const knockedN = await page.evaluate(
+    () => window.__sling.blocks.filter((b) => Math.hypot(b.x - b.ox, b.y - b.oy) > 25 || Math.abs(b.rot) > 0.35).length,
+  );
   ok(knockedN > 0, `prak: kostky boří ledový hrad (shozeno ${knockedN} kostek)`);
   if (!(await page.evaluate(() => window.__sling.won))) {
     console.log('    (výhra nenastala střelbou – dorovnávám ručně pro test tlačítka)');
@@ -830,7 +939,9 @@ async function iceFlow() {
   }
   await page.waitForSelector('.sling-done', { timeout: 5000 }).catch(() => {});
   await sleep(2500);
-  const allDown = await page.evaluate(() => window.__sling.blocks.every((b) => Math.hypot(b.x - b.ox, b.y - b.oy) > 25 || Math.abs(b.rot) > 0.35));
+  const allDown = await page.evaluate(() =>
+    window.__sling.blocks.every((b) => Math.hypot(b.x - b.ox, b.y - b.oy) > 25 || Math.abs(b.rot) > 0.35),
+  );
   ok(allDown, 'prak: po výhře spadne celý hrad');
   ok(await page.locator('.sling-done').isVisible(), 'prak: velké tlačítko ✔ Hotovo');
   await page.screenshot({ path: `${OUT}/50-sling.png` });
@@ -841,7 +952,9 @@ async function iceFlow() {
   await page.getByRole('button', { name: 'Ondra' }).click();
   if ((await snap(page)).selectedCharacter !== 'ondra') await page.evaluate(() => window.__onda.controller.selectCharacter('ondra', true));
   ok(await tapCreature(page, 'penguin'), 'na tučňáka Pepíka jde ťuknout');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'skate', null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'skate', null, { timeout: 120000 })
+    .catch(() => {});
   ok((await snap(page)).overlay?.kind === 'skate', 'Ondra došel k tučňákovi a otevřelo se krasobruslení');
   const rink = await page.locator('.skate-rink').boundingBox();
   const rp = (x, y) => ({ x: rink.x + (x / 100) * rink.width, y: rink.y + (y / 100) * rink.height });
@@ -858,7 +971,10 @@ async function iceFlow() {
     await page.mouse.move(q.x, q.y, { steps: 2 });
   }
   await page.mouse.up();
-  ok(['skate', 'shapeDone'].includes(await page.locator('.skate-rink').getAttribute('data-phase')), 'krasobruslení: obtažený kruh → Pepík bruslí');
+  ok(
+    ['skate', 'shapeDone'].includes(await page.locator('.skate-rink').getAttribute('data-phase')),
+    'krasobruslení: obtažený kruh → Pepík bruslí',
+  );
   await sleep(600);
   await page.screenshot({ path: `${OUT}/51-skate.png` });
   await page.waitForSelector('.skate-next', { timeout: 8000 }).catch(() => {});
@@ -869,9 +985,12 @@ async function iceFlow() {
 
   // VÁNOČNÍ STROMEČEK: spoj tečky podle vzoru (8 úrovní)
   await page.getByRole('button', { name: 'Laura' }).click();
-  if ((await snap(page)).selectedCharacter !== 'lauriska') await page.evaluate(() => window.__onda.controller.selectCharacter('lauriska', true));
+  if ((await snap(page)).selectedCharacter !== 'lauriska')
+    await page.evaluate(() => window.__onda.controller.selectCharacter('lauriska', true));
   ok(await tapCreature(page, 'xmasTree'), 'na vánoční stromeček jde ťuknout');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'dots', null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'dots', null, { timeout: 120000 })
+    .catch(() => {});
   ok((await snap(page)).overlay?.kind === 'dots', 'Laura došla ke stromečku a otevřelo se spojování teček');
   await page.screenshot({ path: `${OUT}/52-dots.png` });
   // nápověda: po chvíli nečinnosti se rozsvítí tečky, které se mají spojit
@@ -890,9 +1009,14 @@ async function iceFlow() {
   // špatná čára se nepřijme
   let box = await page.locator('.dots-panel.draw').boundingBox();
   await drawLine(box, [50, 50], [150, 50]);
-  ok((await page.locator('.dots-panel.draw > line[stroke="#e03131"]').count()) === 0, 'tečky: čára, která na obrázku není, se nepřijme (bez trestu)');
+  ok(
+    (await page.locator('.dots-panel.draw > line[stroke="#e03131"]').count()) === 0,
+    'tečky: čára, která na obrázku není, se nepřijme (bez trestu)',
+  );
   for (let lvl = 1; lvl <= 8; lvl++) {
-    await page.waitForFunction((l) => document.querySelector('.dots-panels')?.getAttribute('data-level') === String(l), lvl, { timeout: 5000 }).catch(() => {});
+    await page
+      .waitForFunction((l) => document.querySelector('.dots-panels')?.getAttribute('data-level') === String(l), lvl, { timeout: 5000 })
+      .catch(() => {});
     box = await page.locator('.dots-panel.draw').boundingBox();
     const lines = await page.locator('.dots-panel.pattern line').evaluateAll((els) =>
       els.map((e) => [
@@ -909,16 +1033,24 @@ async function iceFlow() {
   await page.locator('.sling-done').click();
   ok(!(await snap(page)).overlay, 'tečky: ✔ vrátí zpět do světa');
 
-
   // zpět na ostrov přes mapu
   await page.locator('.mode-col').getByRole('button', { name: 'Mapa světů' }).click();
   await page.screenshot({ path: `${OUT}/51-map-ice.png` });
   await page.locator('.worlds-map g[role=button]').nth(0).click();
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().worldId === 'island' && !window.__onda.controller.getSnapshot().overlay, null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(
+      () => window.__onda.controller.getSnapshot().worldId === 'island' && !window.__onda.controller.getSnapshot().overlay,
+      null,
+      { timeout: 120000 },
+    )
+    .catch(() => {});
   s = await snap(page);
   ok(s.worldId === 'island', 'přes mapu se dá doplout zpátky na ostrov');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ondacraft:save')));
-  ok(saved.version === 6 && saved.worlds.ice?.completed.includes('snowman') && saved.current === 'island', 'oba světy se ukládají zvlášť (sněhulák zůstal v Ledovém království)');
+  ok(
+    saved.version === 6 && saved.worlds.ice?.completed.includes('snowman') && saved.current === 'island',
+    'oba světy se ukládají zvlášť (sněhulák zůstal v Ledovém království)',
+  );
   ok(errors.length === 0, `bez chyb v konzoli${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await ctx.close();
 }
@@ -941,7 +1073,10 @@ async function testModeFlow() {
   };
   await openTestPanel();
   await page.screenshot({ path: `${OUT}/60-test-mode.png` });
-  ok((await page.locator('[data-test-world]').count()) === 3 && (await page.locator('[data-test-world=pirate]').isVisible()), 'testovací režim: skok na všechny 3 světy včetně Pirátského ostrova');
+  ok(
+    (await page.locator('[data-test-world]').count()) === 3 && (await page.locator('[data-test-world=pirate]').isVisible()),
+    'testovací režim: skok na všechny 3 světy včetně Pirátského ostrova',
+  );
   await page.locator('[data-test-world=ice]').click();
   await page.waitForFunction(() => window.__onda.controller.getSnapshot().worldId === 'ice', null, { timeout: 10000 }).catch(() => {});
   let s = await snap(page);
@@ -963,24 +1098,37 @@ async function testModeFlow() {
   s = await snap(page);
   ok(s.completed.length === 5 && s.keys.includes('ice') && s.overlay?.kind === 'treasure', 'test: splnit vše → klíč a truhla');
   ok(
-    (await page.locator('.key-slot[data-world=ice].have').count()) === 1 && (await page.locator('.key-slot[data-world=island].have').count()) === 0,
+    (await page.locator('.key-slot[data-world=ice].have').count()) === 1 &&
+      (await page.locator('.key-slot[data-world=island].have').count()) === 0,
     'klíč z Ledového království je nahoře na svém místě (prostřední)',
   );
   ok((await page.locator('.chest .key-in').count()) === 1, 'klíč je v truhle v zámku');
   ok(!!(await page.evaluate(() => window.__onda.controller.boat)), 'test: po splnění je na vodě lodička');
-  await page.getByRole('button', { name: 'Zavřít' }).first().click().catch(() => {});
+  await page
+    .getByRole('button', { name: 'Zavřít' })
+    .first()
+    .click()
+    .catch(() => {});
   await page.evaluate(() => window.__onda.controller.closeOverlay());
   await openTestPanel();
   await page.locator('[data-test=travel]').click();
   ok((await snap(page)).overlay?.kind === 'travel', 'test: plavba lodičkou');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().worldId === 'island' && !window.__onda.controller.getSnapshot().overlay, null, { timeout: 20000 }).catch(() => {});
+  await page
+    .waitForFunction(
+      () => window.__onda.controller.getSnapshot().worldId === 'island' && !window.__onda.controller.getSnapshot().overlay,
+      null,
+      { timeout: 20000 },
+    )
+    .catch(() => {});
   ok((await snap(page)).worldId === 'island', 'test: plavba dovezla zpět na ostrov');
 
   // JAZYK: vlajky pod rodičovskou ikonou
   await page.locator('[data-lang=en]').click();
   await sleep(300);
   ok(
-    (await snap(page)).settings.lang === 'en' && (await page.evaluate(() => document.documentElement.lang)) === 'en' && (await page.getByRole('button', { name: 'World map' }).count()) > 0,
+    (await snap(page)).settings.lang === 'en' &&
+      (await page.evaluate(() => document.documentElement.lang)) === 'en' &&
+      (await page.getByRole('button', { name: 'World map' }).count()) > 0,
     'anglická vlajka přepne hru do angličtiny',
   );
   await page.screenshot({ path: `${OUT}/61-english.png` });
@@ -990,7 +1138,10 @@ async function testModeFlow() {
   await page.getByRole('button', { name: 'Play' }).click();
   await page.locator('[data-lang=cs]').click();
   await sleep(300);
-  ok((await snap(page)).settings.lang === 'cs' && (await page.getByRole('button', { name: 'Mapa světů' }).count()) > 0, 'česká vlajka vrátí češtinu');
+  ok(
+    (await snap(page)).settings.lang === 'cs' && (await page.getByRole('button', { name: 'Mapa světů' }).count()) > 0,
+    'česká vlajka vrátí češtinu',
+  );
 
   // RODIČE: kompletní restart celé hry (s potvrzením)
   await page.getByRole('button', { name: 'Pro rodiče' }).click();
@@ -1006,7 +1157,12 @@ async function testModeFlow() {
     const st = await snap(page);
     const sv = await page.evaluate(() => JSON.parse(localStorage.getItem('ondacraft:save')));
     ok(
-      st.worldId === 'island' && st.keys.length === 0 && st.completed.length === 0 && !st.overlay && !sv.worlds.ice && sv.settings.lang === 'cs',
+      st.worldId === 'island' &&
+        st.keys.length === 0 &&
+        st.completed.length === 0 &&
+        !st.overlay &&
+        !sv.worlds.ice &&
+        sv.settings.lang === 'cs',
       'rodičovská zóna: kompletní restart celé hry (všechny světy, klíče, úkoly; nastavení zůstane)',
     );
   }
@@ -1032,14 +1188,28 @@ async function pirateFlow() {
   await page.locator('.mode-col').getByRole('button', { name: 'Mapa světů' }).click();
   await page.screenshot({ path: `${OUT}/60-map-pirate.png` });
   await page.locator('.worlds-map g[role=button]').nth(2).click();
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().worldId === 'pirate' && !window.__onda.controller.getSnapshot().overlay, null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(
+      () => window.__onda.controller.getSnapshot().worldId === 'pirate' && !window.__onda.controller.getSnapshot().overlay,
+      null,
+      { timeout: 120000 },
+    )
+    .catch(() => {});
   ok((await snap(page)).worldId === 'pirate', 'lodičkou jsme dopluli na Pirátský ostrov');
   const inv = await page.evaluate(() => {
     const w = window.__onda.world();
-    return { barrels: w.count('barrel'), boxes: w.count('question') + w.count('gift'), sand: w.count('sand'), kinds: window.__onda.view.animals.map((a) => a.kind) };
+    return {
+      barrels: w.count('barrel'),
+      boxes: w.count('question') + w.count('gift'),
+      sand: w.count('sand'),
+      kinds: window.__onda.view.animals.map((a) => a.kind),
+    };
   });
   ok(inv.barrels >= 1 && inv.boxes === 0 && inv.sand > 60, `písečný ostrov a místo beden sudy (${inv.barrels})`);
-  ok(['pirate', 'skeleton', 'ship', 'dog', 'boat'].every((k) => inv.kinds.includes(k)), 'je tu pirát Fousek, kostlivec Kostík, pirátská loď, Frený a lodička');
+  ok(
+    ['pirate', 'skeleton', 'ship', 'dog', 'boat'].every((k) => inv.kinds.includes(k)),
+    'je tu pirát Fousek, kostlivec Kostík, pirátská loď, Frený a lodička',
+  );
   await sleep(800);
   await page.screenshot({ path: `${OUT}/61-pirate-world.png` });
 
@@ -1054,10 +1224,15 @@ async function pirateFlow() {
   await page.getByRole('button', { name: 'kámen' }).click();
   await tapGhost(page, { x: 7, y: 1, z: 15 });
   await sleep(1500);
-  ok((await blockAt(page, { x: 7, y: 1, z: 15 })) === null && (await snap(page)).highlightMaterial === 'wood', 'stožár: kámen se jemně vrátí a rozbliká se dřevo');
+  ok(
+    (await blockAt(page, { x: 7, y: 1, z: 15 })) === null && (await snap(page)).highlightMaterial === 'wood',
+    'stožár: kámen se jemně vrátí a rozbliká se dřevo',
+  );
   await page.getByRole('button', { name: 'dřevo' }).click();
   for (const y of [1, 2, 3, 4]) await tapGhost(page, { x: 7, y, z: 15 });
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'success', null, { timeout: 8000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'success', null, { timeout: 8000 })
+    .catch(() => {});
   ok((await snap(page)).completed.includes('mast'), 'stožár ze 4 kostek – úkol splněn');
   await page.screenshot({ path: `${OUT}/63-mast-done.png` });
   await page.getByRole('button', { name: 'Stavět dál' }).click();
@@ -1068,16 +1243,22 @@ async function pirateFlow() {
   await page.getByRole('button', { name: 'Jdeme na to!' }).click();
   const coins = await page.evaluate(() => window.__onda.controller.mission.targets);
   for (const t of coins) await tapVisible(page, t);
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().completed.includes('coins'), null, { timeout: 8000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().completed.includes('coins'), null, { timeout: 8000 })
+    .catch(() => {});
   ok((await snap(page)).completed.includes('coins'), 'zlaté mince nalezené – úkol splněn');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'success', null, { timeout: 5000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'success', null, { timeout: 5000 })
+    .catch(() => {});
   await page.getByRole('button', { name: 'Stavět dál' }).click();
 
   // KOSTLIVEC KOSTÍK: pexeso
   await page.getByRole('button', { name: 'Chození' }).click();
   await page.getByRole('button', { name: 'Ondra' }).click();
   ok(await tapCreature(page, 'skeleton'), 'na kostlivce Kostíka jde ťuknout');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'memory', null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'memory', null, { timeout: 120000 })
+    .catch(() => {});
   ok((await snap(page)).overlay?.kind === 'memory', 'Ondra došel ke Kostíkovi a otevřelo se pexeso');
   ok((await page.locator('.sling-level').count()) === 3, 'pexeso: na výběr jsou 3 úrovně');
   await page.locator('[data-level="3"]').click();
@@ -1099,7 +1280,10 @@ async function pirateFlow() {
     await page.locator(`.memory-tile[data-symbol="${sym}"]`).nth(1).click();
     await sleep(300);
   }
-  ok((await page.locator('.memory-tile.matched').count()) === 8 && (await page.locator('.sling-done').isVisible()), 'pexeso: všechny dvojice nalezené, velké ✔');
+  ok(
+    (await page.locator('.memory-tile.matched').count()) === 8 && (await page.locator('.sling-done').isVisible()),
+    'pexeso: všechny dvojice nalezené, velké ✔',
+  );
   await page.screenshot({ path: `${OUT}/65-memory-done.png` });
   await page.locator('.sling-done').click();
   ok(!(await snap(page)).overlay, 'pexeso: ✔ vrátí zpět na ostrov');
@@ -1107,7 +1291,9 @@ async function pirateFlow() {
   // PIRÁT FOUSEK: barevná lodní bitva
   await page.getByRole('button', { name: 'Laura' }).click();
   ok(await tapCreature(page, 'pirate'), 'na piráta Fouska jde ťuknout');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'paint', null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'paint', null, { timeout: 120000 })
+    .catch(() => {});
   ok((await snap(page)).overlay?.kind === 'paint', 'Laura došla k pirátovi a otevřela se barevná lodní bitva');
   ok((await page.locator('.sling-level').count()) === 3, 'lodní bitva: na výběr jsou 3 hry');
   await page.screenshot({ path: `${OUT}/66-paint-levels.png` });
@@ -1150,7 +1336,13 @@ async function pirateFlow() {
     const at3 = (x, y) => ({ x: cv3.x + (x / 900) * cv3.width, y: cv3.y + (y / 500) * cv3.height });
     for (let i = 0; i < 16 && !(await page.evaluate(() => window.__paint.sinking)); i++) {
       const s0 = at3(150, 320);
-      const s1 = at3(...[[60, 345], [65, 350], [55, 340]][i % 3]);
+      const s1 = at3(
+        ...[
+          [60, 345],
+          [65, 350],
+          [55, 340],
+        ][i % 3],
+      );
       await page.mouse.move(s0.x, s0.y);
       await page.mouse.down();
       await page.mouse.move(s1.x, s1.y, { steps: 5 });
@@ -1158,7 +1350,10 @@ async function pirateFlow() {
       await page.waitForFunction(() => !window.__paint.shot.flying, null, { timeout: 10000 }).catch(() => {});
       await sleep(150);
     }
-    ok(await page.evaluate(() => window.__paint.sinking), `vodní balónky: loď je plná vody (${await page.evaluate(() => window.__paint.water)}×)`);
+    ok(
+      await page.evaluate(() => window.__paint.sinking),
+      `vodní balónky: loď je plná vody (${await page.evaluate(() => window.__paint.water)}×)`,
+    );
     await page.waitForFunction(() => window.__paint.won, null, { timeout: 30000 }).catch(() => {});
     await sleep(500);
     await page.screenshot({ path: `${OUT}/67b-ship-sunk.png` });
@@ -1184,7 +1379,9 @@ async function pirateFlow() {
   // KOPÁNÍ: Ondra dojde k X → hrabání v písku → truhla → poklad
   await page.evaluate(() => window.__onda.controller.selectCharacter('ondra', true));
   await tapVisible(page, { x: 13, y: 0, z: 13 });
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'dig', null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'dig', null, { timeout: 120000 })
+    .catch(() => {});
   ok((await snap(page)).overlay?.kind === 'dig', 'Ondra došel k červenému X a kope');
   const sandBox = await page.locator('.dig-sand').boundingBox();
   for (let r = 0; r < 9 && (await page.locator('.dig-area').getAttribute('data-stage')) === 'dig'; r++) {
@@ -1207,7 +1404,10 @@ async function pirateFlow() {
   ok((await snap(page)).keys.includes('pirate') && (await page.locator('.dig-ask').count()) === 0, 'nové dobrodružství: ✖ nic nesmaže');
   await page.locator('.sling-done').click();
   const fin = await snap(page);
-  ok(!fin.overlay && fin.keys.includes('treasure') && !(await page.evaluate(() => !!window.__onda.controller.activeX())), 'po oslavě X zmizí a poklad je uložený');
+  ok(
+    !fin.overlay && fin.keys.includes('treasure') && !(await page.evaluate(() => !!window.__onda.controller.activeX())),
+    'po oslavě X zmizí a poklad je uložený',
+  );
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ondacraft:save')));
   ok(saved.worlds.pirate?.completed.length === 5 && saved.keys.includes('treasure'), 'Pirátský ostrov i poklad jsou uložené');
   // konec hry → „Nové dobrodružství“ s potvrzením ✔: všechno od začátku na ostrově s hradem
@@ -1227,7 +1427,12 @@ async function pirateFlow() {
   const fresh = await snap(page);
   const saved2 = await page.evaluate(() => JSON.parse(localStorage.getItem('ondacraft:save')));
   ok(
-    fresh.worldId === 'island' && fresh.keys.length === 0 && fresh.completed.length === 0 && !fresh.overlay && !saved2.worlds.ice && !saved2.worlds.pirate,
+    fresh.worldId === 'island' &&
+      fresh.keys.length === 0 &&
+      fresh.completed.length === 0 &&
+      !fresh.overlay &&
+      !saved2.worlds.ice &&
+      !saved2.worlds.pirate,
     'nové dobrodružství: zpátky na ostrově, bez klíčů a úkolů, ostatní světy smazané',
   );
   await page.screenshot({ path: `${OUT}/73-new-adventure.png` });
@@ -1256,8 +1461,12 @@ async function archeryFlow() {
   await page.screenshot({ path: `${OUT}/80-archer.png` });
   await page.getByRole('button', { name: 'Ondra' }).click();
   ok(await tapCreature(page, 'archer'), 'na lukostřelce jde ťuknout');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'archery', null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'archery', null, { timeout: 120000 })
+    .catch(() => {});
   ok((await snap(page)).overlay?.kind === 'archery', 'Ondra došel k lukostřelci a otevřela se lukostřelba');
+  await page.locator('.sling-level[data-mode="target"]').click();
+  await page.waitForSelector('.archery-canvas');
   const cv = await page.locator('.archery-canvas').boundingBox();
   const at = (x, y) => ({ x: cv.x + (x / 900) * cv.width, y: cv.y + (y / 560) * cv.height });
   // jeden výstřel vedle (šíp spadne do trávy, nic se nebere)
@@ -1272,7 +1481,10 @@ async function archeryFlow() {
     await sleep(150);
   };
   await shoot(120, 120);
-  ok((await page.evaluate(() => window.__archery.hits)) === 0 && (await page.evaluate(() => window.__archery.fallen.length)) === 1, 'lukostřelba: šíp vedle spadne do trávy, zásahy zůstanou');
+  ok(
+    (await page.evaluate(() => window.__archery.hits)) === 0 && (await page.evaluate(() => window.__archery.fallen.length)) === 1,
+    'lukostřelba: šíp vedle spadne do trávy, zásahy zůstanou',
+  );
   for (let i = 0; i < 8 && !(await page.evaluate(() => window.__archery.won)); i++) {
     const t = await page.evaluate(() => [window.__archery.targetX, window.__archery.targetY]);
     await shoot(t[0], t[1]);
@@ -1285,11 +1497,65 @@ async function archeryFlow() {
   await page.locator('.sling-done').click();
   ok(!(await snap(page)).overlay, 'lukostřelba: ✔ vrátí zpět na ostrov');
 
+  // LÉTAJÍCÍ BALÓNKY: druhá hra u lukostřelce (opička s loopingem, Santa s dárky, 10 bodů)
+  await page.evaluate(() => window.__onda.controller.testOpen('archery'));
+  await page.waitForSelector('.sling-level[data-mode="balloons"]');
+  ok((await page.locator('.archery-modes .sling-level').count()) === 2, 'lukostřelba: výběr hry – terč, nebo létající balónky');
+  await page.locator('.sling-level[data-mode="balloons"]').click();
+  await page.waitForSelector('.balloon-canvas');
+  const bcv = await page.locator('.balloon-canvas').boundingBox();
+  const bshoot = async (tx, ty) => {
+    const a = { x: bcv.x + (300 / 900) * bcv.width, y: bcv.y + (480 / 560) * bcv.height };
+    const b = { x: bcv.x + (tx / 900) * bcv.width, y: bcv.y + ((ty + 85) / 560) * bcv.height };
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForFunction(() => !window.__balloons.flight, null, { timeout: 8000 }).catch(() => {});
+    await sleep(150);
+  };
+  // opička v balónu „zastavená“ uprostřed nebe
+  await page.evaluate(() => {
+    const r = window.__balloons;
+    r.s = { ...r.s, balloons: [], special: { kind: 'monkey', x: 450, y: 150, vx: 0, hitT: null }, nextSpecial: 1e9 };
+  });
+  await bshoot(450, 120);
+  const mk = await page.evaluate(() => ({ score: window.__balloons.s.score, hitT: window.__balloons.s.special?.hitT }));
+  ok(mk.score === 1 && typeof mk.hitT === 'number', 'balónky: trefená opička udělá looping (+1)');
+  await page.screenshot({ path: `${OUT}/83-balloons-monkey.png` });
+  await page.evaluate(() => {
+    const r = window.__balloons;
+    r.s = { ...r.s, special: { kind: 'santa', x: 450, y: 130, vx: 0, hitT: null } };
+  });
+  await bshoot(450, 135);
+  ok((await page.evaluate(() => window.__balloons.s.gifts.length)) >= 3, 'balónky: z trefeného Santy vypadnou dárky');
+  await sleep(800);
+  await page.screenshot({ path: `${OUT}/84-balloons-santa.png` });
+  await page.evaluate(() => {
+    const r = window.__balloons;
+    r.s = {
+      ...r.s,
+      score: 9,
+      special: null,
+      nextBalloon: 1e9,
+      balloons: [{ id: 999, x: 400, y: 230, r: 46, vy: 0, color: '#1c7ed6', label: 'A', phase: 0 }],
+    };
+  });
+  await bshoot(400, 230);
+  await sleep(400);
+  ok((await page.evaluate(() => window.__balloons.s.won)) && (await page.locator('.sling-done').isVisible()), 'balónky: 10 bodů – velké ✔');
+  await page.screenshot({ path: `${OUT}/85-balloons-done.png` });
+  await page.locator('.sling-done').click();
+  ok(!(await snap(page)).overlay, 'balónky: ✔ vrátí zpět na ostrov');
+
   // DUHOVÁ CESTA: duhová brána → výběr hrdiny → cesta k duze
   await page.getByRole('button', { name: 'Laura' }).click();
-  if ((await snap(page)).selectedCharacter !== 'lauriska') await page.evaluate(() => window.__onda.controller.selectCharacter('lauriska', true));
+  if ((await snap(page)).selectedCharacter !== 'lauriska')
+    await page.evaluate(() => window.__onda.controller.selectCharacter('lauriska', true));
   ok(await tapCreature(page, 'rainbow'), 'na duhovou bránu jde ťuknout');
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'platform', null, { timeout: 120000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'platform', null, { timeout: 120000 })
+    .catch(() => {});
   ok((await snap(page)).overlay?.kind === 'platform', 'Laura došla k duhové bráně a otevřela se Duhová cesta');
   ok((await page.locator('[data-hero]').count()) === 2, 'Duhová cesta: výběr – jednorožec Leontýnka, nebo opičák Max');
   await page.locator('[data-hero="unicorn"]').click();
@@ -1333,7 +1599,10 @@ async function fairyFlow() {
       if (await page.locator('.news-card').count()) {
         shown++;
         if (run === 1) {
-          ok((await page.locator('.news-item[data-id="tooth-fairy"]').count()) === 1, 'okno „Nová postava“: Zoubková víla s obrázkem a světem');
+          ok(
+            (await page.locator('.news-item[data-id="tooth-fairy"]').count()) === 1,
+            'okno „Nová postava“: Zoubková víla s obrázkem a světem',
+          );
           await page.screenshot({ path: `${OUT}/90-news.png` });
         }
         await page.locator('.news-ok').click();
@@ -1372,9 +1641,14 @@ async function fairyFlow() {
     const f = c.npcs.get('toothFairy');
     c.walkCharacter('lauriska', f.standCell, { x: 0, y: 1, z: 0 }, f.standCell);
   });
-  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'teeth', null, { timeout: 60000 }).catch(() => {});
+  await page
+    .waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'teeth', null, { timeout: 60000 })
+    .catch(() => {});
   ok((await snap(page)).overlay?.kind === 'teeth', 'Laura došla k víle: hra Zoubky září');
-  ok(said.some((t) => /Lauro.*zoubek/.test(t)), 'víla Lauře poděkovala za zoubek');
+  ok(
+    said.some((t) => /Lauro.*zoubek/.test(t)),
+    'víla Lauře poděkovala za zoubek',
+  );
   ok((await page.locator('.teeth-card .sling-level').count()) === 3, 'tři úrovně (6, 10, 12 zoubků)');
   await page.locator('.teeth-card .sling-level[data-level="1"]').click();
   // drhne flíčky a odhání Kazíka, dokud není hotovo
@@ -1396,7 +1670,8 @@ async function fairyFlow() {
     await sleep(150);
   }
   ok(
-    (await page.locator('.teeth-progress').getAttribute('data-points')) === '4' && (await page.locator('.teeth-card .sling-done').count()) === 1,
+    (await page.locator('.teeth-progress').getAttribute('data-points')) === '4' &&
+      (await page.locator('.teeth-card .sling-done').count()) === 1,
     'všechny flíčky vyčištěné, Kazík utekl: velké ✔',
   );
   await page.screenshot({ path: `${OUT}/91-teeth-won.png` });
@@ -1418,17 +1693,17 @@ try {
   } else if (process.env.ONLY === 'pirate') {
     await pirateFlow();
   } else {
-  // ONLY=ice npm run test:e2e → jen Ledové království (rychlé ladění)
-  if (process.env.ONLY !== 'ice') {
-    await ipadFlow();
-    await iphoneFlow();
-    await iphoneMapAnimated();
-  }
-  await iceFlow();
-  await pirateFlow();
-  await archeryFlow();
-  await fairyFlow();
-  await testModeFlow();
+    // ONLY=ice npm run test:e2e → jen Ledové království (rychlé ladění)
+    if (process.env.ONLY !== 'ice') {
+      await ipadFlow();
+      await iphoneFlow();
+      await iphoneMapAnimated();
+    }
+    await iceFlow();
+    await pirateFlow();
+    await archeryFlow();
+    await fairyFlow();
+    await testModeFlow();
   }
 } catch (e) {
   failures++;

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { GameController } from '../controller/GameController';
 import { CS } from '../i18n/cs';
 import { IconClose, IconStar } from './Icons';
+import { AIM_OFFSET, drawAim, drawBowAndHand, drawFlightArrow, FLIGHT } from './archeryDraw';
+import { BalloonGame } from './BalloonArchery';
 
 /**
  * Lukostřelba s lukostřelcem Tomíkem – pohled z první osoby.
@@ -22,10 +24,7 @@ const RINGS: Array<[number, string]> = [
   [R * 0.2, '#fcc419'],
 ];
 const GOAL = 5;
-const FLIGHT = 0.42;
-const AIM_OFFSET = 85;
 const HINT_MS = 7000;
-const BOW = { x: 640, y: 455 };
 
 interface Stuck {
   dx: number;
@@ -43,7 +42,50 @@ interface Fallen {
   t: number;
 }
 
+/** Lukostřelba: nejdřív výběr – terč, nebo létající balónky. */
 export function ArcheryGame({ game }: { game: GameController }) {
+  const [mode, setMode] = useState<'target' | 'balloons' | null>(null);
+  useEffect(() => {
+    game.sayLine(CS.archery.pick, true);
+  }, [game]);
+  const choose = (m: 'target' | 'balloons') => {
+    game.playSfx('click');
+    setMode(m);
+  };
+  return (
+    <div className="overlay dim">
+      <div className="card sling-card">
+        <button className="round-btn ghost close" aria-label={CS.ui.close} onClick={() => game.closeOverlay()}>
+          <IconClose />
+        </button>
+        <div className="puzzle-head" aria-hidden>
+          {mode === 'balloons' ? '🏹🎈' : '🏹🎯'}
+        </div>
+        {mode === null ? (
+          <div className="sling-levels archery-modes">
+            <button className="sling-level" data-mode="target" aria-label={CS.archery.modes[0]} onClick={() => choose('target')}>
+              <span className="archery-mode-pic" aria-hidden>
+                🎯
+              </span>
+            </button>
+            <button className="sling-level" data-mode="balloons" aria-label={CS.archery.modes[1]} onClick={() => choose('balloons')}>
+              <span className="archery-mode-pic" aria-hidden>
+                🎈🎈
+              </span>
+            </button>
+          </div>
+        ) : mode === 'target' ? (
+          <TargetGame game={game} onOther={() => setMode(null)} />
+        ) : (
+          <BalloonGame game={game} onOther={() => setMode(null)} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Střelba na terč (původní hra): pět zásahů, po třech se terč pohybuje. */
+function TargetGame({ game, onOther }: { game: GameController; onOther: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [hits, setHits] = useState(0);
   const [won, setWon] = useState(false);
@@ -63,7 +105,7 @@ export function ArcheryGame({ game }: { game: GameController }) {
   });
 
   useEffect(() => {
-    game.sayLine(CS.archery.aim, true);
+    game.sayLine(CS.archery.aim);
     if (new URLSearchParams(location.search).has('test')) (window as unknown as Record<string, unknown>).__archery = state.current;
   }, [game]);
 
@@ -280,96 +322,9 @@ export function ArcheryGame({ game }: { game: GameController }) {
         g.restore();
         g.globalAlpha = 1;
       }
-      // letící šíp: z luku rovně do zamířeného místa, zmenšuje se do dálky
-      if (s.flight) {
-        const f = s.flight;
-        const k = f.t;
-        const x = BOW.x + (f.tx - BOW.x) * k;
-        const y = BOW.y + (f.ty - BOW.y) * k;
-        const scale = 1 - 0.65 * k;
-        const ang = Math.atan2(f.ty - BOW.y, f.tx - BOW.x);
-        g.save();
-        g.translate(x, y);
-        g.rotate(ang);
-        g.fillStyle = '#e8590c';
-        g.fillRect(-90 * scale, -4 * scale, 90 * scale, 8 * scale);
-        g.fillStyle = '#fff';
-        g.fillRect(-92 * scale, -10 * scale, 20 * scale, 20 * scale);
-        g.fillStyle = '#e03131';
-        g.beginPath();
-        g.ellipse(4 * scale, 0, 9 * scale, 13 * scale, 0, 0, Math.PI * 2);
-        g.fill();
-        g.restore();
-      }
-      // luk a ruka (vpravo dole, jako z pohledu střelce)
-      const ang = Math.atan2(s.aim.y - BOW.y, s.aim.x - BOW.x);
-      g.save();
-      g.translate(BOW.x, BOW.y);
-      g.rotate(ang + Math.PI / 2);
-      g.strokeStyle = '#8b4513';
-      g.lineWidth = 14;
-      g.lineCap = 'round';
-      g.beginPath();
-      g.arc(0, 70, 150, Math.PI * 1.2, Math.PI * 1.8);
-      g.stroke();
-      const pull = s.aiming ? 45 : 8;
-      const end1 = { x: Math.cos(Math.PI * 1.2) * 150, y: 70 + Math.sin(Math.PI * 1.2) * 150 };
-      const end2 = { x: Math.cos(Math.PI * 1.8) * 150, y: 70 + Math.sin(Math.PI * 1.8) * 150 };
-      g.strokeStyle = '#f8f9fa';
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(end1.x, end1.y);
-      g.lineTo(0, end1.y + 10 + pull);
-      g.lineTo(end2.x, end2.y);
-      g.stroke();
-      // nasazený šíp s přísavkou (když zrovna neletí)
-      if (!s.flight && !s.won) {
-        g.fillStyle = '#e8590c';
-        g.fillRect(-4, -80 + 0, 8, end1.y + 10 + pull + 80);
-        g.fillStyle = '#e03131';
-        g.beginPath();
-        g.ellipse(0, -84, 12, 9, 0, 0, Math.PI * 2);
-        g.fill();
-      }
-      g.restore();
-      g.fillStyle = '#f6c9a3';
-      g.strokeStyle = '#c98a6b';
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(BOW.x - 18, BOW.y);
-      g.lineTo(BOW.x + 18, BOW.y);
-      g.lineTo(W, H - 10);
-      g.lineTo(W - 70, H + 20);
-      g.closePath();
-      g.fill();
-      g.stroke();
-      g.fillStyle = '#2f9e44';
-      g.fillRect(W - 110, H - 40, 140, 60); // rukáv
-      // zaměřovač
-      if (!s.won) {
-        const { x, y } = s.aim;
-        g.strokeStyle = '#e03131';
-        g.lineWidth = 5;
-        g.beginPath();
-        g.arc(x, y, 30, 0, Math.PI * 2);
-        g.stroke();
-        g.lineWidth = 3;
-        for (const [ax, ay, bx, by] of [
-          [x - 48, y, x - 18, y],
-          [x + 18, y, x + 48, y],
-          [x, y - 48, x, y - 18],
-          [x, y + 18, x, y + 48],
-        ]) {
-          g.beginPath();
-          g.moveTo(ax, ay);
-          g.lineTo(bx, by);
-          g.stroke();
-        }
-        g.fillStyle = '#e03131';
-        g.beginPath();
-        g.arc(x, y, 4, 0, Math.PI * 2);
-        g.fill();
-      }
+      drawFlightArrow(g, s.flight);
+      drawBowAndHand(g, s.aim, s.aiming, !s.flight && !s.won);
+      if (!s.won) drawAim(g, s.aim);
       // nápověda po nečinnosti: ručička ukáže, kam posunout zaměřovač
       if (!s.won && !s.aiming && !s.flight && performance.now() - s.lastAction > HINT_MS) {
         const k = (time % 2) / 2;
@@ -398,38 +353,33 @@ export function ArcheryGame({ game }: { game: GameController }) {
   }, [game]);
 
   return (
-    <div className="overlay dim">
-      <div className="card sling-card">
-        <button className="round-btn ghost close" aria-label={CS.ui.close} onClick={() => game.closeOverlay()}>
-          <IconClose />
-        </button>
-        <div className="puzzle-head" aria-hidden>
-          🏹🎯
-        </div>
-        <div className="dots-progress archery-hits" aria-hidden>
-          {Array.from({ length: GOAL }, (_, i) => (
-            <span key={i} className={`dots-step ${i < hits ? 'done' : i === hits ? 'now' : ''}`} />
-          ))}
-        </div>
-        <canvas ref={canvas} width={W} height={H} className="sling-canvas archery-canvas" />
-        <div className="success-actions">
-          <button className="go-btn secondary" aria-label={CS.sling.again} onClick={() => setRound((r) => r + 1)}>
-            🔄
-          </button>
-          {won && (
-            <>
-              <span className="sling-won" aria-hidden>
-                <IconStar width="56" height="56" />
-                <IconStar width="56" height="56" />
-                <IconStar width="56" height="56" />
-              </span>
-              <button className="go-btn sling-done" aria-label={CS.sling.done} onClick={() => game.closeOverlay()}>
-                ✔
-              </button>
-            </>
-          )}
-        </div>
+    <>
+      <div className="dots-progress archery-hits" aria-hidden>
+        {Array.from({ length: GOAL }, (_, i) => (
+          <span key={i} className={`dots-step ${i < hits ? 'done' : i === hits ? 'now' : ''}`} />
+        ))}
       </div>
-    </div>
+      <canvas ref={canvas} width={W} height={H} className="sling-canvas archery-canvas" />
+      <div className="success-actions">
+        <button className="go-btn secondary" aria-label={CS.archery.other} onClick={onOther}>
+          🎈
+        </button>
+        <button className="go-btn secondary" aria-label={CS.sling.again} onClick={() => setRound((r) => r + 1)}>
+          🔄
+        </button>
+        {won && (
+          <>
+            <span className="sling-won" aria-hidden>
+              <IconStar width="56" height="56" />
+              <IconStar width="56" height="56" />
+              <IconStar width="56" height="56" />
+            </span>
+            <button className="go-btn sling-done" aria-label={CS.sling.done} onClick={() => game.closeOverlay()}>
+              ✔
+            </button>
+          </>
+        )}
+      </div>
+    </>
   );
 }

@@ -580,6 +580,19 @@ const cs = {
     bull: 'Přímo do středu! Bravo!',
     miss: ['Skoro! Zkus to znovu.', 'Kousek vedle. Zamiř na terč.'],
     moving: 'Teď se terč pohybuje! Zamiř dobře.',
+    pick: 'Na co budeš střílet? Na terč, nebo na létající balónky?',
+    modes: ['Terč', 'Létající balónky'],
+    other: 'Jiná hra',
+    balloons: {
+      start: 'Balónky letí! Posuň červený kroužek na balónek a pusť prst.',
+      pop: ['Prásk!', 'Bum!', 'Balónek praskl!', 'Trefa!', 'Paráda!'],
+      miss: ['Skoro! Zkus to znovu.', 'Kousek vedle. Zamiř na balónek.'],
+      monkeyComing: 'Podívej, letí opička v horkovzdušném balónu!',
+      monkey: 'Jupí! Opička udělala looping!',
+      santaComing: 'Podívej, letí Santa se soby!',
+      santa: 'Ho ho ho! Ze saní vypadly dárky!',
+      done: 'Deset trefených balónků! Jsi skvělý lukostřelec!',
+    },
   },
 
   /** Skákací hra „Duhová cesta“. */

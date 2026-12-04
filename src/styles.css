@@ -3466,3 +3466,14 @@ h3 {
     gap: 8px;
   }
 }
+
+/* lukostřelba: výběr hry (terč / balónky) */
+.archery-modes .sling-level {
+  min-height: clamp(120px, 24vmin, 190px);
+  justify-content: center;
+}
+
+.archery-mode-pic {
+  font-size: clamp(54px, 12vmin, 96px);
+  line-height: 1;
+}

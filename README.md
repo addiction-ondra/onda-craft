@@ -11,6 +11,15 @@ ovečkou a kuřátkem. Ovládání dotykem, minimum textu, české hlasové poky
 
 Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLAUDE.md)
 
+## Co umí verze 0.18
+
+- **Lukostřelba má dvě hry**: po ťuknutí na lukostřelce Tomíka si děti vyberou obrázkem 🎯 terč (původní hra)
+  nebo 🎈 **Létající balónky**. Mezi hrami se dá přepnout i tlačítkem přímo ve hře.
+- **Létající balónky**: zpoza kopečků stoupají barevné balónky (některé s písmenkem, číslem nebo hvězdičkou).
+  Dítě zamíří a šíp s přísavkou balónek praskne. Občas přeletí **opička v horkovzdušném balónu** – po zásahu
+  udělá looping a letí dál – nebo **Santa se soby a saněmi**, ze kterých po zásahu vypadnou dárky do trávy.
+  10 bodů = hotovo (velké ✔). Bez časomíry a bez prohry, minutý šíp jen spadne do trávy; při nečinnosti ukáže ruka 👆 na balónek.
+
 ## Co umí verze 0.17
 
 - **Okno „Nová postava!“**: když přibude nová postava, při prvních 5 spuštěních hry se ukáže obrázek,

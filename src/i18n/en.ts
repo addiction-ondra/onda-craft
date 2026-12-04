@@ -458,6 +458,14 @@ export const EN: Strings = {
       hello: 'Hello, I am Saint Nicholas! Little devils are hiding in the snow. Can you catch them? Leave me and the angel alone!',
       done: 'Well done! Ten stars! Saint Nicholas thanks you.',
     },
+    toothFairy: {
+      name: 'Tooth fairy',
+      tapNeedsFriend: 'The tooth fairy is flying by the castle! Send Ondra or Laura to her.',
+      hello: 'Hello, I am the tooth fairy! Little Cavvy makes brown spots on teeth. Will you help me brush them clean?',
+      helloLaura: 'Hello Laura! Thank you so much for the tooth you gave me. I can see you take good care of your teeth! Will you help me clean the teeth from Cavvy?',
+      helloOndra: 'Hello Ondra! Can you brush your teeth nicely? Show me! Little Cavvy makes brown spots on teeth – will you brush them away?',
+      done: 'The teeth are clean and shiny! Cavvy ran away. Thank you, well done!',
+    },
     angel: {
       name: 'Angel',
       tapNeedsFriend: 'The angel invites you to a game with little devils! Send Ondra or Laura to her.',
@@ -483,6 +491,29 @@ export const EN: Strings = {
     },
   },
 
+  teeth: {
+    pick: 'Choose the teeth! A few teeth, more teeth, or a whole mouth full of teeth?',
+    levels: ['Six teeth', 'Ten teeth', 'Twelve teeth'],
+    hint: 'Scrub the brown spots with the toothbrush, back and forth, until they disappear. And when Cavvy sits on a tooth, brush him away!',
+    kaz: ['Cavvy made a spot! Brush it away.', 'Hee hee, a spot! The toothbrush will clean it.'],
+    clean: ['Clean tooth!', 'Shiny!', 'Well done!', 'Nice and white!'],
+    shoo: ['Cavvy runs away!', 'Off you go, Cavvy!', 'Shooed away!'],
+    gone: 'Cavvy ran away! Brush the last spots.',
+    idle: 'Here is a brown spot. Scrub it back and forth with the toothbrush.',
+    other: 'Other teeth',
+    tooth: 'Tooth',
+    dirty: 'Tooth with a spot',
+    kazik: 'Cavvy',
+  },
+  news: {
+    one: 'A new friend!',
+    many: 'New friends!',
+    ok: 'Let us find them!',
+    items: {
+      'ice-trio': 'In the Ice Kingdom, near the boat, a little devil, Saint Nicholas and an angel are waiting for you. Find them – a new game is waiting!',
+      'tooth-fairy': 'The tooth fairy is flying on the castle island. Find her – a new toothbrush game is waiting!',
+    } as Record<string, string>,
+  },
   whack: {
     pick: 'Choose how fast the little devils peek out! Slow, faster or very fast?',
     levels: ['Slow devils', 'Faster devils', 'Very fast devils'],
@@ -852,6 +883,8 @@ export const EN: Strings = {
       archery: '🏹 Archery (island)',
       platform: '🦄 Rainbow Path (island)',
       whack: '😈 Little devils in the snow (Ice Kingdom)',
+      teeth: '🦷 Shiny teeth (tooth fairy)',
+      news: '✨ New friends window',
       travel: '⛵ Boat trip',
     },
   },

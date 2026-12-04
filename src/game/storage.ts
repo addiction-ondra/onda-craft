@@ -3,6 +3,7 @@ import { isCharacterId, type CharacterState } from './characters';
 import { TEMPLATE_IDS, type TemplateId } from './templates';
 import { isFeedable, MISSIONS, type MissionId, type MissionState } from './missions';
 import { sanitizeSettings, type Settings } from './settings';
+import { parseNewsSeen, type NewsSeen } from './news';
 import { addRainbowBlocks, inBounds, parseKey, removeOldHouse, upgradeWorldToCastle, World, type Vec3 } from './world';
 import { isWorldId, WORLD_IDS, type WorldId } from './worlds';
 
@@ -236,5 +237,24 @@ export function loadFromStorage(storage: Storage): LoadedGame {
     return deserialize(storage.getItem(SAVE_KEY));
   } catch {
     return deserialize(null);
+  }
+}
+
+/** Kolikrát se ukázalo okno s novými postavami (samostatný klíč – nemění formát uložení hry). */
+export const NEWS_KEY = 'ondacraft:news';
+
+export function loadNewsSeen(storage: Storage): NewsSeen {
+  try {
+    return parseNewsSeen(storage.getItem(NEWS_KEY));
+  } catch {
+    return {};
+  }
+}
+
+export function saveNewsSeen(storage: Storage, seen: NewsSeen): void {
+  try {
+    storage.setItem(NEWS_KEY, JSON.stringify(seen));
+  } catch {
+    // plné úložiště – nevadí, okno se jen ukáže ještě jednou
   }
 }

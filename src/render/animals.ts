@@ -182,7 +182,8 @@ export type NpcKind =
   | 'singer'
   | 'devil'
   | 'nicholas'
-  | 'angel';
+  | 'angel'
+  | 'toothFairy';
 export type CreatureKind = AnimalKind | CharacterId | NpcKind;
 export const isNpcKind = (k: CreatureKind): k is NpcKind =>
   k === 'princess' ||
@@ -199,7 +200,8 @@ export const isNpcKind = (k: CreatureKind): k is NpcKind =>
   k === 'singer' ||
   k === 'devil' ||
   k === 'nicholas' ||
-  k === 'angel';
+  k === 'angel' ||
+  k === 'toothFairy';
 
 export const isCharacterKind = (k: CreatureKind): k is CharacterId => k === 'ondra' || k === 'lauriska';
 
@@ -243,6 +245,8 @@ interface Model {
   skater?: THREE.Group;
   /** Vánoční stromeček: hvězda, která se točí a svítí. */
   star?: THREE.Group;
+  /** Zoubková víla: mávající křídla (poletuje sem a tam nad dvěma poli). */
+  wings?: THREE.Group[];
 }
 
 const EYE = '#1b1b1b';
@@ -789,6 +793,59 @@ function buildAngel(): Model {
   return { root: g, legs: [], arms: [], height: 1.55 };
 }
 
+/** Zoubková víla – malá, v růžových šatech, s průsvitnými křídly, hůlkou s hvězdou a zoubkem v ruce. */
+function buildToothFairy(): Model {
+  const root = new THREE.Group();
+  const g = new THREE.Group();
+  root.add(g);
+  const pink = '#f783ac';
+  g.add(box(0.36, 0.34, 0.26, pink, 0, 0.3, 0)); // sukýnka
+  g.add(box(0.44, 0.06, 0.32, '#fcc2d7', 0, 0.14, 0)); // volánek
+  g.add(box(0.28, 0.26, 0.2, '#faa2c1', 0, 0.58, 0)); // živůtek
+  for (const x of [-0.07, 0.07]) g.add(box(0.07, 0.16, 0.08, SKIN, x, 0.06, 0)); // nožičky
+  // ruce: levá drží zoubek, pravá hůlku s hvězdou
+  const armL = limb(0.08, 0.26, 0.09, SKIN, -0.19, 0.68, 0);
+  armL.rotation.x = -0.9;
+  armL.add(box(0.1, 0.12, 0.08, '#ffffff', 0, -0.3, 0.02)); // zoubek
+  g.add(armL);
+  const armR = limb(0.08, 0.26, 0.09, SKIN, 0.19, 0.68, 0);
+  armR.rotation.x = -1.2;
+  armR.add(box(0.03, 0.34, 0.03, '#fab005', 0, -0.4, 0)); // hůlka
+  const star = new THREE.Group();
+  star.position.set(0, -0.6, 0);
+  star.add(box(0.14, 0.04, 0.04, '#ffd43b', 0, 0, 0));
+  star.add(box(0.04, 0.14, 0.04, '#ffd43b', 0, 0, 0));
+  star.add(box(0.08, 0.08, 0.05, '#fff3bf', 0, 0, 0));
+  armR.add(star);
+  g.add(armR);
+  // hlava s drdolem a korunkou
+  g.add(box(0.3, 0.28, 0.26, SKIN, 0, 0.86, 0));
+  g.add(box(0.05, 0.05, 0.02, EYE, -0.06, 0.88, 0.135));
+  g.add(box(0.05, 0.05, 0.02, EYE, 0.06, 0.88, 0.135));
+  g.add(box(0.05, 0.03, 0.02, '#ff8787', -0.1, 0.82, 0.135));
+  g.add(box(0.05, 0.03, 0.02, '#ff8787', 0.1, 0.82, 0.135));
+  g.add(box(0.08, 0.025, 0.02, '#c92a2a', 0, 0.79, 0.135));
+  g.add(box(0.32, 0.08, 0.28, '#b5651d', 0, 1.02, 0)); // vlásky
+  g.add(box(0.32, 0.2, 0.06, '#b5651d', 0, 0.9, -0.12));
+  g.add(box(0.14, 0.12, 0.12, '#b5651d', 0, 1.1, -0.06)); // drdol
+  g.add(box(0.2, 0.05, 0.04, '#ffd43b', 0, 1.08, 0.1)); // korunka
+  // křídla (mávají)
+  const wings: THREE.Group[] = [];
+  for (const sd of [-1, 1]) {
+    const w = new THREE.Group();
+    w.position.set(sd * 0.08, 0.66, -0.12);
+    const wm = new THREE.MeshLambertMaterial({ color: '#d0ebff', transparent: true, opacity: 0.8 });
+    const up = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.34, 0.02), wm);
+    up.position.set(sd * 0.22, 0.12, 0);
+    const low = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.02), wm);
+    low.position.set(sd * 0.16, -0.14, 0);
+    w.add(up, low);
+    wings.push(w);
+    g.add(w);
+  }
+  return { root, legs: [], arms: [], height: 1.75, wings };
+}
+
 /** Terč na stojanu (barevné kruhy) – míří se na něj při lukostřelbě. */
 function buildTarget(): Model {
   const root = new THREE.Group();
@@ -893,6 +950,8 @@ function buildModel(kind: CreatureKind): Model {
       return buildNicholas();
     case 'angel':
       return buildAngel();
+    case 'toothFairy':
+      return buildToothFairy();
   }
 }
 
@@ -1177,6 +1236,17 @@ export class Animal {
       this.model.star.rotation.y = t * 1.5;
       const k = 1 + Math.abs(Math.sin(t * 3)) * 0.15;
       this.model.star.scale.setScalar(k);
+    }
+    if (this.model.wings) {
+      // let tam a zpátky přes dvě pole (12 s cyklus), mírné vznášení, natočení po směru letu
+      const k = (1 - Math.cos((t / 6) * Math.PI)) / 2; // 0 → 1 → 0
+      const dir = Math.sin((t / 6) * Math.PI); // > 0 letí k +x
+      this.model.root.position.set(k, 0.55 + Math.sin(t * 3) * 0.08, 0);
+      this.model.root.rotation.y = Math.abs(dir) > 0.08 ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.PI / 4;
+      const flap = Math.sin(t * 22) * 0.7;
+      this.model.wings[0].rotation.y = flap;
+      this.model.wings[1].rotation.y = -flap;
+      if (this.bubble) this.bubble.position.x = k;
     }
     if (this.kind === 'ship') {
       this.model.root.position.y = Math.sin(t * 1.2) * 0.06 - 0.15;

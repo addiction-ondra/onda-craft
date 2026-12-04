@@ -1318,8 +1318,98 @@ async function archeryFlow() {
   await ctx.close();
 }
 
+// ============================================================================
+async function fairyFlow() {
+  console.log('\nZoubková víla a okno s novými postavami (iPad):');
+  // okno s novinkami: jen při prvních 5 spuštěních (bez ?test)
+  {
+    const ctx = await browser.newContext({ ...devices['iPad (gen 7) landscape'], reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    let shown = 0;
+    for (let run = 1; run <= 6; run++) {
+      await page.goto(`${BASE}/`);
+      await page.getByRole('button', { name: 'Hrát' }).click();
+      await sleep(500);
+      if (await page.locator('.news-card').count()) {
+        shown++;
+        if (run === 1) {
+          ok((await page.locator('.news-item[data-id="tooth-fairy"]').count()) === 1, 'okno „Nová postava“: Zoubková víla s obrázkem a světem');
+          await page.screenshot({ path: `${OUT}/90-news.png` });
+        }
+        await page.locator('.news-ok').click();
+        if (run === 1) ok((await page.locator('.news-card').count()) === 0, '✔ zavře okno s novinkami');
+      }
+    }
+    ok(shown === 5, `okno s novými postavami se ukázalo při prvních 5 spuštěních (${shown}×)`);
+    await ctx.close();
+  }
+  const ctx = await browser.newContext({ ...devices['iPad (gen 7) landscape'], reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const said = [];
+  await page.exposeFunction('__said', (t) => said.push(t));
+  await page.addInitScript(() => {
+    const ss = window.speechSynthesis;
+    if (ss) {
+      const orig = ss.speak.bind(ss);
+      ss.speak = (u) => {
+        window.__said(u.text);
+        orig(u);
+      };
+    }
+  });
+  await page.goto(`${BASE}/?test`);
+  await page.waitForFunction(() => !!window.__onda);
+  await page.getByRole('button', { name: 'Hrát' }).click();
+  ok((await page.locator('.news-card').count()) === 0, 'v testovacím režimu (?test) okno s novinkami nepřekáží');
+  ok(await page.evaluate(() => !!window.__onda.controller.npcs.get('toothFairy')), 'na ostrově s hradem poletuje Zoubková víla');
+  ok(await tapCreature(page, 'toothFairy'), 'na vílu jde ťuknout');
+  // Laura dojde k víle → poděkování za zoubek a hra
+  await page.evaluate(() => {
+    const c = window.__onda.controller;
+    c.selectCharacter('lauriska');
+    const f = c.npcs.get('toothFairy');
+    c.walkCharacter('lauriska', f.standCell, { x: 0, y: 1, z: 0 }, f.standCell);
+  });
+  await page.waitForFunction(() => window.__onda.controller.getSnapshot().overlay?.kind === 'teeth', null, { timeout: 60000 }).catch(() => {});
+  ok((await snap(page)).overlay?.kind === 'teeth', 'Laura došla k víle: hra Zoubky září');
+  ok(said.some((t) => /Lauro.*zoubek/.test(t)), 'víla Lauře poděkovala za zoubek');
+  ok((await page.locator('.teeth-card .sling-level').count()) === 3, 'tři úrovně (6, 10, 12 zoubků)');
+  await page.locator('.teeth-card .sling-level[data-level="1"]').click();
+  // drhne flíčky a odhání Kazíka, dokud není hotovo
+  const t0 = Date.now();
+  while (Date.now() - t0 < 120000 && !(await page.locator('.teeth-card .sling-done').count())) {
+    const t = await page.evaluate(() => {
+      const k = document.querySelector('.kazik.sit');
+      const el = document.querySelector(k ? `.tooth[data-tooth="${k.getAttribute('data-tooth')}"]` : '.tooth.dirty');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width };
+    });
+    if (t) {
+      await page.mouse.move(t.x, t.y);
+      await page.mouse.down();
+      for (let i = 0; i < 8; i++) await page.mouse.move(t.x + (i % 2 ? 1 : -1) * t.w * 0.3, t.y, { steps: 3 });
+      await page.mouse.up();
+    }
+    await sleep(150);
+  }
+  ok(
+    (await page.locator('.teeth-progress').getAttribute('data-points')) === '4' && (await page.locator('.teeth-card .sling-done').count()) === 1,
+    'všechny flíčky vyčištěné, Kazík utekl: velké ✔',
+  );
+  await page.screenshot({ path: `${OUT}/91-teeth-won.png` });
+  await page.locator('.teeth-card .sling-done').click();
+  ok(!(await snap(page)).overlay, '✔ zavře hru');
+  ok(errors.length === 0, `bez chyb v konzoli${errors.length ? ': ' + errors.join(' | ') : ''}`);
+  await ctx.close();
+}
+
 try {
-  if (process.env.ONLY === 'test') {
+  if (process.env.ONLY === 'fairy') {
+    await fairyFlow();
+  } else if (process.env.ONLY === 'test') {
     await testModeFlow();
   } else if (process.env.ONLY === 'archery') {
     await archeryFlow();
@@ -1337,6 +1427,7 @@ try {
   await iceFlow();
   await pirateFlow();
   await archeryFlow();
+  await fairyFlow();
   await testModeFlow();
   }
 } catch (e) {

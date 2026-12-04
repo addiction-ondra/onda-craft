@@ -11,6 +11,17 @@ ovečkou a kuřátkem. Ovládání dotykem, minimum textu, české hlasové poky
 
 Architektura a roadmapa: [PLAN.md](PLAN.md) · pravidla vývoje: [CLAUDE.md](CLAUDE.md)
 
+## Co umí verze 0.17
+
+- **Okno „Nová postava!“**: když přibude nová postava, při prvních 5 spuštěních hry se ukáže obrázek,
+  ve kterém světě ji děti najdou a že je čeká nová hra (čte to i hlas). Velké ✔ okno zavře.
+- **Zoubková víla** na ostrově s hradem (vlevo dole u hradu) poletuje sem a tam nad dvěma poli.
+  Lauře poděkuje za zoubek a pochválí ji, že se o zoubky hezky stará; Ondry se zeptá, jestli si umí čistit zoubky.
+- Hra **Zoubky září** (3 úrovně: 6, 10 a 12 zoubků): malý veselý **Kazík** pobíhá mezi zoubky a když chvíli
+  sedí, udělá hnědý flíček. Děti flíčky drhnou kartáčkem (tažením prstu sem a tam) a Kazíka ze zoubku odženou.
+  Kazík má jen pár pokusů, pak uteče – a když jsou všechny zoubky čisté, je hotovo. Bez časomíry a bez prohry,
+  při nečinnosti nápověda (zvýraznit flíček → ukázat kartáček).
+
 ## Co umí verze 0.16
 
 - **Ledové království**: kousek od loďky stojí **čertík, Mikuláš a anděl** (nad nimi „!!“). Kdo k nim dojde,

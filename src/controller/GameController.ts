@@ -23,7 +23,8 @@ import {
   type MissionState,
 } from '../game/missions';
 import { DEFAULT_SETTINGS, HINT_DELAY_MS, type Settings } from '../game/settings';
-import { loadFromStorage, saveToStorage } from '../game/storage';
+import { loadFromStorage, loadNewsSeen, saveNewsSeen, saveToStorage } from '../game/storage';
+import { markNewsShown, newsToShow, NEWS, type NewsItem } from '../game/news';
 import {
   adjacentQuestionBox,
   bridgeProgress,
@@ -72,6 +73,7 @@ export const NPC_GAME = {
   devil: 'whack',
   nicholas: 'whack',
   angel: 'whack',
+  toothFairy: 'teeth',
 } as const;
 /** Trojice z Ledového království – po výhře mají srdíčka všichni tři. */
 const WHACK_TRIO: GameNpc[] = ['devil', 'nicholas', 'angel'];
@@ -96,6 +98,8 @@ export type Overlay =
   | { kind: 'archery' }
   | { kind: 'platform' }
   | { kind: 'whack' }
+  | { kind: 'teeth' }
+  | { kind: 'news'; items: NewsItem[] }
   | { kind: 'dots' }
   | { kind: 'dig' }
   | { kind: 'templateDone'; template: TemplateId }
@@ -532,12 +536,40 @@ export class GameController {
     if (this.mission) {
       // rozehraný úkol pokračuje: hledání a čísla prstem, ostatní stavěním
       this.set({ playMode: this.missionPlayMode(this.mission.id) });
+    }
+    // nové postavy: při prvních 5 spuštěních okno s obrázkem (v automatických testech ?test ne)
+    const news = this.storage && !this.testHooks ? newsToShow(loadNewsSeen(this.storage)) : [];
+    if (news.length > 0 && !this.snapshot.overlay) {
+      saveNewsSeen(this.storage!, markNewsShown(loadNewsSeen(this.storage!), news));
+      this.openNews(news);
+      return;
+    }
+    this.greetAfterStart();
+  }
+
+  /** Úvodní pokyn po spuštění (nebo po zavření okna s novinkami). */
+  private greetAfterStart(): void {
+    if (this.mission) {
       this.say(CS.missions[this.mission.id].hint);
     } else {
       // výchozí režim: panáček – vybrat kamaráda a chodit po světě
       this.say(CS.voice.chooseFriend);
       this.nudgeCharacters();
     }
+  }
+
+  /** Okno „Nová postava!“ – obrázek, svět a hlas. */
+  private openNews(items: NewsItem[]): void {
+    this.set({ overlay: { kind: 'news', items } });
+    this.speech.say(items.length > 1 ? CS.news.many : CS.news.one);
+    for (const n of items) this.speech.say(CS.news.items[n.id] ?? '', { interrupt: false });
+  }
+
+  /** Děti zavřely okno s novinkami. */
+  closeNews(): void {
+    this.sfx.play('click');
+    this.set({ overlay: null });
+    this.greetAfterStart();
   }
 
   /** Ikony vpravo: panáček / kladivo / hrad. */
@@ -956,12 +988,14 @@ export class GameController {
   }
 
   /** Test: rovnou otevřít minihru / kvíz / plavbu. */
-  testOpen(what: 'puzzle' | 'sling' | 'paint' | 'memory' | 'skate' | 'dots' | 'archery' | 'platform' | 'whack' | 'dig' | 'quiz' | 'travel'): void {
+  testOpen(what: 'puzzle' | 'sling' | 'paint' | 'memory' | 'skate' | 'dots' | 'archery' | 'platform' | 'whack' | 'teeth' | 'news' | 'dig' | 'quiz' | 'travel'): void {
     this.set({ overlay: null });
-    if (what === 'dig') {
+    if (what === 'news') {
+      this.openNews(NEWS.slice(-2).reverse());
+    } else if (what === 'dig') {
       this.set({ overlay: { kind: 'dig' } });
       this.say(CS.dig.start);
-    } else if (what === 'puzzle' || what === 'sling' || what === 'paint' || what === 'memory' || what === 'skate' || what === 'dots' || what === 'archery' || what === 'platform' || what === 'whack') {
+    } else if (what === 'puzzle' || what === 'sling' || what === 'paint' || what === 'memory' || what === 'skate' || what === 'dots' || what === 'archery' || what === 'platform' || what === 'whack' || what === 'teeth') {
       const npc = (Object.keys(NPC_GAME) as GameNpc[]).find((k) => NPC_GAME[k] === what)!;
       this.set({ overlay: { kind: what } });
       this.say(CS.npcs[npc].hello);
@@ -1546,7 +1580,9 @@ export class GameController {
     npc.faceTowards(child.standCell);
     npc.poke();
     this.sfx.play('collect');
-    this.say(CS.npcs[kind].hello);
+    // Zoubková víla má pro Lauru a pro Ondru vlastní pozdrav
+    const fairy = kind === 'toothFairy' ? CS.npcs.toothFairy : null;
+    this.say(fairy ? (child.kind === 'lauriska' ? fairy.helloLaura : child.kind === 'ondra' ? fairy.helloOndra : fairy.hello) : CS.npcs[kind].hello);
     window.setTimeout(() => this.set({ overlay: { kind: NPC_GAME[kind] } }), 900);
   }
 

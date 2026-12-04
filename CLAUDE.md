@@ -82,6 +82,11 @@ Před commitem vždy: `npm run lint && npm test && npm run build`.
 - Minihry postav: `NPC_GAME` v ovladači (postava → overlay). Hra musí mít ✖, 🔄 a po výhře velké ✔; žádná prohra.
   Výjimka (přání rodiče): „Čertíci ve sněhu“ (`game/whack.ts`) – ťuknutí na anděla ubere hvězdičku, na Mikuláše
   vrátí hvězdičky na nulu; jen jemný hlas, žádná obrazovka prohry. Čertík je veselý, bez vidlí a strašení.
+  „Zoubky září“ (`game/teeth.ts`): Kazík je malý, veselý a nezbedný (přání rodiče) – nic strašidelného, kazy jen čekají na vyčištění.
+- Nová postava ⇒ přidat záznam NA KONEC `NEWS` (`game/news.ts`), větu do `news.items` (`cs.ts`, `en.ts`)
+  a obrázek do `NPC_PIC` (`ui/NpcPics.tsx`). Okno „Nová postava!“ se pak samo ukáže při prvních 5 spuštěních
+  (počítadlo v LocalStorage pod `ondacraft:news`, mimo uložení hry; v testech `?test` se neukazuje).
+- Postava s vlastním pozdravem pro Lauru/Ondru (Zoubková víla): `helloLaura`/`helloOndra` v `cs.ts`, výběr v `openNpcGame`.
 - Kostlivec a piráti jen přátelští a veselí (žádné lebky se zkříženými hnáty, zbraně, strašení); „lodní bitva“ = barvy.
 - Postavy v novém světě jen vlastní – žádná jména ani vzhled postav z filmů/her (Disney apod.).
 - Výkon: kostky jen přes `InstancedMesh`, žádné stíny, `pixelRatio ≤ 2`, render

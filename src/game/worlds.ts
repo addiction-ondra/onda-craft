@@ -37,7 +37,8 @@ export type NpcKind =
   | 'singer'
   | 'devil'
   | 'nicholas'
-  | 'angel';
+  | 'angel'
+  | 'toothFairy';
 /** Ozdoby ve světě, na které se dá ťuknout (bez hry): terč u lukostřelce. */
 export type PropSpec = { kind: 'target'; pos: Vec3; face?: [number, number] };
 /** `face` = kam se postava dívá (dx, dz); výchozí na západ (−x). */
@@ -288,6 +289,8 @@ export const WORLDS: Record<WorldId, WorldDef> = {
       { kind: 'archer', pos: { x: 1, y: 1, z: 6 }, face: [0, -1] },
       // duhová brána do skákací hry „Duhová cesta“ – na okraji za řekou, kde dřív stál domeček
       { kind: 'rainbow', pos: { x: 12, y: 1, z: 1 }, face: [0, 1] },
+      // Zoubková víla poletuje sem a tam nad dvěma poli (x 4 → 5) vlevo dole u hradu
+      { kind: 'toothFairy', pos: { x: 4, y: 1, z: 15 }, face: [1, 0] },
     ],
     // (model terče má čelo k +x, proto „face“ [-1, 0] = terč otočený k jihu, k lukostřelci)
     props: [{ kind: 'target', pos: { x: 1, y: 1, z: 3 }, face: [-1, 0] }],

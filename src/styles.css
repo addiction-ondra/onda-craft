@@ -3158,3 +3158,311 @@ h3 {
     grid-template-columns: repeat(5, clamp(24px, 6vmin, 36px));
   }
 }
+
+/* Zoubky září (Zoubková víla a Kazík) */
+.teeth-card {
+  width: min(820px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.teeth-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* pod pusou je růžový ret (stín) – ukazatel zoubků až pod ním */
+  gap: 36px;
+  width: 100%;
+}
+
+.teeth-mouth {
+  /* šířka zoubku: pusa se musí vejít do karty (max 820 px) i na výšku obrazovky */
+  --tw: clamp(40px, min(calc((min(100vw, 820px) - 170px) / (var(--half, 3) * 1.1)), calc((100vh - 360px) / 2.7)), 110px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tw) * 0.28);
+  padding: calc(var(--tw) * 0.22) calc(var(--tw) * 0.3);
+  border-radius: calc(var(--tw) * 0.9);
+  background: radial-gradient(ellipse at center, #a61e4d 0%, #c2255c 55%, #e64980 100%);
+  box-shadow:
+    0 0 0 calc(var(--tw) * 0.14) #ff8787,
+    0 8px 0 calc(var(--tw) * 0.14) #fa5252;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.teeth-row {
+  display: flex;
+  gap: calc(var(--tw) * 0.08);
+  justify-content: center;
+}
+
+.tooth {
+  position: relative;
+  width: var(--tw);
+  height: calc(var(--tw) * 1.2);
+  background: linear-gradient(180deg, #fff 0%, #f8f9fa 70%, #e9ecef 100%);
+  box-shadow: inset 0 -4px 0 #dee2e6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s;
+}
+
+.teeth-row.top .tooth {
+  border-radius: 10px 10px 40% 40%;
+}
+
+.teeth-row.bottom .tooth {
+  border-radius: 40% 40% 10px 10px;
+}
+
+.tooth-spot {
+  width: 56%;
+  aspect-ratio: 1;
+  border-radius: 46% 54% 50% 50%;
+  background: radial-gradient(circle at 40% 40%, #a0522d, #6b3a1f);
+  pointer-events: none;
+}
+
+.tooth.hint {
+  animation: tooth-hint 0.9s ease-in-out infinite;
+}
+
+@keyframes tooth-hint {
+  50% {
+    box-shadow:
+      inset 0 -4px 0 #dee2e6,
+      0 0 0 6px #ffd43b;
+    transform: scale(1.06);
+  }
+}
+
+.tooth.shine::after {
+  content: '✨';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--tw) * 0.55);
+  animation: whack-badge 0.9s ease-out forwards;
+}
+
+.tooth.foam::before {
+  content: '';
+  position: absolute;
+  inset: 6% 8%;
+  border-radius: 40%;
+  background:
+    radial-gradient(circle at 25% 30%, #fff 0 18%, transparent 19%),
+    radial-gradient(circle at 70% 40%, #fff 0 20%, transparent 21%),
+    radial-gradient(circle at 45% 70%, #e7f5ff 0 22%, transparent 23%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.kazik {
+  position: absolute;
+  width: calc(var(--tw) * 0.85);
+  height: calc(var(--tw) * 0.85);
+  transform: translate(-50%, -50%);
+  transition-property: left, top, opacity;
+  transition-timing-function: ease-in-out;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.kazik.sit {
+  animation: kazik-giggle 0.5s ease-in-out infinite;
+}
+
+.kazik.gone {
+  opacity: 0;
+}
+
+.kazik-pic,
+.kazik svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes kazik-giggle {
+  50% {
+    transform: translate(-50%, -58%) rotate(6deg);
+  }
+}
+
+.teeth-brush,
+.teeth-demo {
+  position: absolute;
+  width: calc(var(--tw) * 1.5);
+  transform: translate(-12%, -30%) rotate(-20deg);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.teeth-brush-pic {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25));
+}
+
+.teeth-demo {
+  opacity: 0.85;
+  animation: teeth-demo 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes teeth-demo {
+  from {
+    transform: translate(-40%, -30%) rotate(-20deg);
+  }
+  to {
+    transform: translate(10%, -30%) rotate(-20deg);
+  }
+}
+
+.teeth-head .kazik-pic {
+  height: 100%;
+  width: auto;
+}
+
+.teeth-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  max-width: 420px;
+}
+
+.teeth-progress-tooth {
+  width: clamp(26px, 5.5vmin, 42px);
+  height: auto;
+  transition: transform 0.2s;
+}
+
+.teeth-progress-tooth.on {
+  transform: scale(1.12);
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .teeth-card {
+    padding-top: 8px;
+    gap: 6px;
+  }
+  .teeth-head {
+    display: none;
+  }
+  .teeth-main {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .teeth-mouth {
+    --tw: clamp(40px, min(calc((100vh - 110px) / 2.8), calc((100vw - 420px) / var(--half, 3))), 90px);
+  }
+  .teeth-progress {
+    max-width: 200px;
+  }
+  /* ukazatel až pod tlačítkem ✖ */
+  .teeth-side {
+    padding-top: 56px;
+  }
+}
+
+/* Okno „Nová postava!“ */
+.news-card {
+  width: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.news-title {
+  font-size: clamp(28px, 6vmin, 46px);
+  font-weight: 900;
+  color: #f08c00;
+}
+
+.news-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.news-item {
+  flex: 1 1 260px;
+  max-width: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 24px;
+  background: #fff9db;
+  box-shadow: 0 6px 0 #ffe066;
+}
+
+.news-pics {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  height: clamp(70px, 16vmin, 130px);
+  animation: news-hop 1.4s ease-in-out infinite;
+}
+
+.news-pic,
+.news-pic svg {
+  height: 100%;
+  width: auto;
+}
+
+@keyframes news-hop {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.news-world {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #e7f5ff;
+  font-weight: 800;
+  font-size: clamp(16px, 3vmin, 22px);
+}
+
+.news-world-emoji {
+  font-size: clamp(26px, 5vmin, 38px);
+}
+
+.news-text {
+  margin: 0;
+  font-size: clamp(15px, 2.6vmin, 19px);
+  line-height: 1.35;
+}
+
+.news-ok {
+  min-width: clamp(140px, 26vmin, 220px);
+  font-size: clamp(30px, 6vmin, 46px);
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .news-pics {
+    height: 64px;
+  }
+  .news-card {
+    gap: 8px;
+  }
+}

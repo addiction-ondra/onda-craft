@@ -3,73 +3,13 @@ import type { GameController } from '../controller/GameController';
 import { CS } from '../i18n/cs';
 import { hitWhack, newWhack, tickWhack, WHACK_GOAL, WHACK_LEVELS, type Who, type WhackState } from '../game/whack';
 import { IconClose, IconStar } from './Icons';
+import { AngelPic, DevilPic, NicholasPic } from './NpcPics';
 
 /**
  * „Čertíci ve sněhu“ (čertík, Mikuláš a anděl v Ledovém království) – hra ve stylu bouchni krtka.
  * Ťukni na čertíka (+1 hvězdička). Anděla nech (ťuknutí = −1), Mikuláše nech (ťuknutí = znovu od nuly).
  * 10 hvězdiček = výhra. Žádná časomíra ani prohra – hra prostě běží dál.
  */
-
-/** Veselý chlupatý čertík s růžky a vyplazeným jazýčkem. */
-export function DevilPic() {
-  return (
-    <svg viewBox="0 0 100 100" className="whack-pic" aria-hidden>
-      <path d="M30 22 L24 4 L40 16 Z" fill="#f1e3c6" />
-      <path d="M70 22 L76 4 L60 16 Z" fill="#f1e3c6" />
-      <circle cx="50" cy="48" r="34" fill="#4a3426" />
-      <ellipse cx="50" cy="54" rx="24" ry="22" fill="#e8a07a" />
-      <circle cx="41" cy="48" r="5" fill="#1b1b1b" />
-      <circle cx="59" cy="48" r="5" fill="#1b1b1b" />
-      <circle cx="42.5" cy="46.5" r="1.6" fill="#fff" />
-      <circle cx="60.5" cy="46.5" r="1.6" fill="#fff" />
-      <circle cx="33" cy="58" r="4" fill="#ff8787" />
-      <circle cx="67" cy="58" r="4" fill="#ff8787" />
-      <path d="M40 62 Q50 72 60 62" stroke="#7a1f1f" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M50 66 q6 0 6 8 q-6 4 -8 -2 z" fill="#e64980" />
-      <rect x="22" y="80" width="56" height="20" rx="8" fill="#4a3426" />
-    </svg>
-  );
-}
-
-/** Mikuláš s vysokou čepicí, bílým vousem a zlatou berlou. */
-export function NicholasPic() {
-  return (
-    <svg viewBox="0 0 100 100" className="whack-pic" aria-hidden>
-      <path d="M86 98 L86 24 q0 -12 -10 -12 q-8 0 -8 8" stroke="#fab005" strokeWidth="5" fill="none" strokeLinecap="round" />
-      <path d="M32 34 L36 6 Q50 -2 64 6 L68 34 Z" fill="#f8f9fa" stroke="#fab005" strokeWidth="2" />
-      <rect x="47" y="10" width="6" height="20" fill="#fab005" />
-      <rect x="41" y="16" width="18" height="6" fill="#fab005" />
-      <rect x="30" y="32" width="40" height="6" rx="2" fill="#fab005" />
-      <ellipse cx="50" cy="52" rx="20" ry="16" fill="#f6c9a3" />
-      <circle cx="43" cy="49" r="3.6" fill="#1b1b1b" />
-      <circle cx="57" cy="49" r="3.6" fill="#1b1b1b" />
-      <path d="M30 56 Q50 98 70 56 Q60 66 50 64 Q40 66 30 56 Z" fill="#f8f9fa" stroke="#dee2e6" strokeWidth="1.5" />
-      <path d="M40 60 Q50 54 60 60" stroke="#f8f9fa" strokeWidth="6" fill="none" strokeLinecap="round" />
-      <circle cx="50" cy="56" r="3.5" fill="#ff8787" />
-      <rect x="18" y="84" width="64" height="16" rx="7" fill="#c92a2a" />
-    </svg>
-  );
-}
-
-/** Anděl se svatozáří, zlatými vlásky a křídly. */
-export function AngelPic() {
-  return (
-    <svg viewBox="0 0 100 100" className="whack-pic" aria-hidden>
-      <path d="M26 60 Q2 50 8 80 Q18 74 30 76 Z" fill="#e7f5ff" stroke="#a5d8ff" strokeWidth="2" />
-      <path d="M74 60 Q98 50 92 80 Q82 74 70 76 Z" fill="#e7f5ff" stroke="#a5d8ff" strokeWidth="2" />
-      <ellipse cx="50" cy="12" rx="17" ry="5" fill="none" stroke="#ffd43b" strokeWidth="4" />
-      <circle cx="50" cy="44" r="25" fill="#f5d76e" />
-      <ellipse cx="50" cy="49" rx="19" ry="18" fill="#f6c9a3" />
-      <circle cx="43" cy="47" r="3.6" fill="#1b1b1b" />
-      <circle cx="57" cy="47" r="3.6" fill="#1b1b1b" />
-      <circle cx="37" cy="55" r="3.5" fill="#ff8787" />
-      <circle cx="63" cy="55" r="3.5" fill="#ff8787" />
-      <path d="M44 58 Q50 63 56 58" stroke="#c92a2a" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <path d="M28 100 L36 70 L64 70 L72 100 Z" fill="#f8f9fa" stroke="#dee2e6" strokeWidth="1.5" />
-      <rect x="34" y="76" width="32" height="5" fill="#74c0fc" />
-    </svg>
-  );
-}
 
 const PIC: Record<Who, () => ReactElement> = { devil: DevilPic, angel: AngelPic, nicholas: NicholasPic };
 const BADGE: Record<Who, string> = { devil: '+1', angel: '−1', nicholas: '0' };

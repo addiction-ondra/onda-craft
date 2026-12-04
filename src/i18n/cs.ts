@@ -459,6 +459,14 @@ const cs = {
       hello: 'Ahoj, já jsem Mikuláš! Ve sněhu se schovávají čertíci. Chytíš je? Mě a anděla nech být!',
       done: 'Výborně! Deset hvězdiček! Mikuláš ti děkuje.',
     },
+    toothFairy: {
+      name: 'Zoubková víla',
+      tapNeedsFriend: 'Zoubková víla poletuje u hradu! Pošli k ní Ondru nebo Lauru.',
+      hello: 'Ahoj, já jsem Zoubková víla! Malý Kazík dělá na zoubcích hnědé flíčky. Pomůžeš mi je vyčistit kartáčkem?',
+      helloLaura: 'Ahoj Lauro! Děkuju ti moc za zoubek, který jsi mi dala. Vidím, že se o zoubky hezky staráš! Pomůžeš mi vyčistit zoubky od Kazíka?',
+      helloOndra: 'Ahoj Ondro! Umíš si hezky čistit zoubky? Ukaž mi to! Malý Kazík dělá na zoubcích hnědé flíčky – vyčistíš je kartáčkem?',
+      done: 'Zoubky jsou čisté a září! Kazík utekl. Děkuju, jsi šikula!',
+    },
     angel: {
       name: 'Anděl',
       tapNeedsFriend: 'Anděl tě zve na hru s čertíky! Pošli k němu Ondru nebo Lauru.',
@@ -483,6 +491,29 @@ const cs = {
   },
 
   /** Pexeso kostlivce Kostíka. */
+  teeth: {
+    pick: 'Vyber si zoubky! Málo zoubků, víc zoubků, nebo plnou pusu zoubků?',
+    levels: ['Šest zoubků', 'Deset zoubků', 'Dvanáct zoubků'],
+    hint: 'Drhni kartáčkem hnědé flíčky sem a tam, dokud nezmizí. A když Kazík sedí na zoubku, odežeň ho kartáčkem!',
+    kaz: ['Kazík udělal flíček! Vyčisti ho.', 'Hihi, flíček! Kartáček ho vyčistí.'],
+    clean: ['Čistý zoubek!', 'Září!', 'Výborně!', 'Krásně bílý!'],
+    shoo: ['Kazík utíká!', 'Šup, Kazíku!', 'Odehnaný!'],
+    gone: 'Kazík utekl! Vyčisti ještě poslední flíčky.',
+    idle: 'Tady je hnědý flíček. Drhni ho kartáčkem sem a tam.',
+    other: 'Jiné zoubky',
+    tooth: 'Zoubek',
+    dirty: 'Zoubek s flíčkem',
+    kazik: 'Kazík',
+  },
+  news: {
+    one: 'Nová postava!',
+    many: 'Nové postavy!',
+    ok: 'Jdeme je hledat!',
+    items: {
+      'ice-trio': 'V Ledovém království kousek od loďky na vás čeká čertík, Mikuláš a anděl. Najděte je – čeká vás nová hra!',
+      'tooth-fairy': 'Na ostrově s hradem poletuje Zoubková víla. Najděte ji – čeká vás nová hra s kartáčkem!',
+    } as Record<string, string>,
+  },
   whack: {
     pick: 'Vyber si, jak rychle budou čertíci vykukovat! Pomalu, rychleji, nebo hodně rychle?',
     levels: ['Pomalí čertíci', 'Rychlejší čertíci', 'Hodně rychlí čertíci'],
@@ -852,6 +883,8 @@ const cs = {
       archery: '🏹 Lukostřelba (ostrov)',
       platform: '🦄 Duhová cesta (ostrov)',
       whack: '😈 Čertíci ve sněhu (Ledové království)',
+      teeth: '🦷 Zoubky září (Zoubková víla)',
+      news: '✨ Okno s novými postavami',
       travel: '⛵ Plavba lodičkou',
     },
   },

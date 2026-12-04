@@ -16,6 +16,8 @@ import { PaintShipGame } from './ui/PaintShipGame';
 import { DigGame } from './ui/DigGame';
 import { DotsGame } from './ui/DotsGame';
 import { WhackGame } from './ui/WhackGame';
+import { TeethGame } from './ui/TeethGame';
+import { NewsOverlay } from './ui/NewsOverlay';
 import { SkateGame } from './ui/SkateGame';
 import { ArcheryGame } from './ui/ArcheryGame';
 import { PlatformGame } from './ui/PlatformGame';
@@ -51,6 +53,8 @@ export default function App() {
       {o?.kind === 'skate' && <SkateGame game={game} />}
       {o?.kind === 'dots' && <DotsGame game={game} />}
       {o?.kind === 'whack' && <WhackGame game={game} />}
+      {o?.kind === 'teeth' && <TeethGame game={game} />}
+      {o?.kind === 'news' && <NewsOverlay game={game} items={o.items} />}
       {o?.kind === 'archery' && <ArcheryGame game={game} />}
       {o?.kind === 'platform' && <PlatformGame game={game} />}
       {o?.kind === 'templateDone' && <TemplateDone game={game} template={o.template} />}
